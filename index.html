@@ -1353,12 +1353,12 @@ body::after{
 .advisor-ai-income-select{width:132px;flex:0 1 132px;border:1px solid rgba(255,226,138,.74);border-radius:7px;background:#071f1a;color:#fff2b8;font-family:var(--sans);font-size:13px;font-weight:950;text-align:center;text-align-last:center;padding:10px 7px;outline:none;cursor:pointer}
 .advisor-ai-income-select option{background:#061f1a;color:#fff6c9;font-size:13px;font-weight:900}
 .advisor-ai-income-select:focus{border-color:#fff2b8;box-shadow:0 0 0 2px rgba(29,158,117,.25),0 0 18px rgba(29,158,117,.22)}
-.advisor-ai-quick-select{width:132px;flex-shrink:0;border:1px solid rgba(255,226,138,.74);border-radius:7px;background:#071f1a;color:#fff2b8;font-family:var(--sans);font-size:14px;font-weight:950;text-align:center;text-align-last:center;padding:10px 10px;outline:none;cursor:pointer}
-.advisor-ai-head-row>.advisor-ai-quick-select{border-radius:999px;background:linear-gradient(145deg,#0c4a3d,#061f1a);color:#fff6c9;box-shadow:0 0 16px rgba(29,158,117,.28),inset 0 1px 0 rgba(255,246,216,.22);text-shadow:0 1px 1px rgba(0,0,0,.85)}
-.advisor-ai-quick-select option{background:#061f1a;color:#fff6c9;font-size:14px;font-weight:900;text-align:center}
-.advisor-ai-quick-select option:checked{background:#0f6b57;color:#fff}
-.advisor-ai-quick-select:focus{border-color:#fff2b8;box-shadow:0 0 0 2px rgba(29,158,117,.25),0 0 18px rgba(29,158,117,.22)}
-.advisor-ai-quick-tools{display:flex;align-items:center;gap:6px;min-width:0}
+.advisor-ai-quick-tools{display:flex;align-items:center;gap:5px;min-width:0;flex-wrap:wrap}
+.advisor-ai-quick-link{display:inline-flex;align-items:center;justify-content:center;gap:3px;min-height:30px;padding:4px 8px;border:1px solid rgba(255,226,138,.58);border-radius:999px;background:linear-gradient(145deg,#0c4a3d,#061f1a);color:#fff6c9;font-family:var(--sans);font-size:11px;font-weight:900;line-height:1;white-space:nowrap;cursor:pointer;box-shadow:0 0 10px rgba(29,158,117,.16),inset 0 1px 0 rgba(255,246,216,.12);transition:filter .16s,border-color .16s,transform .16s}
+.advisor-ai-quick-link:hover,.advisor-ai-quick-link:focus-visible{filter:brightness(1.18);border-color:#fff2b8;outline:2px solid rgba(29,158,117,.25);outline-offset:1px;transform:translateY(-1px)}
+.advisor-ai-quick-link:active{transform:translateY(0)}
+html[data-theme="deep-blue"] .advisor-ai-standalone .advisor-ai-quick-link{border-color:rgba(185,149,255,.65);background:linear-gradient(145deg,#3f285e,#1b102d);color:#eadbff;box-shadow:0 0 12px rgba(141,82,214,.18),inset 0 1px 0 rgba(245,235,255,.14)}
+html[data-theme="deep-blue"] .advisor-ai-standalone .advisor-ai-quick-link:hover,html[data-theme="deep-blue"] .advisor-ai-standalone .advisor-ai-quick-link:focus-visible{border-color:#d1b7ff;box-shadow:0 0 0 2px rgba(185,149,255,.16),0 0 16px rgba(141,82,214,.24);outline-color:rgba(185,149,255,.24)}
 .advisor-ai-header-date{font-family:var(--mono);font-size:11px;font-weight:900;letter-spacing:.3px;color:#d8b45d;white-space:nowrap}
 .advisor-ai-dividend-select{width:132px;flex:0 1 132px;min-width:0;border:1px solid rgba(232,192,80,.58);border-radius:999px;background:linear-gradient(145deg,#3d2a09,#1b1004);color:#fff0b0;font-family:var(--sans);font-size:12px;font-weight:900;text-align:center;text-align-last:center;padding:8px 7px;outline:none;cursor:pointer}
 .advisor-ai-dividend-select option{background:#1b1004;color:#fff0b0;font-size:12px}
@@ -1500,8 +1500,8 @@ html[data-theme="deep-blue"] .advisor-ai-year-progress-remaining{color:#ff8585!i
   .advisor-ai-portrait-img{max-height:112px}
   .advisor-ai-head-row{display:flex;flex-direction:column;align-items:flex-start;gap:5px;margin:0 28px 12px 0}
   .advisor-ai-title-wrap{order:1;justify-content:flex-start;gap:5px}
-  .advisor-ai-head-row>.advisor-ai-quick-select{order:2;width:104px;font-size:12px;padding:7px 8px}
   .advisor-ai-standalone .advisor-shortcut-title{font-size:15px;line-height:1.25;text-align:left;letter-spacing:1px}
+  .advisor-ai-quick-link{min-height:28px;padding:4px 7px;font-size:10px}
   .advisor-ai-funds{font-size:9px;gap:4px}
   .advisor-ai-fund-pill{min-height:20px;padding:2px 5px}
   .advisor-ai-tool-row{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:8px 0}
@@ -4666,25 +4666,7 @@ html[data-theme="deep-blue"] .overlay .panel.council-wide .taiwan-macro-axis{str
 html[data-theme="deep-blue"] .overlay .panel.council-wide .taiwan-macro-point-label{fill:#dff7ff;stroke:#06131d}
 html[data-theme="deep-blue"] .overlay .panel.council-wide .taiwan-macro-empty{border-color:rgba(65,157,194,.42);color:#78aec0}
 
-/* 龐統軍師 > 常用查詢：夜幕紫金下拉選單 */
-html[data-theme="deep-blue"] .advisor-ai-standalone .advisor-ai-quick-select{
-  border-color:rgba(185,149,255,.7);
-  background:linear-gradient(145deg,#3f285e,#1b102d);
-  color:#eadbff;
-  box-shadow:0 0 16px rgba(141,82,214,.2),inset 0 1px 0 rgba(245,235,255,.16);
-  text-shadow:0 1px 1px rgba(0,0,0,.72);
-}
-html[data-theme="deep-blue"] .advisor-ai-standalone .advisor-ai-quick-select option{
-  background:#1b102d;color:#eadbff;
-}
-html[data-theme="deep-blue"] .advisor-ai-standalone .advisor-ai-quick-select option:checked{
-  background:#6d4697;color:#fff5ff;
-}
-html[data-theme="deep-blue"] .advisor-ai-standalone .advisor-ai-quick-select:hover,
-html[data-theme="deep-blue"] .advisor-ai-standalone .advisor-ai-quick-select:focus{
-  border-color:#d1b7ff;box-shadow:0 0 0 2px rgba(185,149,255,.16),0 0 20px rgba(141,82,214,.28);outline:none;
-}
-
+/* 龐統軍師 > 配息與載具快速入口 */
 /* ── 網頁端戶外 NPC 場景：角色共用既有面板路由 ── */
 .npc-web-scene{position:relative;z-index:3;width:min(1536px,calc(100% - 28px));margin:16px auto 24px;overflow:hidden;border:1px solid rgba(232,192,80,.38);border-radius:14px;background:#07121e;box-shadow:0 14px 40px rgba(0,0,0,.42)}
 .npc-web-scene-stage{position:relative;aspect-ratio:3/2;overflow:hidden}
@@ -17862,7 +17844,7 @@ function advisorAIHeaderHtml(title){
     <button class="advisor-ai-config-btn" type="button" onclick="openAdvisorAISettings(event)" title="API 與 WRITE_TOKEN 設定" aria-label="API 與 WRITE_TOKEN 設定">&#9881;</button>
     <div class="advisor-ai-head-row">
       <div class="advisor-ai-quick-tools">
-        ${advisorAIQuickCommandSelectHtml()}
+        ${advisorAIQuickCommandButtonsHtml()}
         <span class="advisor-ai-header-date" aria-label="今日日期">${advisorAICompactDate()}</span>
       </div>
       <div class="advisor-ai-title-wrap">
@@ -18027,18 +18009,15 @@ async function advisorAIRefreshGoldQuote(btn){
 
 function advisorAIQuickCommands(){
   return [
-    {label:'配息記錄',command:'__dividend_record__'},
-    {label:'載具超商',command:'__member_cards__'}
+    {label:'🪙 配息',ariaLabel:'開啟配息記錄',command:'__dividend_record__'},
+    {label:'🎟 載具',ariaLabel:'開啟載具超商',command:'__member_cards__'}
   ];
 }
 
-function advisorAIQuickCommandSelectHtml(){
-  return `<select class="advisor-ai-quick-select" id="advisor-ai-quick-select" onchange="advisorAIRunQuickCommand(this)" aria-label="龐統常用查詢">
-    <option value="">常用查詢</option>
-    ${advisorAIQuickCommands().map(function(item){
-      return `<option value="${esc(item.command)}">${esc(item.label)}</option>`;
-    }).join('')}
-  </select>`;
+function advisorAIQuickCommandButtonsHtml(){
+  return advisorAIQuickCommands().map(function(item){
+    return `<button class="advisor-ai-quick-link" type="button" onclick="advisorAIRunQuickCommand(this,'${esc(item.command)}')" aria-label="${esc(item.ariaLabel)}">${esc(item.label)}</button>`;
+  }).join('');
 }
 
 function advisorAIIncomeQuickSelectHtml(){
@@ -18238,16 +18217,14 @@ async function advisorAIRecordQuickDividend(btn){
   }
 }
 
-function advisorAIRunQuickCommand(select){
-  var command=String(select&&select.value||'').trim();
+function advisorAIRunQuickCommand(button,commandValue){
+  var command=String(commandValue||button&&button.value||'').trim();
   if(!command)return;
   if(command==='__dividend_record__'){
-    if(select)select.value='';
     advisorAIOpenDividendRecord();
     return;
   }
   if(command==='__member_cards__'){
-    if(select)select.value='';
     advisorShowMemberCards();
     return;
   }
@@ -18256,7 +18233,6 @@ function advisorAIRunQuickCommand(select){
     input.value=command;
     input.focus();
   }
-  if(select)select.value='';
   runAdvisorAICommand(document.getElementById('advisor-ai-submit'));
 }
 
@@ -20937,7 +20913,7 @@ function mpmRender(records){
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', function () {
-    navigator.serviceWorker.register('./sw.js?v=20261126-tissue-purchase-link1', {updateViaCache:'none'}).then(function (registration) {
+    navigator.serviceWorker.register('./sw.js?v=20261202-pangtong-quick-buttons1', {updateViaCache:'none'}).then(function (registration) {
       return registration.update();
     }).catch(function (error) {
       console.warn('Empire Service Worker registration failed', error);
