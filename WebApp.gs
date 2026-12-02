@@ -225,7 +225,7 @@ function doPost(e) {
     // ★ 所有寫入請求均需通過 token 驗證
     verifyWriteToken(body);
 
-    if (action === 'warRoomUsCloseReportGenerate') return ok(generateWarRoomUsCloseReport_());
+    if (action === 'warRoomUsCloseReportGenerate') return ok(generateWarRoomUsCloseReport_(body.forceRefresh === true));
 
     var ss = SpreadsheetApp.getActiveSpreadsheet();
 

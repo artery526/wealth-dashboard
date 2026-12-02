@@ -233,10 +233,10 @@
     if(Array.isArray(report.sources)&&report.sources.length)html+='<div class="taiwan-close-report-sources">來源：'+report.sources.map(function(source,index){var url=String(source&&source.url||'');if(!/^https:\/\//i.test(url))return '';return (index?' · ':'')+'<a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+esc(source.title||'來源 '+(index+1))+'</a>';}).join('')+'</div>';
     html+='</article>';setCloseReportMarkup_('us',html);
   }
-  function refreshUsCloseReport_(){
+  function refreshUsCloseReport_(forceRefresh){
     var cached=readCache(US_CLOSE_REPORT_CACHE_KEY);if(cached){var saved=cached.report||{},generated=Date.parse(saved.generatedAt||'');renderUsCloseReport_(cached,!isFinite(generated)||Date.now()-generated>36*60*60*1000,'',true);}else renderUsCloseReport_(null,false,'',true);
     if(usCloseReportPromise)return usCloseReportPromise;
-    usCloseReportPromise=post({action:'warRoomUsCloseReportGenerate'},65000).then(function(result){if(result&&result.report){writeCache(US_CLOSE_REPORT_CACHE_KEY,result);renderUsCloseReport_(result,!!result.stale,result.attempt&&result.attempt.message||'',false);}else renderUsCloseReport_(result||null,true,result&&result.attempt&&result.attempt.message||'',false);return result;}).catch(function(error){renderUsCloseReport_(cached,!!cached,error&&error.message||'美股報告暫時無法讀取',false);return null;}).finally(function(){usCloseReportPromise=null;});
+    usCloseReportPromise=post({action:'warRoomUsCloseReportGenerate',forceRefresh:forceRefresh===true},65000).then(function(result){if(result&&result.report){writeCache(US_CLOSE_REPORT_CACHE_KEY,result);renderUsCloseReport_(result,!!result.stale,result.attempt&&result.attempt.message||'',false);}else renderUsCloseReport_(result||null,true,result&&result.attempt&&result.attempt.message||'',false);return result;}).catch(function(error){renderUsCloseReport_(cached,!!cached,error&&error.message||'美股報告暫時無法讀取',false);return null;}).finally(function(){usCloseReportPromise=null;});
     return usCloseReportPromise;
   }
   function warRoomYtdMetric_(data,key){return data&&data.indices&&data.indices[key]||null;}

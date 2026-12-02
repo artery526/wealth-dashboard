@@ -13,7 +13,7 @@ function getWarRoomUsCloseReport_() {
   }
 }
 
-function generateWarRoomUsCloseReport_() {
+function generateWarRoomUsCloseReport_(forceRefresh) {
   var lock = LockService.getScriptLock();
   if (!lock.tryLock(5000)) {
     var waiting = getWarRoomUsCloseReport_();
@@ -22,7 +22,7 @@ function generateWarRoomUsCloseReport_() {
     return waiting;
   }
   try {
-    var market = getWarRoomUsCloseMarketData_();
+    var market = getWarRoomUsCloseMarketData_(forceRefresh === true);
     var existing = getWarRoomUsCloseReport_();
     var existingAnalysis = existing.report && existing.report.analysis || {};
     var existingSectors = existingAnalysis.sectors;
@@ -42,7 +42,7 @@ function generateWarRoomUsCloseReport_() {
       }
     }
 
-    var sectors = getWarRoomUsCloseSectors_(market.marketDate);
+    var sectors = getWarRoomUsCloseSectors_(market.sectorMarketDate || market.marketDate);
 
     var summary = '';
     var parsed = null;
@@ -54,8 +54,8 @@ function generateWarRoomUsCloseReport_() {
       try {
         var requestBody = {
           model: model,
-          instructions: '你是美股盤後資料編輯，只能根據輸入的 FRED 指數日收盤、程式計算的短中長期技術數值，以及 Yahoo Finance 的 Select Sector SPDR ETF 單日漲跌代理資料撰寫繁體中文報告。不得自行搜尋或補入行情、新聞、日期、產業表現或漲跌原因。產業 ETF 只代表對應產業代理標的的單日表現，不能寫成整體產業資金流向或持續輪動。區分單日變化與較長期狀態，不做價格預測、不提供買賣建議。輸出簡潔 JSON，欄位為 headline、summary（2 至 3 句）、observations（最多 3 項）、mainRisk。若資料不足，明確寫資料不足。',
-          input: JSON.stringify({ marketDate: market.marketDate, indices: market.indices, sectors: sectors, sources: market.sources }),
+          instructions: '你是美股盤後資料編輯，只能根據輸入的 FRED 指數日收盤（每個指數依各自 dataDate 標示）、程式計算的短中長期技術數值，以及 Yahoo Finance 的 Select Sector SPDR ETF 單日漲跌代理資料撰寫繁體中文報告。不得自行搜尋或補入行情、新聞、日期、產業表現或漲跌原因。不同指數的資料日期可能不同，不得把它們描述為同一交易日；產業 ETF 日期另以 sectors.dataDate 為準。產業 ETF 只代表對應產業代理標的的單日表現，不能寫成整體產業資金流向或持續輪動。區分單日變化與較長期狀態，不做價格預測、不提供買賣建議。輸出簡潔 JSON，欄位為 headline、summary（2 至 3 句）、observations（最多 3 項）、mainRisk。若資料不足，明確寫資料不足。',
+          input: JSON.stringify({ marketDate: market.marketDate, sectorMarketDate: market.sectorMarketDate, indices: market.indices, sectors: sectors, sources: market.sources }),
           max_output_tokens: 420,
           store: false
         };
@@ -120,9 +120,9 @@ function generateWarRoomUsCloseReport_() {
   }
 }
 
-function getWarRoomUsCloseMarketData_() {
+function getWarRoomUsCloseMarketData_(forceRefresh) {
   var cache = CacheService.getScriptCache();
-  var cached = cache.get(WAR_ROOM_US_CLOSE_MARKET_CACHE_KEY_);
+  var cached = forceRefresh ? null : cache.get(WAR_ROOM_US_CLOSE_MARKET_CACHE_KEY_);
   if (cached) {
     try { return JSON.parse(cached); } catch (ignore) {}
   }
@@ -156,12 +156,14 @@ function getWarRoomUsCloseMarketData_() {
   pointsByKey.sp500.forEach(function(point) { spDates[point.date] = true; });
   var common = pointsByKey.nasdaq100.filter(function(point) { return spDates[point.date]; });
   if (common.length < 2) throw new Error('NASDAQ-100 與 S&P 500 缺少共同收盤日期');
-  var marketDate = common[common.length - 1].date;
+  var sectorMarketDate = common[common.length - 1].date;
+  var marketDate = pointsByKey.nasdaq100[pointsByKey.nasdaq100.length - 1].date;
+  pointsByKey.sp500.forEach(function(point) { if (point.date > marketDate) marketDate = point.date; });
   var indices = series.map(function(item) {
-    var points = pointsByKey[item.key].filter(function(point) { return point.date <= marketDate && common.some(function(shared) { return shared.date === point.date; }); });
+    var points = pointsByKey[item.key];
     var current = points[points.length - 1];
     var previous = points[points.length - 2];
-    if (!current || !previous || current.date !== marketDate) throw new Error('指數收盤資料日期無法對齊');
+    if (!current || !previous) throw new Error('指數收盤資料筆數不足');
     return {
       key: item.key, name: item.name, close: current.close,
       change: current.close - previous.close,
@@ -171,7 +173,7 @@ function getWarRoomUsCloseMarketData_() {
       sourceName: item.sourceTitle, sourceUrl: item.sourceUrl
     };
   });
-  var payload = { marketDate: marketDate, indices: indices, sources: series.map(function(item) { return { title: item.sourceTitle, url: item.sourceUrl }; }) };
+  var payload = { marketDate: marketDate, sectorMarketDate: sectorMarketDate, indices: indices, sources: series.map(function(item) { return { title: item.sourceTitle, url: item.sourceUrl }; }) };
   cache.put(WAR_ROOM_US_CLOSE_MARKET_CACHE_KEY_, JSON.stringify(payload), 900);
   return payload;
 }
@@ -279,9 +281,9 @@ function buildWarRoomUsCloseFallback_(market) {
   var names = { nasdaq100: 'NASDAQ-100', sp500: 'S&P 500' };
   var summary = indices.map(function(item) {
     var sign = Number(item.change) > 0 ? '+' : '';
-    return names[item.key] + ' 收於 ' + Number(item.close).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '，單日 ' + sign + Number(item.changePercent).toFixed(2) + '%';
+    return names[item.key] + '（' + item.dataDate + '）收於 ' + Number(item.close).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '，單日 ' + sign + Number(item.changePercent).toFixed(2) + '%';
   }).join('；');
-  return { headline: '美股主要指數收盤與趨勢整理', summary: market.marketDate + '：' + summary + '。技術指標僅描述歷史日收盤變化。', observations: indices.map(function(item) { var tech = item.technical || {}; return item.name + '：近 5／20／60 個交易日 ' + (tech.fiveSessionReturn == null ? '資料不足' : tech.fiveSessionReturn.toFixed(2) + '%') + '／' + (tech.twentySessionReturn == null ? '資料不足' : tech.twentySessionReturn.toFixed(2) + '%') + '／' + (tech.sixtySessionReturn == null ? '資料不足' : tech.sixtySessionReturn.toFixed(2) + '%') + '。'; }) };
+  return { headline: '美股主要指數收盤與趨勢整理', summary: summary + '。技術指標僅描述歷史日收盤變化。', observations: indices.map(function(item) { var tech = item.technical || {}; return item.name + '（資料日 ' + item.dataDate + '）：近 5／20／60 個交易日 ' + (tech.fiveSessionReturn == null ? '資料不足' : tech.fiveSessionReturn.toFixed(2) + '%') + '／' + (tech.twentySessionReturn == null ? '資料不足' : tech.twentySessionReturn.toFixed(2) + '%') + '／' + (tech.sixtySessionReturn == null ? '資料不足' : tech.sixtySessionReturn.toFixed(2) + '%') + '。'; }) };
 }
 
 function parseWarRoomUsCloseReportJson_(text) {
@@ -326,7 +328,7 @@ function runWarRoomUsCloseReportScheduled() {
     console.log('War Room US close report skipped on Sunday or Monday.');
     return { skipped: true, reason: 'not_scheduled_day' };
   }
-  var result = generateWarRoomUsCloseReport_();
+  var result = generateWarRoomUsCloseReport_(true);
   console.log('War Room US close report schedule finished: ' + String(result.status || 'unknown'));
   return result;
 }

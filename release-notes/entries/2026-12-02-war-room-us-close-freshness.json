@@ -1,0 +1,9 @@
+{
+  "id": "2026-12-02-war-room-us-close-freshness",
+  "status": "in_progress",
+  "date": null,
+  "area": "帝國晨報",
+  "summary": "修正美股盤後資料日期停滯與手動更新",
+  "details": "手動重新整理時重新取得 FRED 指數資料，並讓 NASDAQ-100 與 S&P 500 各自顯示最新可用收盤日，避免較慢更新的來源壓住另一指數日期。",
+  "platforms": ["website", "app-script"]
+}
