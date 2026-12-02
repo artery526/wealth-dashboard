@@ -2,7 +2,6 @@
 # Playwright
 node_modules/
 /output/
-/mindloom/
 /test-results/
 /playwright-report/
 /blob-report/

@@ -20702,14 +20702,12 @@ function mpmRender(records){
   function initQuickNotesButton(pangtong){
     if(!pangtong||!pangtong.button)return;
     var dock=document.createElement('div');dock.className='pangtong-shortcut-dock';dock.setAttribute('role','group');dock.setAttribute('aria-label','龐統軍師快捷入口');
-    var mindloom=document.createElement('a');mindloom.className='quick-notes-trigger mindloom-shortcut-link';mindloom.href='./mindloom/';mindloom.target='_blank';mindloom.rel='noopener noreferrer';mindloom.textContent='🧠';
-    mindloom.setAttribute('aria-label','在新分頁開啟 Mindloom 心智圖');mindloom.title='Mindloom 心智圖';
     var trigger=document.createElement('button');
     trigger.type='button';trigger.className='quick-notes-trigger';trigger.textContent='📝';
     trigger.setAttribute('aria-label','開啟常用便簽');trigger.title='常用便簽';
     var tissueTrigger=document.createElement('button');tissueTrigger.type='button';tissueTrigger.className='quick-notes-trigger';tissueTrigger.textContent='🧻';
     tissueTrigger.setAttribute('aria-label','衛生紙單張價格比較');tissueTrigger.title='衛生紙單張價格比較';
-    dock.append(trigger,tissueTrigger,mindloom);mount.appendChild(dock);
+    dock.append(trigger,tissueTrigger);mount.appendChild(dock);
     function position(){
       var stage=mount.getBoundingClientRect(),rect=pangtong.button.getBoundingClientRect();
       var width=dock.offsetWidth||98,height=dock.offsetHeight||44,gap=6;

@@ -30,14 +30,10 @@ test('Wangfu shortcuts always route to the standalone page, including before unl
   ]);
 });
 
-test('Mindloom is available beside Pangtong as a safe emoji shortcut', async ({ page }) => {
+test('Mindloom shortcuts are removed from the website', async ({ page }) => {
   await page.goto(dashboardUrl);
-  const link = page.locator('.pangtong-shortcut-dock .mindloom-shortcut-link');
-  await expect(link).toHaveAttribute('href', './mindloom/');
-  await expect(link).toHaveAttribute('target', '_blank');
-  await expect(link).toHaveAttribute('rel', 'noopener noreferrer');
-  await expect(link).toHaveText('🧠');
-  await expect(page.locator('.pangtong-shortcut-dock .quick-notes-trigger')).toHaveText(['📝', '🧠']);
+  await expect(page.locator('a[href="./mindloom/"]')).toHaveCount(0);
+  await expect(page.locator('.ark-wall-mindloom-link, .mindloom-shortcut-link')).toHaveCount(0);
 });
 
 test('embedded Wangfu reader renders mixed > and \\> lines as dashed quote blocks on desktop and mobile', async ({ page }) => {
