@@ -1,0 +1,9 @@
+{
+  "id": "2026-12-02-wangfu-youtube-embed-preview",
+  "status": "released",
+  "date": "2026-12-03",
+  "area": "王府",
+  "summary": "新增文章可插入 YouTube 縮圖播放器",
+  "details": "新增與編輯文章表單提供 YouTube 連結插入按鈕，支援一般影片、Shorts 與直播網址；文章內以 YouTube 縮圖和播放鍵呈現，點擊後才載入隱私強化模式播放器。已部署 ArkOS26 NAS 的 arkos-api，並在 Chrome 新增文章面板確認插入按鈕與操作說明可見。",
+  "platforms": ["website"]
+}
