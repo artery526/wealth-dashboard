@@ -1,7 +1,7 @@
 {
   "id": "2026-12-02-pangtong-quick-entry-buttons",
-  "status": "in_progress",
-  "date": null,
+  "status": "released",
+  "date": "2026-12-02",
   "area": "龐統軍師",
   "summary": "常用查詢改為配息與載具直覺按鈕",
   "details": "將原生下拉入口改成兩個緊湊圖示文字按鈕，可直接開啟配息記錄或載具超商。",
