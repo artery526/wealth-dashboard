@@ -1,7 +1,7 @@
 {
   "id": "2026-12-02-remove-mindloom",
-  "status": "in_progress",
-  "date": null,
+  "status": "released",
+  "date": "2026-12-02",
   "area": "王府",
   "summary": "移除 Mindloom 心智圖功能與入口",
   "details": "從王府網站移除 Mindloom 表情入口、離線快取與 Pages 建置，並停用 NAS 心智圖 API；既有 NAS JSON 檔保留。",
