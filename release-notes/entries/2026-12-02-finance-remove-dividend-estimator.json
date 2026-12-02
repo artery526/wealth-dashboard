@@ -1,9 +1,11 @@
 {
   "id": "2026-12-02-finance-remove-dividend-estimator",
-  "status": "in_progress",
-  "date": null,
+  "status": "released",
+  "date": "2026-12-02",
   "area": "財政",
   "summary": "移除持股與配息試算介面",
-  "details": "移除財政持股與配息中的配息試算頁籤、計算程式與對應捷徑，保留待入帳持股記錄及既有配息記錄流程。",
-  "platforms": ["website"]
+  "details": "移除財政持股與配息中的試算頁籤、計算介面與對應捷徑；待入帳持股記錄及配息記錄流程仍可使用。",
+  "platforms": [
+    "website"
+  ]
 }
