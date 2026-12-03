@@ -1,9 +1,12 @@
 {
   "id": "2026-12-03-war-room-tw-close-retirement",
-  "status": "in_progress",
-  "date": null,
+  "status": "released",
+  "date": "2026-12-04",
   "area": "帝國晨報",
-  "summary": "移除戰情室台股盤後區塊並保留台股估值",
-  "details": "停用戰情室專用的台股收盤摘要與盤後分析讀取流程，移除畫面並清除該功能的瀏覽器快取；台股估值仍以獨立區塊呈現並保留其更新流程。",
-  "platforms": ["website", "app-script"]
+  "summary": "移除戰情室台股盤後區塊與專用更新排程，保留台股估值",
+  "details": "網站移除台股收盤摘要與盤後報告區塊、停止相關前端讀取並清除本機舊快取；Apps Script 兩條盤後報告排程已停用並刪除舊報告快照。台股估值獨立顯示且更新流程保留；共用 TWSE 融資快照排程未更動。",
+  "platforms": [
+    "website",
+    "app-script"
+  ]
 }
