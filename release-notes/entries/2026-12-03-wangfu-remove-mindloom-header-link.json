@@ -1,9 +1,9 @@
 {
   "id": "2026-12-03-wangfu-remove-mindloom-header-link",
-  "status": "in_progress",
-  "date": null,
+  "status": "released",
+  "date": "2026-12-03",
   "area": "王府",
   "summary": "移除王府頁首的 Mindloom 心智圖連結",
-  "details": "清除王府標題操作列中已停用的 Mindloom 心智圖入口。",
+  "details": "清除王府標題操作列中已停用的 Mindloom 心智圖入口；已部署 ArkOS26 NAS 並於 Chrome 確認頁首不再顯示該連結。",
   "platforms": ["website"]
 }
