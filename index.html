@@ -20707,7 +20707,10 @@ function mpmRender(records){
     trigger.setAttribute('aria-label','開啟常用便簽');trigger.title='常用便簽';
     var tissueTrigger=document.createElement('button');tissueTrigger.type='button';tissueTrigger.className='quick-notes-trigger';tissueTrigger.textContent='🧻';
     tissueTrigger.setAttribute('aria-label','衛生紙單張價格比較');tissueTrigger.title='衛生紙單張價格比較';
-    dock.append(trigger,tissueTrigger);mount.appendChild(dock);
+    var linkPocketTrigger=document.createElement('button');linkPocketTrigger.type='button';linkPocketTrigger.className='quick-notes-trigger';linkPocketTrigger.textContent='🔗';
+    linkPocketTrigger.setAttribute('aria-label','開啟太倉連結便貼');linkPocketTrigger.title='太倉連結便貼';
+    linkPocketTrigger.addEventListener('click',function(){openPanel('store','store-link-pocket');});
+    dock.append(trigger,tissueTrigger,linkPocketTrigger);mount.appendChild(dock);
     function position(){
       var stage=mount.getBoundingClientRect(),rect=pangtong.button.getBoundingClientRect();
       var width=dock.offsetWidth||98,height=dock.offsetHeight||44,gap=6;
