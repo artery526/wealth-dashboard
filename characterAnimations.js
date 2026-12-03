@@ -2,10 +2,10 @@
 window.DEBUG_CHARACTERS = false;
 const characterPositions = {
   pangtong: { top: '17.5%', left: '46%', width: '8%' },
-  zhuge: { top: '66.5%', left: '26.5%', width: '7.5%' },
+  zhuge: { top: '66.5%', left: '28.5%', width: '7.5%' },
   chenqun: { top: '19%', left: '21.5%', width: '7.5%' },
   liubei: { top: '26%', left: '74%', width: '8.5%' },
-  manchong: { top: '67%', left: '69.5%', width: '7.5%' }
+  manchong: { top: '67%', left: '74.5%', width: '7.5%' }
 };
 const characterMobilePositions = {
   pangtong: { top: '20.5%', left: '41.25%', width: '17.5%' },
