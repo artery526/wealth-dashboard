@@ -1,0 +1,9 @@
+{
+  "id": "2026-12-04-command-center-red-box-characters",
+  "status": "in_progress",
+  "date": null,
+  "area": "帝國指揮所人物位置",
+  "summary": "依紅框調整陳群與龐統桌機位置",
+  "details": "將陳群與龐統移至各自台階上的紅框位置；手機版人物座標維持不變。",
+  "platforms": ["website"]
+}
