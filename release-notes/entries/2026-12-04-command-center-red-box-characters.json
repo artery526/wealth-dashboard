@@ -1,9 +1,11 @@
 {
   "id": "2026-12-04-command-center-red-box-characters",
-  "status": "in_progress",
-  "date": null,
+  "status": "released",
+  "date": "2026-12-04",
   "area": "帝國指揮所人物位置",
-  "summary": "將陳群與龐統置中於新版背景各自台階",
-  "details": "依正式站新版場景，微調陳群在財政台階、龐統在軍師府邸台階的位置；手機版人物座標維持不變。",
-  "platforms": ["website"]
+  "summary": "陳群與龐統置中於新版背景各自台階",
+  "details": "依正式站新版場景校準桌機人物位置：陳群站在財政台階軸心，龐統站在軍師府邸台階軸心；手機版人物座標維持不變。",
+  "platforms": [
+    "website"
+  ]
 }
