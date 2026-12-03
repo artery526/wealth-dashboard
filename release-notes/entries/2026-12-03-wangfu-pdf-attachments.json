@@ -1,9 +1,9 @@
 {
   "id": "2026-12-03-wangfu-pdf-attachments",
-  "status": "in_progress",
-  "date": null,
+  "status": "released",
+  "date": "2026-12-03",
   "area": "王府",
   "summary": "修正王府文章 PDF 附件上傳",
-  "details": "新增文章時先將 PDF 暫存於表單，儲存文章時一併上傳；文章附件區提供開啟 PDF 連結。",
+  "details": "新增文章時將 PDF 暫存在表單，儲存文章時一併上傳至王府附件；文章檢視提供開啟 PDF 連結。已部署 NAS，並於 Chrome 確認新增表單接受 PDF。",
   "platforms": ["website"]
 }
