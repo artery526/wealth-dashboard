@@ -7,13 +7,12 @@
     'war-briefing':{title:'帝國晨報',load:loadBriefing},
     'war-roster':{title:'部隊陣容',load:loadWarRoster}
   };
-  var currentTab='war-briefing',lastLoaded={},busy=false,nasdaqValuationPromise=null,taiwanValuationPromise=null,taiwanValuationLastAttempt=0,warRoomYtdDrawdownPromise=null,twseAfterHoursPromise=null,twseAfterHoursTimer=null,taiwanCloseReportPromise=null;
-  var taiwanCloseReportMarkup='';
+  var currentTab='war-briefing',lastLoaded={},busy=false,nasdaqValuationPromise=null,taiwanValuationPromise=null,taiwanValuationLastAttempt=0,warRoomYtdDrawdownPromise=null;
   var NASDAQ_VALUATION_CACHE_KEY='wealth_nasdaq100_valuation_v1';
   var TAIWAN_VALUATION_CACHE_KEY='wealth_taiwan_valuation_v1';
   var WAR_ROOM_YTD_DRAWDOWN_CACHE_KEY='wealth_war_room_ytd_drawdown_v1';
-  var TWSE_AFTER_HOURS_CACHE_KEY='wealth_war_room_twse_after_hours_v1';
-  var TAIWAN_CLOSE_REPORT_CACHE_KEY='wealth_war_room_taiwan_close_report_v1';
+  localStorage.removeItem('wealth_war_room_twse_after_hours_v1');
+  localStorage.removeItem('wealth_war_room_taiwan_close_report_v1');
   localStorage.removeItem('wealth_war_room_us_close_report_v1');
   var content=document.getElementById('content'),status=document.getElementById('connection-status');
   function loadWarRoster(force){return window.warRosterModule.load(request,force,function(value){if(currentTab==='war-roster')setFreshness(value);},function(text,kind){if(currentTab==='war-roster')setStatus(text,kind);},function(){return currentTab==='war-roster';});}
@@ -104,87 +103,6 @@
     }).catch(function(error){renderTaiwanValuation_(initial,true,error&&error.message||'估值資料暫缺',false);return null;}).finally(function(){taiwanValuationPromise=null;});
     return taiwanValuationPromise;
   }
-  function twseAfterHoursDate_(value){var text=String(value||'').replace(/-/g,'').slice(0,8);return /^\d{8}$/.test(text)?text.slice(0,4)+'/'+text.slice(4,6)+'/'+text.slice(6,8):'資料日未提供';}
-  function twseAfterHoursAmount_(value){var n=Number(value);if(!isFinite(n))return '--';return (n>0?'+':'')+num(n/100000000,2)+' 億';}
-  function renderTwseAfterHours_(data,stale,error,loading){
-    var host=document.getElementById('twse-after-hours-host');if(!host)return;data=data||{};
-    var index=data.index||{},margin=data.margin||{},indexDate=index.sourceDate||'',marginDate=margin.sourceDate||'';
-    var status=loading?(indexDate||marginDate?'顯示最近資料 · 背景更新中':'背景讀取中…'):(error?'更新失敗，保留最近資料':(stale?'顯示最近成功資料':'官方資料'));
-    function missingStatus(sourceDate,cutoff){var parts=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Taipei',weekday:'short',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date()),p={};parts.forEach(function(x){p[x.type]=x.value;});var minute=Number(p.hour)*60+Number(p.minute),weekday=/^(Mon|Tue|Wed|Thu|Fri)$/.test(p.weekday||'');return weekday&&minute>=cutoff&&sourceDate&&sourceDate.replace(/-/g,'')<new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date()).replace(/-/g,'')?'當日資料尚未取得，顯示最近可用資料':'';}
-    var indexMissing=missingStatus(indexDate,14*60),marginMissing=missingStatus(marginDate,21*60+30);
-    var change=Number(index.changePoints),pct=Number(index.changePct),finance=Number(margin.changeTWD);
-    var indexTone=isFinite(change)?(change>0?'up':change<0?'down':''):'',financeTone=isFinite(finance)?(finance>0?'up':finance<0?'down':''):'';
-    var taiwanValuationMarkup=(document.getElementById('taiwan-valuation-host')||{}).innerHTML||'';
-    var html='<article class="twse-after-hours-card"><div class="twse-after-hours-head"><strong>🇹🇼 台股盤後</strong><span>'+esc(status)+'</span></div><div class="twse-after-hours-grid"><section><small>加權指數收盤</small><strong>'+esc(index.close==null?'資料暫缺':num(index.close,2))+'</strong><span class="'+indexTone+'">'+(isFinite(change)?esc((change>0?'+':'')+num(change,2)+' 點')+'（'+esc((pct>0?'+':'')+num(pct,2)+'%')+'）':'資料暫缺')+'</span><small>資料日 '+esc(twseAfterHoursDate_(indexDate))+(indexMissing?' · '+indexMissing:'')+'</small></section><section><small>上市融資餘額增減</small><strong class="'+financeTone+'">'+esc(twseAfterHoursAmount_(margin.changeTWD))+'</strong><span>融資餘額 '+esc(margin.balanceTWD==null?'資料暫缺':num(Number(margin.balanceTWD)/100000000,2)+' 億元')+'</span><small>資料日 '+esc(twseAfterHoursDate_(marginDate))+(marginMissing?' · '+marginMissing:'')+'</small></section></div><div id="taiwan-valuation-host">'+taiwanValuationMarkup+'</div><details class="brief-inline-details"><summary>來源與計算說明</summary><p>來源：<a href="https://www.twse.com.tw/zh/trading/historical/mi-index.html" target="_blank" rel="noopener noreferrer">證交所收盤行情</a> · <a href="https://www.twse.com.tw/zh/trading/margin/mi-margn.html" target="_blank" rel="noopener noreferrer">證交所上市融資融券報表</a>。融資增減依報表今日餘額減前日餘額；前日餘額可能於後續調整。'+(error?' '+esc(error):'')+'</p></details></article>';
-    host.innerHTML=html;
-  }
-  function refreshTwseAfterHours_(){
-    var cached=readCache(TWSE_AFTER_HOURS_CACHE_KEY);renderTwseAfterHours_(cached,true,'',true);
-    if(twseAfterHoursPromise)return twseAfterHoursPromise;
-    twseAfterHoursPromise=request({action:'warRoomTwseAfterHoursOverview'},30000).then(function(data){if(!data||(!data.index&&!data.margin))throw new Error('官方來源尚未回傳有效資料');writeCache(TWSE_AFTER_HOURS_CACHE_KEY,data);renderTwseAfterHours_(data,false,'',false);return data;}).catch(function(error){renderTwseAfterHours_(cached,true,error&&error.message||'證交所資料暫時無法讀取',false);return null;}).finally(function(){twseAfterHoursPromise=null;scheduleTwseAfterHoursRefresh_();});
-    return twseAfterHoursPromise;
-  }
-  function taiwanClock_(){var parts=new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Taipei',weekday:'short',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).formatToParts(new Date()),p={};parts.forEach(function(x){p[x.type]=x.value;});return {weekday:p.weekday,year:Number(p.year),month:Number(p.month),day:Number(p.day),hour:Number(p.hour),minute:Number(p.minute),second:Number(p.second)};}
-  function scheduleTwseAfterHoursRefresh_(){
-    if(twseAfterHoursTimer)clearTimeout(twseAfterHoursTimer);if(currentTab!=='war-briefing')return;
-    var c=taiwanClock_(),weekday=/^(Mon|Tue|Wed|Thu|Fri)$/.test(c.weekday),minute=c.hour*60+c.minute,windowNow=weekday&&((minute>=14*60&&minute<16*60+30)||(minute>=21*60+30&&minute<22*60+30)),target;
-    if(windowNow)target=Date.UTC(c.year,c.month-1,c.day,c.hour-8,c.minute+15,0);
-    else if(weekday&&minute<14*60+5)target=Date.UTC(c.year,c.month-1,c.day,6,5,0);
-    else if(weekday&&minute<21*60+35)target=Date.UTC(c.year,c.month-1,c.day,13,35,0);
-    else{var add=1,day=new Date(Date.UTC(c.year,c.month-1,c.day+add));while([0,6].includes(day.getUTCDay())){add++;day=new Date(Date.UTC(c.year,c.month-1,c.day+add));}target=Date.UTC(day.getUTCFullYear(),day.getUTCMonth(),day.getUTCDate(),6,5,0);}
-    var taiwanAsUtc=Date.UTC(c.year,c.month-1,c.day,c.hour-8,c.minute,c.second);twseAfterHoursTimer=setTimeout(function(){if(currentTab==='war-briefing'&&!document.hidden)refreshTwseAfterHours_();else scheduleTwseAfterHoursRefresh_();},Math.max(60000,target-taiwanAsUtc));
-  }
-  function taiwanDateToday_(){return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());}
-  function setTaiwanCloseReportMarkup_(markup){taiwanCloseReportMarkup=markup||'';var host=document.getElementById('taiwan-close-report-host');if(host)host.innerHTML=taiwanCloseReportMarkup;}
-  function renderTaiwanCloseReport_(result,stale,error,loading){
-    var host=document.getElementById('taiwan-close-report-host');if(!host)return;
-    var report=result&&result.report,status=report&&report.status||result&&result.status||'pending';
-    if(!report){var waiting=status==='insufficient_data'?'資料不足':status==='market_closed'?'今日休市':(loading?'讀取中':'尚未產生');setTaiwanCloseReportMarkup_('<article class="taiwan-close-report"><div class="taiwan-close-report-head"><strong>🇹🇼 台股盤後報告</strong><span>'+esc(waiting)+'</span></div><p>'+(error?esc(error):result&&result.attempt&&result.attempt.message?esc(result.attempt.message):'每日約 16:15 先核對 TWSE 官方收盤資料；未就緒時約 18:15 重試，成功後再由 DeepSeek 摘要。')+'</p></article>');return;}
-    var index=report.index||{},hasIndex=status==='published'&&index.close!=null;
-    var stamp=report.generatedAt?dateText(report.generatedAt):'生成時間未提供';
-    var badge=error?'等待更新 · 顯示上次報告':(stale?'資料日期較舊':status==='market_closed'?'今日休市':status==='insufficient_data'?'資料不足':(String(report.source||'').indexOf('DeepSeek 摘要')>=0?'TWSE 官方資料 · DeepSeek 摘要':'TWSE 官方數據分析'));
-    function number(value,digits){var n=Number(value);return isFinite(n)?n.toLocaleString('zh-TW',{minimumFractionDigits:digits,maximumFractionDigits:digits}):'資料暫缺';}
-    function signedPct(value,digits){if(value==null||value==='')return '資料不足';var n=Number(value);return isFinite(n)?(n>0?'+':'')+number(n,digits)+'%':'資料不足';}
-    function relation(value,period){if(value==null||value==='')return '資料不足';var n=Number(value);return isFinite(n)?'收盤'+(n>=0?'高於':'低於')+period+'日均線 '+number(Math.abs(n),2)+'%':'資料不足';}
-    var change=Number(index.changePoints),pct=Number(index.changePercent),changeClass=isFinite(change)?(change>0?'up':change<0?'down':''):'';
-    var html='<article class="taiwan-close-report"><div class="taiwan-close-report-head"><strong>🇹🇼 台股盤後報告</strong><span>'+esc(badge)+'</span></div>';
-    if(hasIndex)html+='<div class="taiwan-close-report-index"><div><small>'+esc(index.name||'加權指數')+' 收盤</small><strong>'+esc(number(index.close,2))+'</strong></div><div><small>漲跌</small><strong class="'+changeClass+'">'+esc((change>0?'+':'')+number(change,2))+' 點</strong></div><div><small>漲跌幅</small><strong class="'+changeClass+'">'+esc((pct>0?'+':'')+number(pct,2))+'%</strong></div></div>';
-    html+='<h3>'+esc(report.headline||'當日市場觀察')+'</h3><p>'+esc(report.summary||report.mainRisk||'資料暫缺')+'</p>';
-    if(Array.isArray(report.observations)&&report.observations.length)html+='<ul>'+report.observations.slice(0,3).map(function(item){return '<li>'+esc(item)+'</li>';}).join('')+'</ul>';
-    var analysis=report.analysis||{},technical=analysis.technical,sectors=analysis.sectors;
-    if(technical){
-      var returns=technical.returns||{},averages=technical.movingAverages||{},relative=technical.closeVsMovingAveragePercent||{};
-      var rsi=technical.rsi14==null?NaN:Number(technical.rsi14),rsiLabel=!isFinite(rsi)?'資料不足':rsi>=70?'偏高區':rsi<=30?'偏低區':'中性區';
-      html+='<section class="taiwan-close-report-analysis"><h4>📈 技術觀察 <small>日線資料 '+esc(technical.dataDate||report.marketDate||'未提供')+' · '+esc(number(technical.sessions,0))+' 個交易日</small></h4><div class="taiwan-close-report-tech-grid">';
-      html+='<div><small>短線 · 5 日</small><strong>'+esc(signedPct(returns.fiveSession,2))+'</strong><span>'+esc(relation(relative.five,5))+'</span></div>';
-      html+='<div><small>中期 · 20 日</small><strong>'+esc(signedPct(returns.twentySession,2))+'</strong><span>'+esc(relation(relative.twenty,20))+'</span></div>';
-      html+='<div><small>較長期 · 60 日</small><strong>'+esc(signedPct(returns.sixtySession,2))+'</strong><span>'+esc(relation(relative.sixty,60))+'</span></div>';
-      html+='<div><small>RSI · 14 日</small><strong>'+esc(isFinite(rsi)?number(rsi,1):'資料不足')+'</strong><span>'+esc(rsiLabel)+' · 技術觀察，不是方向預測</span></div></div>';
-      if(isFinite(averages.twenty)&&isFinite(averages.sixty))html+='<p class="taiwan-close-report-analysis-note">均線排列：20 日均線'+(averages.twenty>=averages.sixty?'高於':'低於')+'60 日均線。均線與 RSI 僅描述歷史價格狀態。</p>';
-      html+='</section>';
-    }else if(analysis.technicalUnavailableReason){html+='<section class="taiwan-close-report-analysis"><h4>📈 技術觀察</h4><p>'+esc(analysis.technicalUnavailableReason)+'</p></section>';}
-    if(sectors&&(Array.isArray(sectors.leaders)||Array.isArray(sectors.laggards))){
-      function sectorList(items){return (Array.isArray(items)?items:[]).map(function(item){var value=Number(item.changePercent);return '<li><span>'+esc(String(item.name||'').replace(/類指數$/,''))+'</span><strong class="'+(value>0?'up':value<0?'down':'')+'">'+esc(signedPct(value,2))+'</strong></li>';}).join('')||'<li>資料不足</li>';}
-      html+='<section class="taiwan-close-report-analysis"><h4>🏭 今日產業強弱 <small>上漲 '+esc(number(sectors.advancing,0))+' · 下跌 '+esc(number(sectors.declining,0))+' · 單日比較</small></h4><div class="taiwan-close-report-sector-grid"><div><strong>相對領先</strong><ul>'+sectorList(sectors.leaders)+'</ul></div><div><strong>相對落後</strong><ul>'+sectorList(sectors.laggards)+'</ul></div></div><p class="taiwan-close-report-analysis-note">'+esc(sectors.note||'僅反映單日類指數表現，不能據此判定持續輪動。')+'</p></section>';
-    }
-    if(report.mainRisk)html+='<div class="taiwan-close-report-risk"><small>風險與資料限制</small><span>'+esc(report.mainRisk)+'</span></div>';
-    if(result&&result.attempt&&result.attempt.message)html+='<div class="taiwan-close-report-risk"><small>今日背景更新狀態</small><span>'+esc(result.attempt.message)+'</span></div>';
-    html+='<div class="taiwan-close-report-meta">資料日 '+esc(report.marketDate||'未提供')+' · '+esc(stamp)+'</div>';
-    if(Array.isArray(report.sources)&&report.sources.length)html+='<div class="taiwan-close-report-sources">來源：'+report.sources.slice(0,5).map(function(source,index){var url=String(source&&source.url||'');if(!/^https:\/\//i.test(url))return '';return (index?' · ':'')+'<a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+esc(source.title||'來源 '+(index+1))+'</a>';}).join('')+'</div>';
-    html+='</article>';setTaiwanCloseReportMarkup_(html);
-  }
-  function refreshTaiwanCloseReport_(){
-    var cached=readCache(TAIWAN_CLOSE_REPORT_CACHE_KEY);
-    if(cached){var cachedReport=cached.report||{},generated=Date.parse(cachedReport.generatedAt||'');renderTaiwanCloseReport_(cached,cachedReport.marketDate!==taiwanDateToday_()||!isFinite(generated)||Date.now()-generated>24*60*60*1000,'',true);}
-    else renderTaiwanCloseReport_(null,false,'',true);
-    if(taiwanCloseReportPromise)return taiwanCloseReportPromise;
-    taiwanCloseReportPromise=request({action:'warRoomTaiwanCloseReport'},25000).then(function(result){
-      if(result&&result.report){writeCache(TAIWAN_CLOSE_REPORT_CACHE_KEY,result);renderTaiwanCloseReport_(result,!!result.stale,result.attempt&&result.attempt.message||'',false);}
-      else renderTaiwanCloseReport_(result||null,true,result&&result.attempt&&result.attempt.message||'',false);
-      return result;
-    }).catch(function(error){renderTaiwanCloseReport_(cached,cached?true:false,error&&error.message||'盤後報告暫時無法讀取',false);return null;}).finally(function(){taiwanCloseReportPromise=null;});
-    return taiwanCloseReportPromise;
-  }
   function warRoomYtdMetric_(data,key){return data&&data.indices&&data.indices[key]||null;}
   function warRoomYtdMetricText_(metric){return metric&&isFinite(Number(metric.maxDrawdownPct))?num(metric.maxDrawdownPct,2)+'%':'資料暫缺';}
   function warRoomYtdDetails_(metric,stale){return metric?'年內收盤高點 '+esc(metric.peakDate||'日期未提供')+' → 後續低點 '+esc(metric.troughDate||'日期未提供')+' · 資料截至 '+esc(metric.dataDate||'日期未提供')+(stale?' · 顯示快照':''):'';}
@@ -210,8 +128,7 @@
     payload=withoutMarketPayload_(payload);
     var preservedAsyncMarkup=skipBackgroundRefresh?{
       nasdaq:(document.getElementById('nasdaq-valuation-host')||{}).innerHTML||'',
-      twse:(document.getElementById('twse-after-hours-host')||{}).innerHTML||'',
-      taiwanClose:(document.getElementById('taiwan-close-report-host')||{}).innerHTML||''
+      taiwanValuation:(document.getElementById('taiwan-valuation-host')||{}).innerHTML||''
     }:null;
     var displayPayload=payload,macro=payload.macro||payload.macroOverview||{},report=payload.longReport||{};
     var captured=payload.capturedAt||payload.sourceDate||'',judgment=macro.judgment||{},valuations=macro.valuations||{};
@@ -223,11 +140,10 @@
     html+='<section class="brief-insight"><div class="brief-insight-heading"><span>📌 今日一句話戰情</span><small>快照 '+esc(dateText(captured))+'</small></div><p>'+esc(oneLine)+'</p>';
     if(judgment.mainRisk||judgment.suggestion)html+='<div class="brief-guidance">'+(judgment.mainRisk?'<div><small>主要風險</small><strong>'+esc(judgment.mainRisk)+'</strong></div>':'')+(judgment.suggestion?'<div><small>注意事項</small><strong>'+esc(judgment.suggestion)+'</strong></div>':'')+'</div>';
     html+='</section>';
-    html+=sectionTitle('🇹🇼 台股盤後報告')+'<div id="taiwan-close-report-host"></div>';
     function valuationCard(title,data,kind){if(!data)return '<article class="valuation-card"><h3>'+title+'</h3><p class="muted">估值資料暫缺</p></article>';var median=kind==='qqq'?(data.historicalMedian||{}).tenYear:(data.historicalPEMedian||{}).tenYear;var fields=kind==='qqq'?[['現價',data.price],['Forward P/E',data.forwardPE==null?null:num(data.forwardPE,2)+'×'],['Forward Earnings',data.forwardEarnings],['10年中位數',median==null?null:num(median,2)+'×']]:[['加權指數',data.index==null?data.price:data.index],['Trailing P/E',data.trailingPE==null?null:num(data.trailingPE,2)+'×'],['P/B',data.pb==null?null:num(data.pb,2)+'×'],['10年中位數',median==null?null:num(median,2)+'×']];return '<article class="valuation-card"><h3>'+title+'</h3><div class="valuation-values">'+fields.map(function(field){return '<div><small>'+esc(field[0])+'</small><strong>'+esc(field[1]==null?'資料暫缺':field[1])+'</strong></div>';}).join('')+'</div><p class="metric-label">'+esc(data.dataDate||data.priceDate||'資料日期暫缺')+' · '+esc(data.source||'來源未提供')+'</p><p class="valuation-judgment">'+esc(data.judgment||data.status||'以目前估值和歷史中位數比較，不是價格預測。')+'</p></article>';}
     if(valuations.qqq)html+='<details class="brief-compact-details"><summary>其他估值參考：QQQ</summary><div class="brief-compact-inner"><div class="brief-valuations">'+valuationCard('📡 QQQ 動態估值',valuations.qqq,'qqq')+'</div></div></details>';
     html+=sectionTitle('NASDAQ-100 估值')+'<div id="nasdaq-valuation-host"></div>';
-    html+='<div id="twse-after-hours-host"></div>';
+    html+=sectionTitle('台股估值')+'<div id="taiwan-valuation-host"></div>';
     var indicators=Array.isArray(macro.indicators)?macro.indicators:[],values=macro.values||{};
     function findIndicator(code){return indicators.find(function(item){return item&&item.code===code;})||(values[code]!=null?{code:code,value:values[code],displayValue:String(values[code])}:null);}
     function indicatorValue(row){if(!row)return '資料暫缺';var value=row.displayValue||(row.value==null?'':num(row.value));return (row.status&&row.status!=='資料'?String(row.status)+' · ':'')+(value||'資料暫缺');}
@@ -240,11 +156,10 @@
     if(preservedAsyncMarkup){
       var nasdaqHost=document.getElementById('nasdaq-valuation-host');
       if(nasdaqHost&&preservedAsyncMarkup.nasdaq)nasdaqHost.innerHTML=preservedAsyncMarkup.nasdaq;
-      var twseHost=document.getElementById('twse-after-hours-host');if(twseHost&&preservedAsyncMarkup.twse)twseHost.innerHTML=preservedAsyncMarkup.twse;
-      var closeReportHost=document.getElementById('taiwan-close-report-host');if(closeReportHost&&preservedAsyncMarkup.taiwanClose)closeReportHost.innerHTML=preservedAsyncMarkup.taiwanClose;
+      var taiwanValuationHost=document.getElementById('taiwan-valuation-host');if(taiwanValuationHost&&preservedAsyncMarkup.taiwanValuation)taiwanValuationHost.innerHTML=preservedAsyncMarkup.taiwanValuation;
     }
     setFreshness(captured?'快照時間 '+dateText(captured):'以目前可取得的快照呈現');
-    if(!skipBackgroundRefresh){refreshNasdaqValuation_();refreshTwseAfterHours_();refreshTaiwanValuation_(valuations.taiex,stale);refreshWarRoomYtdDrawdown_();refreshTaiwanCloseReport_();}
+    if(!skipBackgroundRefresh){refreshNasdaqValuation_();refreshTaiwanValuation_(valuations.taiex,stale);refreshWarRoomYtdDrawdown_();}
   }
   async function loadBriefing(force){
     var cacheKey='wealth_advisor_world_nas_v1',cached=readCache(cacheKey),cacheMacro=readCache('wealth_market_macro_v4');
