@@ -4680,6 +4680,7 @@ html[data-theme="deep-blue"] .overlay .panel.council-wide .taiwan-macro-empty{bo
 .npc-web-scene .animated-character:hover .character-art,.npc-web-scene .animated-character:focus-visible .character-art{transform:scale(calc(var(--frame-scale,1) * 1.04));filter:drop-shadow(0 0 7px rgba(255,224,165,.76))}
 .npc-web-scene .character-debug{display:none}
 .pangtong-shortcut-dock{position:absolute;z-index:6;display:flex;flex-direction:column;align-items:center;gap:6px}
+.pangtong-wall-trigger{position:absolute;z-index:6}
 .quick-notes-trigger{display:grid;place-items:center;width:clamp(38px,4vw,48px);height:clamp(38px,4vw,48px);padding:0;border:1px solid rgba(255,226,151,.9);border-radius:50%;background:linear-gradient(145deg,rgba(88,56,17,.98),rgba(35,23,9,.98));color:#fff0bd;font-size:22px;line-height:1;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.58),0 0 13px rgba(232,192,80,.28);text-decoration:none}
 .quick-notes-trigger:hover,.quick-notes-trigger:focus-visible{transform:scale(1.08);border-color:#fff1bf;outline:2px solid rgba(255,233,166,.72);outline-offset:2px}
 .quick-notes-overlay{position:fixed;z-index:10050;inset:0;display:grid;place-items:center;padding:16px;background:rgba(0,0,0,.72)}
@@ -20663,14 +20664,12 @@ function mpmRender(records){
       pangtong:window.pangtongAnimations,
       zhuge:window.zhugeAnimations,
       chenqun:window.chenqunAnimations,
-      liubei:window.liubeiAnimations,
       manchong:window.manchongAnimations
     };
     var routes={
       pangtong:function(event){openAdvisorAIFromOrb(event);},
       zhuge:function(event){openWarRoomInNewTab(event);},
       chenqun:function(){openPanel('finance');},
-      liubei:function(event){openArkWallAdminShortcut(event);},
       manchong:function(){openPanel('store');}
     };
     var npcs={};
@@ -20693,7 +20692,7 @@ function mpmRender(records){
     });
     initQuickNotesButton(npcs.pangtong);
     Promise.all(Object.values(npcs).map(function(npc){return npc.loaded;})).then(function(){
-      if(status)status.textContent='龐統、諸葛亮、陳群、劉備與滿寵已入駐';
+      if(status)status.textContent='龐統、諸葛亮、陳群與滿寵已入駐';
     }).catch(function(){
       if(status)status.textContent='部分角色影格載入失敗，請重新整理。';
     });
@@ -20702,6 +20701,9 @@ function mpmRender(records){
   function initQuickNotesButton(pangtong){
     if(!pangtong||!pangtong.button)return;
     var dock=document.createElement('div');dock.className='pangtong-shortcut-dock';dock.setAttribute('role','group');dock.setAttribute('aria-label','龐統軍師快捷入口');
+    var wallTrigger=document.createElement('button');wallTrigger.type='button';wallTrigger.className='quick-notes-trigger pangtong-wall-trigger';wallTrigger.textContent='🌏';
+    wallTrigger.setAttribute('aria-label','開啟王府');wallTrigger.title='王府';
+    wallTrigger.addEventListener('click',function(event){openArkWallAdminShortcut(event);});
     var trigger=document.createElement('button');
     trigger.type='button';trigger.className='quick-notes-trigger';trigger.textContent='📝';
     trigger.setAttribute('aria-label','開啟常用便簽');trigger.title='常用便簽';
@@ -20710,7 +20712,7 @@ function mpmRender(records){
     var linkPocketTrigger=document.createElement('button');linkPocketTrigger.type='button';linkPocketTrigger.className='quick-notes-trigger';linkPocketTrigger.textContent='🔗';
     linkPocketTrigger.setAttribute('aria-label','開啟太倉連結便貼');linkPocketTrigger.title='太倉連結便貼';
     linkPocketTrigger.addEventListener('click',function(){openPanel('store','store-link-pocket');});
-    dock.append(trigger,tissueTrigger,linkPocketTrigger);mount.appendChild(dock);
+    dock.append(trigger,tissueTrigger,linkPocketTrigger);mount.append(wallTrigger,dock);
     function position(){
       var stage=mount.getBoundingClientRect(),rect=pangtong.button.getBoundingClientRect();
       var width=dock.offsetWidth||98,height=dock.offsetHeight||44,gap=6;
@@ -20718,6 +20720,9 @@ function mpmRender(records){
       if(left+width>stage.width-4)left=Math.max(4,rect.left-stage.left-width-gap);
       var top=Math.max(4,Math.min(stage.height-height-4,rect.top-stage.top+Math.max(0,(rect.height-height)/2)));
       dock.style.left=Math.round(left)+'px';dock.style.top=Math.round(top)+'px';
+      var wallWidth=wallTrigger.offsetWidth||48,wallHeight=wallTrigger.offsetHeight||48;
+      wallTrigger.style.left=Math.max(4,Math.round(rect.left-stage.left-wallWidth-gap))+'px';
+      wallTrigger.style.top=Math.max(4,Math.min(stage.height-wallHeight-4,top))+'px';
     }
     window.addEventListener('resize',position,{passive:true});
     if(window.ResizeObserver){var observer=new ResizeObserver(position);observer.observe(mount);}
@@ -20914,7 +20919,7 @@ function mpmRender(records){
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', function () {
-    navigator.serviceWorker.register('./sw.js?v=20261202-pangtong-quick-buttons1', {updateViaCache:'none'}).then(function (registration) {
+    navigator.serviceWorker.register('./sw.js?v=20261204-wangfu-earth-shortcut1', {updateViaCache:'none'}).then(function (registration) {
       return registration.update();
     }).catch(function (error) {
       console.warn('Empire Service Worker registration failed', error);

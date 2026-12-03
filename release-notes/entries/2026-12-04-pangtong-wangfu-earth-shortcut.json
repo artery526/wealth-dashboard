@@ -1,0 +1,9 @@
+{
+  "id": "2026-12-04-pangtong-wangfu-earth-shortcut",
+  "status": "in_progress",
+  "date": null,
+  "area": "帝國指揮所／王府",
+  "summary": "移除劉備動態人物並新增王府地球快捷鈕",
+  "details": "首頁場景移除劉備動態人物；在龐統左側新增與便簽圖示同款的 🌏 王府入口，點擊後沿用新分頁開啟王府。",
+  "platforms": ["website"]
+}
