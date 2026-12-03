@@ -1,0 +1,9 @@
+{
+  "id": "2026-12-03-wangfu-pdf-attachments",
+  "status": "in_progress",
+  "date": null,
+  "area": "王府",
+  "summary": "修正王府文章 PDF 附件上傳",
+  "details": "新增文章時先將 PDF 暫存於表單，儲存文章時一併上傳；文章附件區提供開啟 PDF 連結。",
+  "platforms": ["website"]
+}
