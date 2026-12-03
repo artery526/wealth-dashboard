@@ -1,0 +1,9 @@
+{
+  "id": "2026-12-03-war-room-us-close-report-retirement",
+  "status": "in_progress",
+  "date": null,
+  "area": "帝國晨報",
+  "summary": "移除美股盤後報告並停用戰情室專用擷取",
+  "details": "移除戰情室美股盤後報告頁籤、前端快取與專用 Apps Script 讀取及生成入口；停用專屬排程並清除該報告保存值。",
+  "platforms": ["website", "app-script"]
+}
