@@ -1,11 +1,11 @@
 // All timing values are milliseconds. Original PNG files remain untouched.
 window.DEBUG_CHARACTERS = false;
 const characterPositions = {
-  pangtong: { top: '31%', left: '31%', width: '7%' },
-  zhuge: { top: '31%', left: '44.5%', width: '7%' },
-  chenqun: { top: '31%', left: '52.5%', width: '7%' },
+  pangtong: { top: '15%', left: '46%', width: '8%' },
+  zhuge: { top: '66.5%', left: '26.5%', width: '7.5%' },
+  chenqun: { top: '19%', left: '19%', width: '7.5%' },
   liubei: { top: '26%', left: '74%', width: '8.5%' },
-  manchong: { top: '31%', left: '60.5%', width: '7%' }
+  manchong: { top: '67%', left: '69.5%', width: '7.5%' }
 };
 const characterMobilePositions = {
   pangtong: { top: '20.5%', left: '41.25%', width: '17.5%' },
