@@ -1,4 +1,4 @@
-const CACHE_NAME = 'empire-shell-v115';
+const CACHE_NAME = 'empire-shell-v116';
 
 // Keep the first offline-capable version deliberately small. The dashboard
 // already owns API caching in index.html; this cache is for the page shell.
@@ -17,8 +17,8 @@ const PRECACHE_URLS = [
   './war-roster-module.js?v=20261111.3',
   './war-room-app.js?v=20261203.2',
   './manifest.json',
-  './junshifu-map.jpg?v=20261030-desktop-map1',
-  './junshifu-map.webp?v=20261030-desktop-map1',
+  './command-center-desktop-20261204.jpg?v=20261204-desktop-map2',
+  './command-center-desktop-20261204.webp?v=20261204-desktop-map2',
   './mobileBG.jpg?v=20261029-palace-map3',
   './mobileBG.webp?v=20261029-palace-map3',
   './mobileBG.avif?v=20261029-palace-map3',

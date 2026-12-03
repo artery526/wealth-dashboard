@@ -1,0 +1,9 @@
+{
+  "id": "2026-12-04-command-center-desktop-background",
+  "status": "in_progress",
+  "date": null,
+  "area": "帝國指揮所桌機背景",
+  "summary": "更新桌機指揮所背景並移除王府建築設計",
+  "details": "替換桌機版指揮所場景圖，保留其他功能區位置，將王府建築改為月下庭園；手機版背景維持原樣。",
+  "platforms": ["website"]
+}
