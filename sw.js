@@ -1,4 +1,4 @@
-const CACHE_NAME = 'empire-shell-v118';
+const CACHE_NAME = 'empire-shell-v119';
 
 // Keep the first offline-capable version deliberately small. The dashboard
 // already owns API caching in index.html; this cache is for the page shell.
@@ -22,7 +22,7 @@ const PRECACHE_URLS = [
   './mobileBG.jpg?v=20261029-palace-map3',
   './mobileBG.webp?v=20261029-palace-map3',
   './mobileBG.avif?v=20261029-palace-map3',
-  './characterAnimations.js?v=20261204-individual-stairs1',
+  './characterAnimations.js?v=20261204-individual-stairs2',
   './AnimatedCharacter.js?v=20261007-auto-loop-test1',
   './advisor-zhuge.png',
   './pangtong.png',
