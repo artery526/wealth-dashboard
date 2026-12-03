@@ -4915,8 +4915,8 @@ html[data-theme="deep-blue"] .scene-task-details .home-agenda-global-refresh{bor
       <source media="(max-width:768px)" type="image/avif" srcset="./mobileBG.avif?v=20261029-palace-map3">
       <source media="(max-width:768px)" type="image/webp" srcset="./mobileBG.webp?v=20261029-palace-map3">
       <source media="(max-width:768px)" srcset="./mobileBG.jpg?v=20261029-palace-map3">
-      <source type="image/webp" srcset="./command-center-desktop-20261204.webp?v=20261204-desktop-map2">
-      <img class="npc-web-scene-map" src="./command-center-desktop-20261204.jpg?v=20261204-desktop-map2" alt="帝國指揮所場景：財政、軍師府邸、戰情室、太倉與月下庭園" decoding="async" fetchpriority="high">
+      <source type="image/webp" srcset="./command-center-desktop-20261204.webp?v=20261204-desktop-map3">
+      <img class="npc-web-scene-map" src="./command-center-desktop-20261204.jpg?v=20261204-desktop-map3" alt="帝國指揮所場景：財政、軍師府邸、戰情室、太倉與月下庭園；四位人物站在中央台階" decoding="async" fetchpriority="high">
     </picture>
     <div class="scene-widget-dock" id="scene-widget-dock">
     </div>
@@ -20904,7 +20904,7 @@ function mpmRender(records){
   }
   function start(){
     if(status)status.textContent='角色資料載入中…';
-    Promise.resolve(window.AnimatedCharacter?null:loadScript('./characterAnimations.js?v=20261105-warroom-guanyu1'))
+    Promise.resolve(window.AnimatedCharacter?null:loadScript('./characterAnimations.js?v=20261204-stair-characters1'))
       .then(function(){return window.AnimatedCharacter?null:loadScript('./AnimatedCharacter.js?v=20261007-auto-loop-test1');})
       .then(initCharacters)
       .catch(function(){if(status)status.textContent='角色資料載入失敗，請重新整理。';});
@@ -20919,7 +20919,7 @@ function mpmRender(records){
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', function () {
-    navigator.serviceWorker.register('./sw.js?v=20261204-desktop-background2', {updateViaCache:'none'}).then(function (registration) {
+    navigator.serviceWorker.register('./sw.js?v=20261204-desktop-background3', {updateViaCache:'none'}).then(function (registration) {
       return registration.update();
     }).catch(function (error) {
       console.warn('Empire Service Worker registration failed', error);
