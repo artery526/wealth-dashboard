@@ -1,0 +1,9 @@
+{
+  "id": "2026-12-04-command-center-mobile-background",
+  "status": "in_progress",
+  "date": null,
+  "area": "帝國指揮所行動版背景",
+  "summary": "更新手機直式背景並移除王府建物",
+  "details": "行動版場景中的王府改為庭園，保留軍師府邸、財政、戰情室與太倉的配置，並更新背景快取版本。",
+  "platforms": ["website"]
+}
