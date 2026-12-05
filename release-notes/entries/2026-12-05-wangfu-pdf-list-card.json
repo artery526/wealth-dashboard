@@ -1,9 +1,12 @@
 {
   "id": "2026-12-05-wangfu-pdf-list-card",
-  "status": "in_progress",
-  "date": null,
+  "status": "released",
+  "date": "2026-12-05",
   "area": "王府文章列表",
   "summary": "PDF 附件改用文件卡片取代破圖縮圖",
-  "details": "文章首個附件為 PDF 時，以文件圖示、PDF 標示與檔名呈現，避免將 PDF 網址當圖片載入。",
-  "platforms": ["website", "nas"]
+  "details": "PDF 封面改用柔和紅色文件圖示、PDF 標示與截短檔名，避免破圖；已部署 NAS，並在 Chrome 桌機與手機版確認文件卡及文章內開啟 PDF 連結。",
+  "platforms": [
+    "website",
+    "nas"
+  ]
 }

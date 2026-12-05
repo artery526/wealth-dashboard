@@ -1,9 +1,12 @@
 {
   "id": "2026-12-05-wangfu-advisor-cover",
-  "status": "in_progress",
-  "date": null,
+  "status": "released",
+  "date": "2026-12-05",
   "area": "王府文章列表",
   "summary": "無附件縮圖的文章顯示 GPT 可愛小軍師",
-  "details": "為沒有附件封面的文章加入小軍師預設縮圖，與照片縮圖、PDF 文件卡區分顯示。",
-  "platforms": ["website", "nas"]
+  "details": "無附件封面的文章顯示 Q 版 GPT 小軍師縮圖，採用約 14 KB 的 WebP 圖片；已部署 NAS，並在 Chrome 桌機與手機版確認照片、PDF 文件卡與預設頭像各自正常顯示。",
+  "platforms": [
+    "website",
+    "nas"
+  ]
 }
