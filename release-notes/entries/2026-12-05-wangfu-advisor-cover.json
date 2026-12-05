@@ -1,0 +1,9 @@
+{
+  "id": "2026-12-05-wangfu-advisor-cover",
+  "status": "in_progress",
+  "date": null,
+  "area": "王府文章列表",
+  "summary": "無附件縮圖的文章顯示 GPT 可愛小軍師",
+  "details": "為沒有附件封面的文章加入小軍師預設縮圖，與照片縮圖、PDF 文件卡區分顯示。",
+  "platforms": ["website", "nas"]
+}
