@@ -1,9 +1,12 @@
 {
   "id": "2026-12-07-pangtong-pinned-reader",
-  "status": "in_progress",
-  "date": null,
+  "status": "released",
+  "date": "2026-12-07",
   "area": "龐統軍師／王府",
   "summary": "龐統旁新增王府星號文章唯讀捷徑",
-  "details": "點擊星號入口後，在帝國指揮所內開啟王府置頂文章清單與閱讀視窗，直接查看最新內文及附件。",
-  "platforms": ["website", "nas"]
+  "details": "龐統左側新增星號入口，點擊後在帝國指揮所原分頁開啟置頂文章清單與唯讀視窗，可直接閱讀最新內文及附件。NAS 與首頁均已部署，Chrome 桌機、390px 手機及 Mom & Dad 閱讀、切換後 Esc 關閉與焦點返回驗收通過。",
+  "platforms": [
+    "website",
+    "nas"
+  ]
 }
