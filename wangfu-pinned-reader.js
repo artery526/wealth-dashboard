@@ -48,7 +48,7 @@
     if (dialog.open) return;
     opener = event && event.currentTarget || document.activeElement;
     loading.hidden = false;
-    frame.src = readerOrigin + '/admin/pinned-reader?opened=' + Date.now();
+    frame.src = readerOrigin + '/admin/pinned-reader?opened=' + Date.now() + '&parentOrigin=' + encodeURIComponent(window.location.origin);
     dialog.showModal();
   };
 })();
