@@ -1,10 +1,12 @@
-const CACHE_NAME = 'empire-shell-v124';
+const CACHE_NAME = 'empire-shell-v125';
 
 // Keep the first offline-capable version deliberately small. The dashboard
 // already owns API caching in index.html; this cache is for the page shell.
 const PRECACHE_URLS = [
   './',
   './index.html',
+  './wangfu-pinned-reader.js?v=20261207-pinned1',
+  './wangfu-pinned-reader.css?v=20261207-pinned1',
   './compound-calculator.html',
   './compound-calculator.js',
   './compound-etf-backtest.js',

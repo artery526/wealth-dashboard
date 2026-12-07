@@ -1,0 +1,9 @@
+{
+  "id": "2026-12-07-pangtong-pinned-reader",
+  "status": "in_progress",
+  "date": null,
+  "area": "龐統軍師／王府",
+  "summary": "龐統旁新增王府星號文章唯讀捷徑",
+  "details": "點擊星號入口後，在帝國指揮所內開啟王府置頂文章清單與閱讀視窗，直接查看最新內文及附件。",
+  "platforms": ["website", "nas"]
+}

@@ -4856,6 +4856,8 @@ html[data-theme="deep-blue"] .scene-task-details .home-agenda-global-refresh{bor
 .advisor-brief-inline-details a{color:var(--cyan)}
 @media(max-width:540px){.advisor-brief-light-overview{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.advisor-brief-light-chip{padding:7px}.advisor-brief-details>.advisor-brief-grid{padding:7px}}
 </style>
+<link rel="stylesheet" href="./wangfu-pinned-reader.css?v=20261207-pinned1">
+<script src="./wangfu-pinned-reader.js?v=20261207-pinned1" defer></script>
 </head>
 <body>
 
@@ -20704,6 +20706,10 @@ function mpmRender(records){
     var wallTrigger=document.createElement('button');wallTrigger.type='button';wallTrigger.className='quick-notes-trigger pangtong-wall-trigger';wallTrigger.textContent='🌏';
     wallTrigger.setAttribute('aria-label','開啟王府');wallTrigger.title='王府';
     wallTrigger.addEventListener('click',function(event){openArkWallAdminShortcut(event);});
+    var pinnedTrigger=document.createElement('button');pinnedTrigger.type='button';pinnedTrigger.className='quick-notes-trigger pangtong-pinned-trigger';pinnedTrigger.textContent='⭐';
+    pinnedTrigger.setAttribute('aria-label','開啟王府星號文章');pinnedTrigger.title='王府星號文章';
+    pinnedTrigger.setAttribute('aria-haspopup','dialog');
+    pinnedTrigger.addEventListener('click',function(event){window.openWangfuPinnedReader(event);});
     var trigger=document.createElement('button');
     trigger.type='button';trigger.className='quick-notes-trigger';trigger.textContent='📝';
     trigger.setAttribute('aria-label','開啟常用便簽');trigger.title='常用便簽';
@@ -20712,7 +20718,7 @@ function mpmRender(records){
     var linkPocketTrigger=document.createElement('button');linkPocketTrigger.type='button';linkPocketTrigger.className='quick-notes-trigger';linkPocketTrigger.textContent='🔗';
     linkPocketTrigger.setAttribute('aria-label','開啟太倉連結便貼');linkPocketTrigger.title='太倉連結便貼';
     linkPocketTrigger.addEventListener('click',function(){openPanel('store','store-link-pocket');});
-    dock.append(trigger,tissueTrigger,linkPocketTrigger);mount.append(wallTrigger,dock);
+    dock.append(trigger,tissueTrigger,linkPocketTrigger);mount.append(wallTrigger,pinnedTrigger,dock);
     function position(){
       var stage=mount.getBoundingClientRect(),rect=pangtong.button.getBoundingClientRect();
       var width=dock.offsetWidth||98,height=dock.offsetHeight||44,gap=6;
@@ -20723,6 +20729,8 @@ function mpmRender(records){
       var wallWidth=wallTrigger.offsetWidth||48,wallHeight=wallTrigger.offsetHeight||48;
       wallTrigger.style.left=Math.max(4,Math.round(rect.left-stage.left-wallWidth-gap))+'px';
       wallTrigger.style.top=Math.max(4,Math.min(stage.height-wallHeight-4,top))+'px';
+      pinnedTrigger.style.left=wallTrigger.style.left;
+      pinnedTrigger.style.top=Math.max(4,Math.min(stage.height-wallHeight-4,parseFloat(wallTrigger.style.top)+wallHeight+gap))+'px';
     }
     window.addEventListener('resize',position,{passive:true});
     if(window.ResizeObserver){var observer=new ResizeObserver(position);observer.observe(mount);}
@@ -20919,7 +20927,7 @@ function mpmRender(records){
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', function () {
-    navigator.serviceWorker.register('./sw.js?v=20261204-mobile-garden1', {updateViaCache:'none'}).then(function (registration) {
+    navigator.serviceWorker.register('./sw.js?v=20261207-pinned1', {updateViaCache:'none'}).then(function (registration) {
       return registration.update();
     }).catch(function (error) {
       console.warn('Empire Service Worker registration failed', error);
