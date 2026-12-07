@@ -6830,6 +6830,8 @@ function setPanelHead(icon,en,zh){
     if(existingMenu)existingMenu.remove();
     var existingCalculator=titleWrap.querySelector('.panel-title-calculator');
     if(existingCalculator)existingCalculator.remove();
+    var existingTissue=titleWrap.querySelector('.panel-title-tissue');
+    if(existingTissue)existingTissue.remove();
     if(en==='Finance · Treasury'){
       var calculatorButton=document.createElement('a');
       calculatorButton.className='compound-interest-trigger panel-title-calculator';
@@ -6840,6 +6842,14 @@ function setPanelHead(icon,en,zh){
       calculatorButton.setAttribute('aria-label','開啟財商工具庫');
       calculatorButton.title='財商工具庫';
       title.insertAdjacentElement('afterend',calculatorButton);
+      var tissueButton=document.createElement('button');
+      tissueButton.type='button';
+      tissueButton.className='compound-interest-trigger panel-title-calculator panel-title-tissue';
+      tissueButton.textContent='🧻';
+      tissueButton.setAttribute('aria-label','開啟衛生紙單張價格比較');
+      tissueButton.title='衛生紙單張價格比較';
+      if(typeof window.bindTissuePriceButton==='function')window.bindTissuePriceButton(tissueButton);
+      calculatorButton.insertAdjacentElement('afterend',tissueButton);
     }
   }
   var extra=document.getElementById('p-extra');
@@ -20713,12 +20723,10 @@ function mpmRender(records){
     var trigger=document.createElement('button');
     trigger.type='button';trigger.className='quick-notes-trigger';trigger.textContent='📝';
     trigger.setAttribute('aria-label','開啟常用便簽');trigger.title='常用便簽';
-    var tissueTrigger=document.createElement('button');tissueTrigger.type='button';tissueTrigger.className='quick-notes-trigger';tissueTrigger.textContent='🧻';
-    tissueTrigger.setAttribute('aria-label','衛生紙單張價格比較');tissueTrigger.title='衛生紙單張價格比較';
     var linkPocketTrigger=document.createElement('button');linkPocketTrigger.type='button';linkPocketTrigger.className='quick-notes-trigger';linkPocketTrigger.textContent='🔗';
     linkPocketTrigger.setAttribute('aria-label','開啟太倉連結便貼');linkPocketTrigger.title='太倉連結便貼';
     linkPocketTrigger.addEventListener('click',function(){openPanel('store','store-link-pocket');});
-    dock.append(trigger,tissueTrigger,linkPocketTrigger);mount.append(wallTrigger,pinnedTrigger,dock);
+    dock.append(trigger,linkPocketTrigger);mount.append(wallTrigger,pinnedTrigger,dock);
     function position(){
       var stage=mount.getBoundingClientRect(),rect=pangtong.button.getBoundingClientRect();
       var width=dock.offsetWidth||98,height=dock.offsetHeight||44,gap=6;
@@ -20871,7 +20879,6 @@ function mpmRender(records){
       dialog.addEventListener('keydown',function(event){if(event.key==='Escape'){event.preventDefault();close();}});
     }
     trigger.addEventListener('click',open);
-    initTissuePriceButton(tissueTrigger);
   }
   function initTissuePriceButton(trigger){
     var overlay=null,records=[],list=null,status=null,calc=null,form=null,loadSerial=0;
@@ -20910,6 +20917,7 @@ function mpmRender(records){
     }
     trigger.addEventListener('click',open);
   }
+  window.bindTissuePriceButton=initTissuePriceButton;
   function start(){
     if(status)status.textContent='角色資料載入中…';
     Promise.resolve(window.AnimatedCharacter?null:loadScript('./characterAnimations.js?v=20261204-red-box3'))
@@ -20927,7 +20935,7 @@ function mpmRender(records){
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', function () {
-    navigator.serviceWorker.register('./sw.js?v=20261207-pinned2', {updateViaCache:'none'}).then(function (registration) {
+    navigator.serviceWorker.register('./sw.js?v=20261207-tissue-finance1', {updateViaCache:'none'}).then(function (registration) {
       return registration.update();
     }).catch(function (error) {
       console.warn('Empire Service Worker registration failed', error);

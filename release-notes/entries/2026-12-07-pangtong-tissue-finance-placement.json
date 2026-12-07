@@ -1,0 +1,9 @@
+{
+  "id": "2026-12-07-pangtong-tissue-finance-placement",
+  "status": "in_progress",
+  "date": null,
+  "area": "龐統軍師／財政",
+  "summary": "將衛生紙價格工具移至財政面板",
+  "details": "把衛生紙單張價格比較入口放到財政面板的財商工具庫旁，沿用既有計算面板與價格紀錄。",
+  "platforms": ["website"]
+}
