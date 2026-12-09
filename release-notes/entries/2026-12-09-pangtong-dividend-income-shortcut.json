@@ -1,0 +1,9 @@
+{
+  "id": "2026-12-09-pangtong-dividend-income-shortcut",
+  "status": "in_progress",
+  "date": null,
+  "area": "龐統配息記錄",
+  "summary": "龐統配息面板新增配息入帳模式",
+  "details": "在既有配息入口新增入帳模式，選擇標的後帶入已記錄的每股配息比例，輸入實際金額並確認後寫入既有記帳資料庫。",
+  "platforms": ["website"]
+}

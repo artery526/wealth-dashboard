@@ -1364,6 +1364,17 @@ html[data-theme="deep-blue"] .advisor-ai-standalone .advisor-ai-quick-link:hover
 .advisor-ai-dividend-select option{background:#1b1004;color:#fff0b0;font-size:12px}
 .advisor-ai-dividend-select:focus{border-color:#fff2b8;box-shadow:0 0 0 2px rgba(232,192,80,.2)}
 .advisor-ai-dividend-quick-row{display:flex;align-items:center;gap:7px;margin:0 0 10px}
+.advisor-ai-dividend-mode-switch{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:0 0 12px}
+.advisor-ai-dividend-mode-switch button{min-height:36px;border:1px solid rgba(232,192,80,.28);border-radius:8px;background:rgba(232,192,80,.06);color:#c4b78d;font:800 12px var(--sans);cursor:pointer}
+.advisor-ai-dividend-mode-switch button.active{border-color:rgba(232,192,80,.62);background:linear-gradient(145deg,rgba(100,68,14,.54),rgba(42,28,8,.78));color:#fff0b0;box-shadow:0 0 12px rgba(232,192,80,.12)}
+.advisor-ai-dividend-income-form{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:9px}
+.advisor-ai-dividend-income-form select,.advisor-ai-dividend-income-form input{box-sizing:border-box;width:100%;min-width:0;min-height:40px;border:1px solid rgba(232,192,80,.36);border-radius:8px;background:#0a0804;color:#fff0b0;font:700 13px var(--sans);padding:8px 10px;outline:none}
+.advisor-ai-dividend-income-form select,.advisor-ai-dividend-income-form .full{grid-column:1/-1}
+.advisor-ai-dividend-income-form input[type=number]{font-family:var(--mono)}
+.advisor-ai-dividend-income-hint{grid-column:1/-1;color:#b99651;font:700 11px/1.5 var(--sans)}
+.advisor-ai-dividend-income-actions{grid-column:1/-1;display:flex;justify-content:flex-end}
+.advisor-ai-dividend-income-status{min-height:18px;margin:9px 3px 0;color:#b99651;font:700 11px/1.5 var(--sans)}
+.advisor-ai-dividend-income-status.ok{color:#8ce6c6}.advisor-ai-dividend-income-status.err{color:var(--coral)}
 .advisor-ai-dividend-quick-input{width:106px;flex:0 1 106px;min-width:0;border:1px solid rgba(232,192,80,.34);border-radius:7px;background:#0a0804;color:var(--ink);font-family:var(--mono);font-size:13px;padding:9px 8px;outline:none}
 .advisor-ai-dividend-quick-estimate{width:112px;flex:0 1 112px;min-width:0;border:1px solid rgba(29,158,117,.34);border-radius:7px;background:rgba(29,158,117,.08);color:#a8f1d6;font-family:var(--mono);font-size:13px;padding:9px 8px;outline:none}
 .advisor-ai-dividend-quick-estimate::placeholder{color:#6b9f8b}
@@ -13166,19 +13177,25 @@ async function advisorAIShowDividendIncomeDraft(cmd){
     divRate:rate,
     dividendRowId:row.rowId||''
   };
-  if(panel)panel.innerHTML=`${advisorAIHeaderHtml()}
+  advisorAIRenderDividendIncomeConfirmation(advisorDividendIncomeDraftPending,false);
+}
+
+function advisorAIRenderDividendIncomeConfirmation(pending,returnToIncome){
+  var panel=advisorAIActivePanel();
+  if(!panel)return;
+  panel.innerHTML=`${advisorAIHeaderHtml()}
     ${advisorAIResultHtml('請確認配息入帳',[
-      '標的：'+displaySymbol,
+      '標的：'+pending.displaySymbol,
       '收入來源：💰投資理財',
       '入帳帳戶：💵國泰Stock',
-      '金額：'+fmtFull(cmd.amount),
-      '配息比例：'+rate,
-      '配息標的：'+displaySymbol,
-      '備註：'+displaySymbol
+      '金額：'+fmtFull(pending.amount),
+      '配息比例：'+pending.divRate,
+      '配息標的：'+pending.displaySymbol,
+      '備註：'+pending.displaySymbol
     ])}
     <div class="advisor-dividend-actions">
-      <button class="advisor-shortcut-secondary" type="button" onclick="openAdvisorAI()">返回</button>
-      <button class="advisor-shortcut-submit" type="button" onclick="advisorAIConfirmDividendIncome(this)">記錄配息</button>
+      <button class="advisor-shortcut-secondary" type="button" onclick="${returnToIncome?'advisorAIOpenDividendIncome(true)':'openAdvisorAI()'}">${returnToIncome?'返回修改':'返回'}</button>
+      <button class="advisor-shortcut-submit" type="button" onclick="advisorAIConfirmDividendIncome(this)">${returnToIncome?'確認記錄':'記錄配息'}</button>
     </div>
     <div class="advisor-shortcut-msg" id="advisor-ai-msg"></div>`;
 }
@@ -13194,6 +13211,7 @@ async function advisorAIConfirmDividendIncome(btn){
     source:'💰投資理財',
     account:'💵國泰Stock',
     amount:pending.amount,
+    divRate:Number(pending.divRate)||'',
     note:pending.displaySymbol,
     divSymbol:pending.symbol,
     dividendIncome:'1',
@@ -13205,6 +13223,8 @@ async function advisorAIConfirmDividendIncome(btn){
     await apiPost(body);
     invalidateDividendCenter();
     advisorDividendIncomeDraftPending=null;
+    advisorDividendIncomeSelection=null;
+    advisorDividendIncomeFormAmount='';
     var panel=advisorAIActivePanel();
     if(panel)panel.innerHTML=`${advisorAIHeaderHtml()}${advisorAIResultHtml('已記錄配息入帳',['標的：'+pending.displaySymbol,'金額：'+fmtFull(pending.amount),'配息比例：'+pending.divRate])}`;
     bookingQueueUpdate(queueId,'success','');
@@ -17704,6 +17724,8 @@ function advisorShortcutCategoryOptions(){
 var advisorDividendSelection=null;
 var advisorDividendMemoPending=null;
 var advisorDividendIncomeDraftPending=null;
+var advisorDividendIncomeSelection=null;
+var advisorDividendIncomeFormAmount='';
 var advisorAIWritePending=null;
 var advisorShortcutOpenKind='';
 var advisorAIScheduleOpen=false;
@@ -17727,6 +17749,8 @@ function closeAdvisorShortcutPanel(){
   advisorDividendSelection=null;
   advisorDividendMemoPending=null;
   advisorDividendIncomeDraftPending=null;
+  advisorDividendIncomeSelection=null;
+  advisorDividendIncomeFormAmount='';
   advisorDividendQuickSelection=null;
   advisorDividendQuickHolding=null;
   advisorHoldingTradeSelection=null;
@@ -17953,6 +17977,13 @@ async function advisorAIRecordQuickExpense(btn){
   }
 }
 
+function advisorAIDividendModeSwitchHtml(active){
+  return `<div class="advisor-ai-dividend-mode-switch" role="group" aria-label="配息操作模式">
+    <button type="button" class="${active==='record'?'active':''}" aria-pressed="${active==='record'}" onclick="advisorAIOpenDividendRecord()">📝 記錄配息比率</button>
+    <button type="button" class="${active==='income'?'active':''}" aria-pressed="${active==='income'}" onclick="advisorAIOpenDividendIncome()">💰 配息入帳</button>
+  </div>`;
+}
+
 function advisorAIDividendQuickRowHtml(){
   return `<div class="advisor-ai-dividend-quick-row">
     ${advisorAIDividendQuickSelectHtml()}
@@ -17969,8 +18000,115 @@ function advisorAIOpenDividendRecord(){
   advisorShortcutOpenKind='dividend-record';
   advisorDividendQuickSelection=null;
   advisorDividendQuickHolding=null;
-  panel.innerHTML=`${advisorAIHeaderHtml()}<div class="advisor-ai-record-title-row"><div class="advisor-shortcut-title" aria-label="配息記錄">✍️➡️🪙</div><button class="advisor-ai-record-close" type="button" onclick="openAdvisorAI()" title="返回龐統軍師" aria-label="返回龐統軍師">×</button></div>${advisorAIDividendQuickRowHtml()}`;
+  advisorDividendIncomeSelection=null;
+  advisorDividendIncomeFormAmount='';
+  panel.innerHTML=`${advisorAIHeaderHtml()}<div class="advisor-ai-record-title-row"><div class="advisor-shortcut-title" aria-label="配息記錄">✍️➡️🪙</div><button class="advisor-ai-record-close" type="button" onclick="openAdvisorAI()" title="返回龐統軍師" aria-label="返回龐統軍師">×</button></div>${advisorAIDividendModeSwitchHtml('record')}${advisorAIDividendQuickRowHtml()}`;
   advisorAILoadDividendQuickOptions(false);
+}
+
+function advisorAIDividendIncomeSelectHtml(){
+  var holdings=advisorAIDividendQuickAvailableHoldings();
+  var options=holdings.map(function(row){return `<option value="${esc(row.symbol||'')}">${esc(row.displaySymbol||row.symbol||'')}</option>`;}).join('');
+  return `<select id="advisor-ai-dividend-income-select" aria-label="配息入帳標的" onchange="advisorAISelectDividendIncome(this)"><option value="">選擇配息標的${holdings.length?'':'（載入中）'}</option>${options}</select>`;
+}
+
+function advisorAIOpenDividendIncome(preserveDraft){
+  var panel=advisorAIActivePanel();
+  if(!panel)return;
+  if(!preserveDraft){advisorDividendIncomeSelection=null;advisorDividendIncomeFormAmount='';}
+  advisorShortcutOpenKind='dividend-income';
+  advisorDividendQuickSelection=null;
+  advisorDividendQuickHolding=null;
+  panel.innerHTML=`${advisorAIHeaderHtml()}<div class="advisor-ai-record-title-row"><div class="advisor-shortcut-title" aria-label="配息入帳">💰➡️🏦</div><button class="advisor-ai-record-close" type="button" onclick="openAdvisorAI()" title="返回龐統軍師" aria-label="返回龐統軍師">×</button></div>
+    ${advisorAIDividendModeSwitchHtml('income')}
+    <div class="advisor-ai-dividend-income-form">${advisorAIDividendIncomeSelectHtml()}
+      <input id="advisor-ai-dividend-income-rate" class="full" type="text" readonly aria-label="已記錄的每股配息比例" placeholder="選擇標的後自動帶入配息比例">
+      <input id="advisor-ai-dividend-income-amount" class="full" type="number" min="1" step="1" inputmode="numeric" placeholder="實際入帳金額（NT$）" aria-label="實際入帳金額" oninput="advisorDividendIncomeFormAmount=this.value">
+      <div class="advisor-ai-dividend-income-hint">收入來源：💰投資理財　·　入帳帳戶：💵國泰Stock</div>
+      <div class="advisor-ai-dividend-income-actions"><button class="advisor-shortcut-submit" type="button" onclick="advisorAIPrepareDividendIncome()">確認資料</button></div>
+    </div><div class="advisor-ai-dividend-income-status" id="advisor-ai-dividend-income-status">選擇配息標的後，會帶入最新記錄的每股配息比例。</div>`;
+  var select=document.getElementById('advisor-ai-dividend-income-select');
+  var amount=document.getElementById('advisor-ai-dividend-income-amount');
+  if(advisorDividendIncomeSelection&&select)select.value=advisorDividendIncomeSelection.symbol;
+  if(amount)amount.value=advisorDividendIncomeFormAmount||'';
+  advisorAIRefreshDividendIncomeSelect(dividendCenterCache||{});
+  advisorAILoadDividendQuickOptions(false);
+  if(preserveDraft&&advisorDividendIncomeSelection)advisorAIShowDividendIncomeRate(advisorDividendIncomeSelection.divRate);
+}
+
+function advisorAISetDividendIncomeStatus(message,type){
+  var status=document.getElementById('advisor-ai-dividend-income-status');
+  if(status){status.textContent=message||'';status.className='advisor-ai-dividend-income-status'+(type?' '+type:'');}
+}
+
+function advisorAIRefreshDividendIncomeSelect(data){
+  var select=document.getElementById('advisor-ai-dividend-income-select');
+  if(!select)return;
+  var current=String(select.value||advisorDividendIncomeSelection&&advisorDividendIncomeSelection.symbol||'');
+  var holdings=(data&&data.dividendHoldings)||[];
+  select.innerHTML='<option value="">選擇配息標的'+(holdings.length?'':'（無持股資料）')+'</option>'+holdings.map(function(row){return `<option value="${esc(row.symbol||'')}">${esc(row.displaySymbol||row.symbol||'')}</option>`;}).join('');
+  if(current&&holdings.some(function(row){return normalizeKey(row.symbol||row.displaySymbol)===normalizeKey(current);}))select.value=current;
+}
+
+function advisorAIShowDividendIncomeRate(rate){
+  var input=document.getElementById('advisor-ai-dividend-income-rate');
+  if(input)input.value=rate?'每股配息 '+formatDividendUsdForInput(rate):'';
+}
+
+async function advisorAISelectDividendIncome(select){
+  var symbol=String(select&&select.value||'').trim();
+  var amount=document.getElementById('advisor-ai-dividend-income-amount');
+  if(amount)advisorDividendIncomeFormAmount=amount.value;
+  advisorDividendIncomeSelection=null;
+  advisorAIShowDividendIncomeRate('');
+  if(!symbol){advisorAISetDividendIncomeStatus('選擇配息標的後，會帶入最新記錄的每股配息比例。');return;}
+  if(!webVerifyIsAuthorized()){select.value='';return;}
+  advisorAISetDividendIncomeStatus('正在讀取 '+symbol+' 最新配息比例…');
+  try{
+    var data=await advisorAILoadDividendQuickOptions(false);
+    var row=advisorAILatestDividendIncomeRow(symbol,data||{});
+    if(!row)throw new Error('找不到此標的已記錄的配息比例。');
+    var rate=Number(row.dividendUsd)||0;
+    if(!(rate>0))throw new Error('此標的尚無有效的每股配息比例。');
+    if(!document.getElementById('advisor-ai-dividend-income-select')||normalizeKey(select.value)!==normalizeKey(symbol))return;
+    var holding=advisorAIQuickDividendHolding(symbol,dividendCenterCache||{});
+    advisorDividendIncomeSelection={symbol:row.symbol||symbol,displaySymbol:row.displaySymbol||holding&&holding.displaySymbol||row.symbol||symbol,divRate:rate,dividendRowId:row.rowId||''};
+    advisorAIShowDividendIncomeRate(rate);
+    advisorAISetDividendIncomeStatus((advisorDividendIncomeSelection.displaySymbol||symbol)+' · 已帶入每股配息 '+formatDividendUsdForInput(rate)+'，請輸入實際入帳金額。','ok');
+  }catch(error){
+    advisorAISetDividendIncomeStatus(error&&error.message||'配息比例讀取失敗，請稍後再試。','err');
+  }
+}
+
+function advisorAILatestDividendIncomeRow(symbol,data){
+  var key=normalizeKey(symbol);
+  var rows=((data&&data.rows)||[]).filter(function(row){return row&&normalizeKey(row.symbol||row.displaySymbol)===key&&Number(row.dividendUsd)>0;});
+  if(!rows.length)return null;
+  rows.sort(function(a,b){return (Number(b.rowId)||0)-(Number(a.rowId)||0);});
+  var pending=rows.find(function(row){return !row.paid;});
+  if(pending)return pending;
+  return Object.assign({},rows[0],{rowId:''});
+}
+
+function advisorAIPrepareDividendIncome(){
+  if(!advisorAIRequireWrite())return;
+  var select=document.getElementById('advisor-ai-dividend-income-select');
+  var amountInput=document.getElementById('advisor-ai-dividend-income-amount');
+  var amount=Number(amountInput&&amountInput.value)||0;
+  advisorDividendIncomeFormAmount=amountInput&&amountInput.value||'';
+  if(!select||!select.value||!advisorDividendIncomeSelection||normalizeKey(select.value)!==normalizeKey(advisorDividendIncomeSelection.symbol)){
+    advisorAISetDividendIncomeStatus('請先選擇配息標的並載入配息比例。','err');return;
+  }
+  if(!(advisorDividendIncomeSelection.divRate>0)){advisorAISetDividendIncomeStatus('找不到已記錄的每股配息比例。','err');return;}
+  if(!(amount>0)){advisorAISetDividendIncomeStatus('請輸入大於 0 的實際入帳金額。','err');return;}
+  advisorDividendIncomeDraftPending={
+    symbol:advisorDividendIncomeSelection.symbol,
+    displaySymbol:advisorDividendIncomeSelection.displaySymbol,
+    amount:amount,
+    divRate:advisorDividendIncomeSelection.divRate,
+    dividendRowId:advisorDividendIncomeSelection.dividendRowId||''
+  };
+  advisorAIRenderDividendIncomeConfirmation(advisorDividendIncomeDraftPending,true);
 }
 
 function advisorAIOpenGoldQuote(){
@@ -18106,6 +18244,7 @@ function advisorAILoadDividendQuickOptions(force,silentError){
   if(!webVerifyIsAuthorized())return Promise.resolve(null);
   var select=document.getElementById('advisor-ai-dividend-select');
   if(select&&!force)advisorAIRefreshDividendQuickSelect(dividendCenterCache||{});
+  advisorAIRefreshDividendIncomeSelect(dividendCenterCache||{});
   if(!force&&dividendCenterCache&&(Date.now()-dividendCenterFetchedAt)<DIVIDEND_CACHE_TTL){
     return Promise.resolve(dividendCenterCache);
   }
@@ -18116,9 +18255,13 @@ function advisorAILoadDividendQuickOptions(force,silentError){
   }
   advisorDividendQuickPromise=loadDividendCenter(!!force).then(function(data){
     advisorAIRefreshDividendQuickSelect(data);
+    advisorAIRefreshDividendIncomeSelect(data);
     return data;
   }).catch(function(err){
-    if(!silentError)advisorAISetQuickDividendStatus('配息資料讀取失敗，請稍後再試','err');
+    if(!silentError){
+      if(advisorShortcutOpenKind==='dividend-income')advisorAISetDividendIncomeStatus('配息資料讀取失敗，請稍後再試。','err');
+      else advisorAISetQuickDividendStatus('配息資料讀取失敗，請稍後再試','err');
+    }
     return null;
   }).finally(function(){advisorDividendQuickPromise=null;});
   return advisorDividendQuickPromise;
@@ -20935,7 +21078,7 @@ function mpmRender(records){
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', function () {
-    navigator.serviceWorker.register('./sw.js?v=20261207-tissue-finance1', {updateViaCache:'none'}).then(function (registration) {
+    navigator.serviceWorker.register('./sw.js?v=20261209-dividend-income1', {updateViaCache:'none'}).then(function (registration) {
       return registration.update();
     }).catch(function (error) {
       console.warn('Empire Service Worker registration failed', error);
