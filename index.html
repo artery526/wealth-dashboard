@@ -1518,7 +1518,10 @@ html[data-theme="deep-blue"] .advisor-ai-year-progress-remaining{color:#ff8585!i
   .advisor-ai-head-row{display:flex;flex-direction:column;align-items:flex-start;gap:5px;margin:0 28px 12px 0}
   .advisor-ai-title-wrap{order:1;justify-content:flex-start;gap:5px}
   .advisor-ai-standalone .advisor-shortcut-title{font-size:15px;line-height:1.25;text-align:left;letter-spacing:1px}
-  .advisor-ai-quick-link{min-height:28px;padding:4px 7px;font-size:10px}
+  .advisor-ai-quick-tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%;gap:6px}
+  .advisor-ai-quick-link{display:flex;flex-direction:column;width:100%;min-width:0;min-height:44px;gap:2px;padding:5px 2px;border-radius:10px;font-size:11px;line-height:1.15}
+  .advisor-ai-quick-link span:first-child{font-size:17px;line-height:1}
+  .advisor-ai-header-date{grid-column:1/-1;grid-row:1;justify-self:start;font-size:10px}
   .advisor-ai-funds{font-size:9px;gap:4px}
   .advisor-ai-fund-pill{min-height:20px;padding:2px 5px}
   .advisor-ai-tool-row{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:8px 0}
@@ -18168,9 +18171,9 @@ async function advisorAIRefreshGoldQuote(btn){
 
 function advisorAIQuickCommands(){
   return [
-    {label:'🪙 配息',ariaLabel:'開啟配息記錄',command:'__dividend_record__'},
-    {label:'🔁 轉帳',ariaLabel:'在龐統軍師內記錄轉帳',command:'__transfer__'},
-    {label:'🎟 載具',ariaLabel:'開啟載具超商',command:'__member_cards__'}
+    {icon:'🪙',label:'配息',ariaLabel:'開啟配息記錄',command:'__dividend_record__'},
+    {icon:'🔁',label:'轉帳',ariaLabel:'在龐統軍師內記錄轉帳',command:'__transfer__'},
+    {icon:'🎟',label:'載具',ariaLabel:'開啟載具超商',command:'__member_cards__'}
   ];
 }
 
@@ -18245,7 +18248,7 @@ async function advisorAIConfirmTransfer(btn){
 
 function advisorAIQuickCommandButtonsHtml(){
   return advisorAIQuickCommands().map(function(item){
-    return `<button class="advisor-ai-quick-link" type="button" onclick="advisorAIRunQuickCommand(this,'${esc(item.command)}')" aria-label="${esc(item.ariaLabel)}">${esc(item.label)}</button>`;
+    return `<button class="advisor-ai-quick-link" type="button" onclick="advisorAIRunQuickCommand(this,'${esc(item.command)}')" aria-label="${esc(item.ariaLabel)}"><span aria-hidden="true">${esc(item.icon)}</span><span>${esc(item.label)}</span></button>`;
   }).join('');
 }
 
@@ -21160,7 +21163,7 @@ function mpmRender(records){
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', function () {
-    navigator.serviceWorker.register('./sw.js?v=20261209-pangtong-transfer1', {updateViaCache:'none'}).then(function (registration) {
+    navigator.serviceWorker.register('./sw.js?v=20261209-mobile-quick-actions1', {updateViaCache:'none'}).then(function (registration) {
       return registration.update();
     }).catch(function (error) {
       console.warn('Empire Service Worker registration failed', error);
