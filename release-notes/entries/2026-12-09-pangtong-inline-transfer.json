@@ -1,0 +1,9 @@
+{
+  "id": "2026-12-09-pangtong-inline-transfer",
+  "status": "in_progress",
+  "date": null,
+  "area": "龐統軍師／財政",
+  "summary": "龐統面板內新增快速轉帳",
+  "details": "在龐統介面直接選擇轉出與轉入帳戶、金額和備註，確認後沿用財政轉帳記帳流程。",
+  "platforms": ["website"]
+}

@@ -1396,6 +1396,12 @@ html[data-theme="deep-blue"] .advisor-ai-standalone .advisor-ai-quick-link:hover
 .advisor-ai-expense-quick-btn:disabled{opacity:.55;cursor:wait}
 .advisor-ai-expense-quick-status{min-height:0;margin:-5px 4px 8px;font-family:var(--sans);font-size:11px;line-height:1.5;text-align:center;color:#b99651}
 .advisor-ai-expense-quick-status.ok{color:#8ce6c6}.advisor-ai-expense-quick-status.err{color:var(--coral)}
+.advisor-ai-transfer-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:10px}
+.advisor-ai-transfer-form label{display:grid;gap:5px;min-width:0;color:#d8c894;font:800 12px var(--sans)}
+.advisor-ai-transfer-form select,.advisor-ai-transfer-form input{box-sizing:border-box;width:100%;min-width:0;min-height:39px;border:1px solid rgba(232,192,80,.4);border-radius:8px;background:#0a0804;color:#fff0b0;font:700 13px var(--sans);padding:8px}
+.advisor-ai-transfer-form .full{grid-column:1/-1}
+.advisor-ai-transfer-status{min-height:18px;margin:8px 0;color:#b99651;font:700 12px/1.5 var(--sans)}
+.advisor-ai-transfer-status.err{color:var(--coral)}
 .advisor-ai-record-title-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
 .advisor-ai-record-title-row .advisor-shortcut-title{margin:0}
 .advisor-ai-record-close{width:30px;height:30px;border:1px solid rgba(232,192,80,.4);border-radius:7px;background:rgba(232,192,80,.08);color:var(--gold);font-size:18px;font-weight:900;line-height:1;cursor:pointer}
@@ -17724,6 +17730,7 @@ function advisorShortcutCategoryOptions(){
 var advisorDividendSelection=null;
 var advisorDividendMemoPending=null;
 var advisorDividendIncomeDraftPending=null;
+var advisorTransferPending=null;
 var advisorDividendIncomeSelection=null;
 var advisorDividendIncomeFormAmount='';
 var advisorAIWritePending=null;
@@ -17749,6 +17756,7 @@ function closeAdvisorShortcutPanel(){
   advisorDividendSelection=null;
   advisorDividendMemoPending=null;
   advisorDividendIncomeDraftPending=null;
+  advisorTransferPending=null;
   advisorDividendIncomeSelection=null;
   advisorDividendIncomeFormAmount='';
   advisorDividendQuickSelection=null;
@@ -18161,8 +18169,78 @@ async function advisorAIRefreshGoldQuote(btn){
 function advisorAIQuickCommands(){
   return [
     {label:'🪙 配息',ariaLabel:'開啟配息記錄',command:'__dividend_record__'},
+    {label:'🔁 轉帳',ariaLabel:'在龐統軍師內記錄轉帳',command:'__transfer__'},
     {label:'🎟 載具',ariaLabel:'開啟載具超商',command:'__member_cards__'}
   ];
+}
+
+function advisorAIOpenTransfer(draft){
+  var panel=advisorAIActivePanel();
+  if(!panel)return;
+  advisorShortcutOpenKind='transfer';
+  advisorTransferPending=null;
+  panel.innerHTML=`${advisorAIHeaderHtml()}
+    <div class="advisor-ai-record-title-row"><div class="advisor-shortcut-title">🔁 快速轉帳</div><button class="advisor-ai-record-close" type="button" onclick="openAdvisorAI()" aria-label="返回龐統軍師">×</button></div>
+    <div class="advisor-ai-transfer-form">
+      <label>轉出帳戶<select id="advisor-ai-transfer-from"><option value="">選擇轉出帳戶</option>${advisorAIQuickExpenseAccountsHtml()}</select></label>
+      <label>轉入帳戶<select id="advisor-ai-transfer-to"><option value="">選擇轉入帳戶</option>${advisorAIQuickExpenseAccountsHtml()}</select></label>
+      <label class="full">金額 (TWD)<input id="advisor-ai-transfer-amount" type="number" min="1" step="1" inputmode="decimal" placeholder="輸入轉帳金額"></label>
+      <label class="full">備註（選填）<input id="advisor-ai-transfer-note" type="text" maxlength="120" placeholder="轉帳備註"></label>
+      <div class="full advisor-ai-dividend-income-actions"><button class="advisor-shortcut-submit" type="button" onclick="advisorAIPrepareTransfer()">確認資料</button></div>
+    </div><div class="advisor-ai-transfer-status" id="advisor-ai-msg"></div>`;
+  if(draft){
+    document.getElementById('advisor-ai-transfer-from').value=draft.from;
+    document.getElementById('advisor-ai-transfer-to').value=draft.to;
+    document.getElementById('advisor-ai-transfer-amount').value=draft.amount;
+    document.getElementById('advisor-ai-transfer-note').value=draft.note||'';
+  }
+}
+
+function advisorAISetTransferStatus(message,type){
+  var el=document.getElementById('advisor-ai-msg');
+  if(el){el.textContent=message||'';el.className='advisor-ai-transfer-status'+(type?' '+type:'');}
+}
+
+function advisorAIPrepareTransfer(){
+  var from=document.getElementById('advisor-ai-transfer-from').value;
+  var to=document.getElementById('advisor-ai-transfer-to').value;
+  var amount=Number(document.getElementById('advisor-ai-transfer-amount').value)||0;
+  var note=document.getElementById('advisor-ai-transfer-note').value.trim();
+  if(!from||!to||!(amount>0)){advisorAISetTransferStatus('請選擇兩個帳戶並填寫金額。','err');return;}
+  if(from===to){advisorAISetTransferStatus('轉出與轉入帳戶不能相同。','err');return;}
+  if(!advisorAIRequireWrite())return;
+  advisorTransferPending={from:from,to:to,amount:amount,note:note,date:today()};
+  var panel=advisorAIActivePanel();
+  if(panel)panel.innerHTML=`${advisorAIHeaderHtml()}
+    ${advisorAIResultHtml('請確認轉帳',['日期：'+advisorTransferPending.date,'轉出帳戶：'+from,'轉入帳戶：'+to,'金額：'+fmtFull(amount),'備註：'+(note||'無')])}
+    <div class="advisor-dividend-actions"><button class="advisor-shortcut-secondary" type="button" onclick="advisorAIOpenTransfer(advisorTransferPending)">返回修改</button><button class="advisor-shortcut-submit" type="button" onclick="advisorAIConfirmTransfer(this)">確認記錄</button></div>
+    <div class="advisor-shortcut-msg" id="advisor-ai-msg"></div>`;
+}
+
+async function advisorAIConfirmTransfer(btn){
+  var pending=advisorTransferPending;
+  if(!pending||btn&&btn.disabled)return;
+  if(!confirmRecentBooking({action:'transfer',date:pending.date,from:pending.from,to:pending.to,amount:pending.amount}))return;
+  if(btn){btn.disabled=true;btn.textContent='記錄中…';}
+  var body={action:'transfer',date:pending.date.replace(/-/g,'/'),from:pending.from,to:pending.to,amount:pending.amount,label:'',note:pending.note};
+  var queueId=bookingQueueAdd(body,true);
+  advisorAISetMessage('⏳ 轉帳寫入中…');
+  try{
+    await apiPost(body);
+    bookingQueueUpdate(queueId,'success','');
+    invalidateBookingAccountBalances();
+    advisorAIHeaderFundsFetchedAt=0;
+    advisorTransferPending=null;
+    var panel=advisorAIActivePanel();
+    if(panel)panel.innerHTML=`${advisorAIHeaderHtml()}${advisorAIResultHtml('已記錄轉帳',['轉出帳戶：'+pending.from,'轉入帳戶：'+pending.to,'金額：'+fmtFull(pending.amount)])}`;
+  }catch(error){
+    var message=error&&error.message||'轉帳寫入失敗';
+    var state=/結果待確認|可能已記錄|正在確認/.test(message)?'confirm':'failed';
+    bookingQueueUpdate(queueId,state,message);
+    advisorAISetMessage((state==='confirm'?'⏳ ':'✗ ')+message,state==='confirm'?'':'err');
+  }finally{
+    if(btn){btn.disabled=false;btn.textContent='確認記錄';}
+  }
 }
 
 function advisorAIQuickCommandButtonsHtml(){
@@ -18378,6 +18456,10 @@ function advisorAIRunQuickCommand(button,commandValue){
   if(!command)return;
   if(command==='__dividend_record__'){
     advisorAIOpenDividendRecord();
+    return;
+  }
+  if(command==='__transfer__'){
+    advisorAIOpenTransfer();
     return;
   }
   if(command==='__member_cards__'){
@@ -21078,7 +21160,7 @@ function mpmRender(records){
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', function () {
-    navigator.serviceWorker.register('./sw.js?v=20261209-dividend-income1', {updateViaCache:'none'}).then(function (registration) {
+    navigator.serviceWorker.register('./sw.js?v=20261209-pangtong-transfer1', {updateViaCache:'none'}).then(function (registration) {
       return registration.update();
     }).catch(function (error) {
       console.warn('Empire Service Worker registration failed', error);
