@@ -1,7 +1,7 @@
 {
   "id": "2026-12-09-pangtong-mobile-quick-actions",
-  "status": "in_progress",
-  "date": null,
+  "status": "released",
+  "date": "2026-12-09",
   "area": "龐統軍師",
   "summary": "手機版配息轉帳載具入口改為三欄按鈕",
   "details": "手機版將三個常用入口排成等寬大按鈕，圖示與文字分行，日期獨立顯示。",
