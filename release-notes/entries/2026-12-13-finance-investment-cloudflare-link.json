@@ -1,9 +1,9 @@
 {
   "id": "2026-12-13-finance-investment-cloudflare-link",
-  "status": "in_progress",
-  "date": null,
+  "status": "released",
+  "date": "2026-12-13",
   "area": "財政",
   "summary": "財商工具庫入口改用 Cloudflare Pages 網址",
-  "details": "財政標題列的財商工具庫入口改連 investment-dl2.pages.dev。",
+  "details": "財政標題列的財商工具庫入口改連 investment-dl2.pages.dev；已確認正式網站輸出為新網址。",
   "platforms": ["website"]
 }
