@@ -1,0 +1,9 @@
+{
+  "id": "2026-12-15-pangtong-dividend-income-select-fix",
+  "status": "in_progress",
+  "date": null,
+  "area": "龐統配息入帳",
+  "summary": "修正手機選擇配息標的後無反應",
+  "details": "選擇標的時保留選值，配息資料載入期間不清空選單，並在選單附近顯示讀取與錯誤狀態。",
+  "platforms": ["website"]
+}
