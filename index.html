@@ -17949,8 +17949,12 @@ function advisorAIQuickExpenseCategoriesHtml(){
 }
 
 function advisorAIQuickExpenseAccountsHtml(){
-  var accounts=filterHiddenBookingAccounts(uniqueBookingOptions(((cfg&&cfg.accounts&&cfg.accounts.length)?cfg.accounts:BOOKING_FALLBACK_ACCOUNTS).concat(BOOKING_FALLBACK_ACCOUNTS)));
+  var accounts=filterHiddenBookingAccounts(uniqueBookingOptions(((cfg&&cfg.accounts&&cfg.accounts.length)?cfg.accounts:BOOKING_FALLBACK_ACCOUNTS).concat(BOOKING_FALLBACK_ACCOUNTS))).filter(advisorAIVisibleHolding);
   return accounts.map(function(account){return `<option value="${esc(account)}">${esc(account)}</option>`;}).join('');
+}
+
+function advisorAIVisibleHolding(value){
+  return normalizeKey(value)!=='GLDW';
 }
 
 function advisorAIQuickExpenseKey(e){
@@ -18057,7 +18061,8 @@ function advisorAIRefreshDividendIncomeSelect(data){
   var select=document.getElementById('advisor-ai-dividend-income-select');
   if(!select)return;
   var current=String(select.value||advisorDividendIncomeSelection&&advisorDividendIncomeSelection.symbol||'');
-  var holdings=(data&&data.dividendHoldings)||[];
+  if(!advisorAIVisibleHolding(current))current='';
+  var holdings=((data&&data.dividendHoldings)||[]).filter(function(row){return advisorAIVisibleHolding(row.symbol||row.displaySymbol);});
   // 初次載入時仍保留設定中的標的；Chrome 開啟原生選單時也不要無謂重建選項。
   if(!holdings.length)return;
   if(document.activeElement===select)return;
@@ -18309,11 +18314,11 @@ function advisorAIDividendQuickSelectHtml(){
 }
 
 function advisorAIDividendQuickAvailableHoldings(){
-  var holdings=(dividendCenterCache&&dividendCenterCache.dividendHoldings)||[];
+  var holdings=((dividendCenterCache&&dividendCenterCache.dividendHoldings)||[]).filter(function(row){return advisorAIVisibleHolding(row.symbol||row.displaySymbol);});
   if(holdings.length)return holdings;
   var source=(cfg&&cfg.dividendSymbols&&cfg.dividendSymbols.length)?cfg.dividendSymbols:
     ((cfg&&cfg.holdings&&cfg.holdings.length)?cfg.holdings:(typeof DIVIDEND_SYMBOLS!=='undefined'?DIVIDEND_SYMBOLS:[]));
-  return normalizeBookingSymbolList(source).map(function(row){
+  return normalizeBookingSymbolList(source).filter(function(row){return advisorAIVisibleHolding(row.value||row.label);}).map(function(row){
     return {symbol:row.value,displaySymbol:row.label,shares:0};
   });
 }
@@ -18327,7 +18332,7 @@ function advisorAIRefreshDividendQuickSelect(data){
   var select=document.getElementById('advisor-ai-dividend-select');
   if(!select)return;
   var current=String(select.value||'');
-  var holdings=(data&&data.dividendHoldings)||[];
+  var holdings=((data&&data.dividendHoldings)||[]).filter(function(row){return advisorAIVisibleHolding(row.symbol||row.displaySymbol);});
   select.innerHTML='<option value="">配息標的'+(holdings.length?'':'（無持股資料）')+'</option>'+holdings.map(function(row){
     return `<option value="${esc(row.symbol||'')}">${esc(row.displaySymbol||row.symbol||'')}</option>`;
   }).join('');
@@ -18648,7 +18653,6 @@ function advisorAITransferAliases(){
     {label:'🪖PLTY',keys:['plty']},
     {label:'🐦‍🔥CHPY',keys:['chpy']},
     {label:'⚒️GDXW',keys:['gdxw']},
-    {label:'💛GLDW',keys:['gldw']},
     {label:'🪄00997A',keys:['997a','00997a']}
   ];
 }
@@ -19740,7 +19744,7 @@ async function advisorAIShowMaintenance(){
 
 function advisorDividendRows(data){
   return dividendPendingDisplayRows((data&&data.pending)||[]).filter(function(row){
-    return !bookingDividendHiddenRows[dividendPendingKey(row)];
+    return advisorAIVisibleHolding(row.symbol||row.displaySymbol)&&!bookingDividendHiddenRows[dividendPendingKey(row)];
   });
 }
 
@@ -19834,7 +19838,7 @@ function advisorDividendKey(e){
 
 function advisorHoldingTradeRows(data){
   return dividendPendingDisplayRows((data&&data.holdingTradePending)||[]).filter(function(row){
-    return row&&row.paid!==true&&String(row.paid||'').toLowerCase()!=='true';
+    return row&&advisorAIVisibleHolding(row.symbol||row.displaySymbol)&&row.paid!==true&&String(row.paid||'').toLowerCase()!=='true';
   });
 }
 
@@ -21180,7 +21184,7 @@ function mpmRender(records){
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', function () {
-    navigator.serviceWorker.register('./sw.js?v=20261215-dividend-select1', {updateViaCache:'none'}).then(function (registration) {
+    navigator.serviceWorker.register('./sw.js?v=20261215-pangtong-remove-gldw1', {updateViaCache:'none'}).then(function (registration) {
       return registration.update();
     }).catch(function (error) {
       console.warn('Empire Service Worker registration failed', error);

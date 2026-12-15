@@ -1,0 +1,9 @@
+{
+  "id": "2026-12-15-pangtong-remove-gldw-links",
+  "status": "in_progress",
+  "date": null,
+  "area": "龐統軍師",
+  "summary": "移除 GLDW 在龐統的持股入口",
+  "details": "龐統的配息、持股待入帳和帳戶選項不再顯示 GLDW；既有歷史紀錄保留。",
+  "platforms": ["website"]
+}
