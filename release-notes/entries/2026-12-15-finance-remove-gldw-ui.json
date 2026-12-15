@@ -1,0 +1,9 @@
+{
+  "id": "2026-12-15-finance-remove-gldw-ui",
+  "status": "in_progress",
+  "date": null,
+  "area": "財政",
+  "summary": "移除已清空持股 GLDW 的網頁操作入口",
+  "details": "快速記帳的股票及配息選單、持股與配息的配息和待入帳持股新增選單不再提供 GLDW；既有交易名稱與歷史資料仍可辨識。",
+  "platforms": ["website"]
+}

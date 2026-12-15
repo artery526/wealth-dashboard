@@ -5159,7 +5159,7 @@ var bookingAccountBalancesLoaded = false;
 var bookingConfigPromise = null;
 var bookingConfigFetchedAt = 0;
 var DIVIDEND_CENTER_STORAGE_KEY='wealth_dividend_center_v1';
-var RETIRED_HOLDING_SYMBOLS = ['PLTY','MLPI'];
+var RETIRED_HOLDING_SYMBOLS = ['PLTY','MLPI','GLDW'];
 function isRetiredHoldingSymbol(value){
   var key=normalizeKey(value);
   return RETIRED_HOLDING_SYMBOLS.indexOf(key)>=0;
@@ -5242,7 +5242,7 @@ var DIVIDEND_SYMBOLS = [
   {value:'施羅德收益成長A2',label:'🌳施羅德收益成長A2'},{value:'施羅德台灣樂活中小基金 - A類型',label:'🥇施羅德中小基金A'},{value:'AVGW',label:'☯️AVGW'},{value:'路博邁台灣5G',label:'🪐路博邁台灣5G'},
   {value:'QQQI',label:'📡QQQI'},{value:'XQQI',label:'♾️XQQI'},
   {value:'AIPI',label:'🤖AIPI'},{value:'CHPY',label:'🐦‍🔥CHPY'} ,
-  {value:'GDXW',label:'\u2692\uFE0FGDXW'},{value:'💛GLDW',label:'💛GLDW'}
+  {value:'GDXW',label:'\u2692\uFE0FGDXW'}
 ];
 var STOCK_SYMBOLS = [
   {value:'🌐國泰高股息B',label:'🌐國泰高股息B'},
@@ -5251,7 +5251,7 @@ var STOCK_SYMBOLS = [
   {value:'🎟️00985B',label:'🎟️00985B'},{value:'🪄00997A',label:'🪄00997A'},{value:'🤖AIPI',label:'🤖AIPI'},
   {value:'🪙00998A',label:'🪙00998A'},
   {value:'🐦‍🔥CHPY',label:'🐦‍🔥CHPY'},
-  {value:'\u2692\uFE0FGDXW',label:'\u2692\uFE0FGDXW'},{value:'💛GLDW',label:'💛GLDW'}
+  {value:'\u2692\uFE0FGDXW',label:'\u2692\uFE0FGDXW'}
 ];
 var HOLDING_META = {
   '國泰高股息B':{emoji:'🌐',name:'國泰高股息B'},
@@ -13942,7 +13942,7 @@ function dividendPendingDisplayRows(rows){
 function renderDividendEntryForm(){
   var data=dividendCenterCache||{};
   var source=(data.dividendHoldings&&data.dividendHoldings.length)?data.dividendHoldings:DIVIDEND_AUTOFILL_SYMBOLS.map(function(sym){return {symbol:sym,displaySymbol:sym,shares:0};});
-  var symbolOptions=source.map(function(row){return '<option value="'+esc(row.symbol)+'">'+esc(row.displaySymbol||row.symbol)+'</option>';}).join('');
+  var symbolOptions=source.filter(function(row){return !isRetiredHoldingSymbol(row.symbol);}).map(function(row){return '<option value="'+esc(row.symbol)+'">'+esc(row.displaySymbol||row.symbol)+'</option>';}).join('');
   return `<form class="dividend-entry-form" onsubmit="submitDividendEntry(event)">
     <div class="dividend-entry-title">配息記錄</div>
     <div class="dividend-entry-grid">
@@ -13987,7 +13987,7 @@ function renderDividendEntryForm(){
 function renderHoldingTradeEntryForm(){
   var data=dividendCenterCache||{};
   var source=(data.dividendHoldings&&data.dividendHoldings.length)?data.dividendHoldings:DIVIDEND_AUTOFILL_SYMBOLS.map(function(sym){return {symbol:sym,displaySymbol:sym,shares:0,price:0};});
-  var symbolOptions=source.map(function(row){return '<option value="'+esc(row.symbol)+'">'+esc(row.displaySymbol||row.symbol)+'</option>';}).join('');
+  var symbolOptions=source.filter(function(row){return !isRetiredHoldingSymbol(row.symbol);}).map(function(row){return '<option value="'+esc(row.symbol)+'">'+esc(row.displaySymbol||row.symbol)+'</option>';}).join('');
   return `<form class="dividend-entry-form" onsubmit="submitHoldingTradeEntry(event)">
     <div class="dividend-entry-title">待入帳持股記錄</div>
     <div class="dividend-entry-grid">
