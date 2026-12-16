@@ -1,0 +1,9 @@
+{
+  "id": "2026-12-16-wangfu-attachment-remove",
+  "status": "released",
+  "date": "2026-12-16",
+  "area": "王府",
+  "summary": "修正編輯文章時移除既有附件無效",
+  "details": "編輯器會用照片庫附件的識別碼提交移除勾選，儲存後從文章附件清單移除該項目，保留照片庫原始檔供其他用途使用。",
+  "platforms": ["website", "nas"]
+}
