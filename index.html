@@ -2548,11 +2548,20 @@ html.war-room-standalone .panel-head{padding:12px 18px;border-bottom-color:rgba(
 .finance-month-calendar-weekday{padding:3px 1px;color:#8f7439;font:700 9px/1.2 var(--sans);text-align:center}
 .finance-month-calendar-day{min-width:0;min-height:62px;padding:4px 3px;border:1px solid rgba(184,137,46,.13);border-radius:5px;background:rgba(4,12,16,.5);overflow:hidden}
 .finance-month-calendar-day.today{border-color:rgba(93,225,162,.58);background:rgba(93,225,162,.06)}
+.finance-month-calendar-day:not(.empty){width:100%;color:inherit;cursor:pointer;appearance:none}
+.finance-month-calendar-day.is-selected{border-color:var(--gold);background:rgba(184,137,46,.15)}
+.finance-month-calendar-day:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
 .finance-month-calendar-date{color:#c2aa78;font:700 10px/1.2 var(--mono);text-align:center}
 .finance-month-calendar-counts{display:flex;justify-content:center;gap:4px;margin-top:4px;font:800 9px/1.2 var(--sans);white-space:nowrap}
 .finance-month-calendar-expense{color:#5de1a2}.finance-month-calendar-income{color:#ff8b8b}
 .finance-month-calendar-amounts{display:grid;justify-content:center;gap:1px;margin-top:3px;color:#aab4a7;font:8px/1.25 var(--mono);white-space:nowrap}
 .finance-month-calendar-warning{margin-top:7px;color:#d3ad59;font:9px/1.4 var(--sans)}
+.finance-month-calendar-details{margin-top:11px;padding:9px;border:1px solid rgba(184,137,46,.26);border-radius:6px}
+.finance-month-calendar-details-title{color:var(--gold);font:700 11px/1.4 var(--sans);margin-bottom:5px}
+.finance-month-calendar-detail{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid rgba(184,137,46,.12);font:11px/1.4 var(--sans)}
+.finance-month-calendar-detail-label{flex:1;min-width:0;overflow-wrap:anywhere}
+.finance-month-calendar-detail-amount{white-space:nowrap;font-family:var(--mono)}
+.finance-month-calendar-empty{color:#a8a18e;font:11px/1.4 var(--sans)}
 .txn-list-title{font-family:var(--sans);font-size:9px;letter-spacing:3px;color:#5a4018;text-transform:uppercase;margin:14px 0 8px;border-bottom:1px solid #1e1408;padding-bottom:6px}
 .txn-item{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid #1e1408}
 .txn-item:last-child{border:none}
@@ -13529,6 +13538,10 @@ function writeBookingRecentCache(rows){
 }
 
 var FINANCE_MONTH_CALENDAR_CACHE_PREFIX='wealth_finance_month_calendar_v1_';
+var financeMonthCalendarSelectedDay=0;
+var financeMonthCalendarVisibleSummary=null;
+var financeMonthCalendarCached=false;
+var financeMonthCalendarWarning='';
 
 function financeMonthCalendarCacheKey(){
   return FINANCE_MONTH_CALENDAR_CACHE_PREFIX+String(currentYM()||'unknown');
@@ -13548,11 +13561,15 @@ function writeFinanceMonthCalendarCache(summary){
 function renderFinanceMonthlyCalendar(summary,isCached,warning){
   var host=document.getElementById('finance-month-calendar');
   if(!host)return;
+  financeMonthCalendarVisibleSummary=summary;
+  financeMonthCalendarCached=!!isCached;
+  financeMonthCalendarWarning=warning||'';
   var ym=String(currentYM()||'').split('/');
   var year=Number(ym[0]),month=Number(ym[1]);
   if(!year||!month){host.innerHTML='';return;}
   var monthStart=new Date(year,month-1,1);
   var dayCount=new Date(year,month,0).getDate();
+  if(financeMonthCalendarSelectedDay>dayCount)financeMonthCalendarSelectedDay=0;
   var daily=summary&&summary.ym===currentYM()&&summary.days&&typeof summary.days==='object'?summary.days:{};
   var cells=['<div class="finance-month-calendar-weekday">日</div>','<div class="finance-month-calendar-weekday">一</div>','<div class="finance-month-calendar-weekday">二</div>','<div class="finance-month-calendar-weekday">三</div>','<div class="finance-month-calendar-weekday">四</div>','<div class="finance-month-calendar-weekday">五</div>','<div class="finance-month-calendar-weekday">六</div>'];
   for(var blank=0;blank<monthStart.getDay();blank++)cells.push('<div class="finance-month-calendar-day empty" aria-hidden="true"></div>');
@@ -13563,10 +13580,29 @@ function renderFinanceMonthlyCalendar(summary,isCached,warning){
     var counts=(entry.expenseCount?'<span class="finance-month-calendar-expense">'+entry.expenseCount+'</span>':'')+(entry.incomeCount?'<span class="finance-month-calendar-income">'+entry.incomeCount+'</span>':'');
     var amounts=(entry.expenseCount?'<span class="finance-month-calendar-expense">−'+fmtN(entry.expenseAmount)+'</span>':'')+(entry.incomeCount?'<span class="finance-month-calendar-income">+'+fmtN(entry.incomeAmount)+'</span>':'');
     var aria=date+'日，支出 '+entry.expenseCount+' 筆 '+fmtFull(entry.expenseAmount)+'，收入 '+entry.incomeCount+' 筆 '+fmtFull(entry.incomeAmount);
-    cells.push('<div class="finance-month-calendar-day'+(dateKey===todayText?' today':'')+'" id="finance-calendar-day-'+dateKey+'" aria-label="'+esc(aria)+'"><div class="finance-month-calendar-date">'+date+'</div><div class="finance-month-calendar-counts">'+(counts||'&nbsp;')+'</div><div class="finance-month-calendar-amounts">'+(amounts||'&nbsp;')+'</div></div>');
+    cells.push('<button type="button" class="finance-month-calendar-day'+(dateKey===todayText?' today':'')+(date===financeMonthCalendarSelectedDay?' is-selected':'')+'" id="finance-calendar-day-'+dateKey+'" aria-label="'+esc(aria)+'" aria-pressed="'+(date===financeMonthCalendarSelectedDay)+'" onclick="selectFinanceMonthCalendarDay('+date+')"><div class="finance-month-calendar-date">'+date+'</div><div class="finance-month-calendar-counts">'+(counts||'&nbsp;')+'</div><div class="finance-month-calendar-amounts">'+(amounts||'&nbsp;')+'</div></button>');
   }
   var note=warning||(isCached?'快取資料，背景同步中。':'');
-  host.innerHTML='<div class="finance-month-calendar"><div class="finance-month-calendar-head"><div class="finance-month-calendar-title">📅 本月收支</div><div class="finance-month-calendar-meta">'+year+' 年 '+month+' 月</div></div><div class="finance-month-calendar-legend"><span class="finance-month-calendar-expense">綠色＝支出</span><span class="finance-month-calendar-income">紅色＝收入</span></div><div class="finance-month-calendar-grid">'+cells.join('')+'</div>'+(note?'<div class="finance-month-calendar-warning">'+note+'</div>':'')+'</div>';
+  var selected=daily[financeMonthCalendarSelectedDay]||{};
+  var items=Array.isArray(selected.items)?selected.items:null;
+  var details='';
+  if(financeMonthCalendarSelectedDay){
+    var rows=items&&items.length?items.map(function(item){
+      var isIncome=item.type==='收入'||item.type==='配息收入';
+      var tone=isIncome?'finance-month-calendar-income':'finance-month-calendar-expense';
+      return '<div class="finance-month-calendar-detail"><span class="'+tone+'">'+esc(item.type||'')+'</span><span class="finance-month-calendar-detail-label">'+esc(item.category||'未分類')+'</span><strong class="finance-month-calendar-detail-amount '+tone+'">'+(isIncome?'+':'−')+fmtFull(item.amount)+'</strong></div>';
+    }).join(''):'';
+    var empty=items?'<div class="finance-month-calendar-empty">當天沒有收入或支出紀錄。</div>':((selected.expenseCount||selected.incomeCount)?'<div class="finance-month-calendar-empty">明細同步中，請稍後重新整理。</div>':'<div class="finance-month-calendar-empty">當天沒有收入或支出紀錄。</div>');
+    details='<div class="finance-month-calendar-details" aria-live="polite"><div class="finance-month-calendar-details-title">'+month+' 月 '+financeMonthCalendarSelectedDay+' 日收支</div>'+(rows||empty)+'</div>';
+  }
+  host.innerHTML='<div class="finance-month-calendar"><div class="finance-month-calendar-head"><div class="finance-month-calendar-title">📅 本月收支</div><div class="finance-month-calendar-meta">'+year+' 年 '+month+' 月</div></div><div class="finance-month-calendar-legend"><span class="finance-month-calendar-expense">綠色＝支出</span><span class="finance-month-calendar-income">紅色＝收入</span></div><div class="finance-month-calendar-grid">'+cells.join('')+'</div>'+details+(note?'<div class="finance-month-calendar-warning">'+note+'</div>':'')+'</div>';
+}
+
+function selectFinanceMonthCalendarDay(day){
+  financeMonthCalendarSelectedDay=Number(day)||0;
+  renderFinanceMonthlyCalendar(financeMonthCalendarVisibleSummary,financeMonthCalendarCached,financeMonthCalendarWarning);
+  var selected=document.querySelector('.finance-month-calendar-day.is-selected');
+  if(selected)selected.focus({preventScroll:true});
 }
 
 async function loadFinanceMonthlyCalendar(){

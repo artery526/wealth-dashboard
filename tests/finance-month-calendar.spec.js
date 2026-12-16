@@ -31,6 +31,32 @@ test('finance monthly calendar groups daily income and expenses with totals', as
   expect(result.incomeColor).toBe('rgb(255, 139, 139)');
 });
 
+test('clicking a calendar day shows every income and expense item for that day', async ({ page }) => {
+  await page.goto(dashboardUrl);
+  const day = new Date().getDate();
+  await page.evaluate(day => {
+    document.getElementById('web-login-overlay')?.remove();
+    document.body.insertAdjacentHTML('beforeend', '<div id="finance-month-calendar"></div>');
+    const summary = { ym: currentYM(), days: { [day]: {
+      expenseCount: 2, expenseAmount: 672, incomeCount: 1, incomeAmount: 1200,
+      items: [
+        { type: '支出', category: '外食餐飲', amount: 500 },
+        { type: '支出', category: '交通', amount: 172 },
+        { type: '收入', category: '副業兼職', amount: 1200 }
+      ]
+    } } };
+    renderFinanceMonthlyCalendar(summary, false);
+  }, day);
+  const cell = page.locator('.finance-month-calendar-day:not(.empty)').nth(day - 1);
+  await cell.click();
+  const details = page.locator('.finance-month-calendar-details');
+  await expect(details.locator('.finance-month-calendar-detail')).toHaveCount(3);
+  await expect(details).toContainText('外食餐飲');
+  await expect(details).toContainText('−$500');
+  await expect(details).toContainText('+$1,200');
+  await expect(cell).toHaveAttribute('aria-pressed', 'true');
+});
+
 test('finance calendar uses a complete monthly summary independently of recent transactions', async ({ page }) => {
   await page.goto(dashboardUrl);
   const result = await page.evaluate(async () => {
