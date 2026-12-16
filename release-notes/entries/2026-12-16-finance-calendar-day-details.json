@@ -1,7 +1,7 @@
 {
   "id": "2026-12-16-finance-calendar-day-details",
-  "status": "in_progress",
-  "date": null,
+  "status": "released",
+  "date": "2026-12-16",
   "area": "財政",
   "summary": "快速記帳月曆可查看每日收支明細",
   "details": "月曆日期可點選並在下方列出當日收入、支出分類與金額；月曆摘要同步提供每日明細，無須逐日重新查帳。",

@@ -1,0 +1,7 @@
+--- a/WebApp.js
++++ b/WebApp.js
+@@ -11006,3 +11006,4 @@
+       var day = Number(dayMatch[2]);
+       var entry = daily[day] || (daily[day] = { expenseCount: 0, expenseAmount: 0, incomeCount: 0, incomeAmount: 0 });
++      (entry.items || (entry.items = [])).push({ type: type, category: category, amount: Math.round(Math.abs(Number(amount) || 0)) });
+       if (kind === 'expense') {
