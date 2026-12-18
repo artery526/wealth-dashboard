@@ -68,11 +68,11 @@ test('military dividend calendar supports date filtering and fits a phone viewpo
   expect(result.selectedText).toContain('00997A');
   expect(result.selectedText).toContain('00998A');
   expect(result.selectedText).not.toContain('MLPI');
-  expect(result.selectedText).toContain('本週共計 $22,107 配息');
+  expect(result.selectedText).toContain('本週共計 $21,203 配息');
   expect(result.monthlyHoldingsText).toContain('10/4–10');
-  expect(result.monthlyHoldingsText).toContain('本週共計 $20,221 配息');
+  expect(result.monthlyHoldingsText).toContain('本週共計 $19,317 配息');
   expect(result.weeklyHoldingsText).toContain('GDXW');
-  expect(result.weeklyHoldingsText).toContain('GLDW');
+  expect(result.weeklyHoldingsText).not.toContain('GLDW');
   expect(result.right).toBeLessThanOrEqual(result.viewport + 1);
   expect(result.days).toBe(31);
 });
@@ -107,10 +107,10 @@ test('dividend calendar groups each week into one row with its scheduled holding
     };
   });
   expect(result.range).toBe('10/4–10');
-  expect(result.symbols).toEqual(['施羅德環球收益', '路博邁5G', 'GDXW', 'GLDW', 'AIPI', 'CHPY']);
-  expect(result.total).toBe(20230);
+  expect(result.symbols).toEqual(['施羅德環球收益', '路博邁5G', 'GDXW', 'AIPI', 'CHPY']);
+  expect(result.total).toBe(19325);
   expect(result.rowCount).toBe(1);
-  expect(result.rowLabel).toContain('本週共計 $20,230 配息');
+  expect(result.rowLabel).toContain('本週共計 $19,325 配息');
 });
 
 test('military roster includes the dividend calendar without loading dividend data', async ({ page }) => {

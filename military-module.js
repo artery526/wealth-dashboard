@@ -415,10 +415,10 @@ var councilDividendCalendarHoldingKeys={
   '路博邁5G':['路博邁台灣5G','路博邁5G'],
   '施羅德環球收益':['施羅德收益成長A2','施羅德環球收益']
 };
-var councilDividendCalendarSinglePaymentSymbols={AIPI:4,CHPY:4,GDXW:4,GLDW:4};
+var councilDividendCalendarSinglePaymentSymbols={AIPI:4,CHPY:4,GDXW:4};
 function councilDividendSymbolsForDate(date){
   var day=date.getDate(),month=date.getMonth(),weekday=date.getDay(),symbols=[];
-  if(weekday===3)symbols.push('GDXW','GLDW');
+  if(weekday===3)symbols.push('GDXW');
   if(weekday===5)symbols.push('AIPI','CHPY');
   if(day===5)symbols.push('施羅德環球收益','路博邁5G');
   if(day===16)symbols.push('國泰高股息B');
@@ -532,7 +532,7 @@ function renderCouncilDividendCalendar(){
     '<div class="council-dividend-head"><div><div class="council-dividend-title">配息月曆</div><div class="council-dividend-caption">依您提供的預估日期排程 · '+weeks.length+' 週</div></div><div class="council-dividend-nav"><button type="button" aria-label="上個月" onclick="setCouncilDividendCalendarMonth(-1)">‹</button><strong>'+year+' 年 '+(month+1)+' 月</strong><button type="button" aria-label="下個月" onclick="setCouncilDividendCalendarMonth(1)">›</button></div></div>'+
     '<div class="council-dividend-weekdays">'+['日','一','二','三','四','五','六'].map(function(label){return '<span>'+label+'</span>';}).join('')+'</div><div class="council-dividend-grid">'+cells.join('')+'</div>'+
     '<div class="council-dividend-legend"><span><i></i>預估入帳日</span><span>點選日期可篩選</span></div><div class="council-dividend-list" aria-live="polite">'+list+'</div>'+
-    '<div class="council-dividend-footnote">每週一列，週期為週日至週六；總額加總該週所有預估入帳。金額取自月度戰情室 D10:D22；GLDW、GDXW、AIPI、CHPY 以月估值除以每月約 4 次週配計入單次預估，其餘標的沿用 D 欄估值。週期跨月時也會納入該週跨月日期的排程。</div></section>';
+    '<div class="council-dividend-footnote">每週一列，週期為週日至週六；總額加總該週所有預估入帳。金額取自月度戰情室 D10:D22；GDXW、AIPI、CHPY 以月估值除以每月約 4 次週配計入單次預估，其餘標的沿用 D 欄估值。週期跨月時也會納入該週跨月日期的排程。</div></section>';
 }
 
 // Council review: comparable holdings, explicit missing values, no extra requests.
@@ -600,7 +600,7 @@ function councilRosterGroups(){
   return [
     {label:'\u6307\u6578\u6210\u9577\u578b',keys:['QQQI','SPYI','00997A','國泰高股息B','路博邁台灣5G','施羅德台灣樂活中小基金 - A類型','XQQI'],aliases:['QQQI','SPYI','00997A','國泰高股息','路博邁台灣5G','5G','施羅德中小基金A','XQQI'],order:['QQQI','00997A','國泰高股息B','路博邁台灣5G','施羅德台灣樂活中小基金 - A類型','XQQI','SPYI'],heroOrder:['曹操','諸葛亮','黃忠','張遼','龐統','周瑜']},
     {label:'\u671f\u6b0a\u6536\u76ca\u578b',keys:['CHPY','AIPI','PLTY','AVGW'],aliases:['CHPY','AIPI','PLTY','AVGW'],order:['PLTY','AIPI','CHPY','AVGW']},
-    {label:'\u9632\u79a6\u6536\u76ca\u578b',keys:['00985B','IAU','GDXW','GLDW','MLPI','00998A','施羅德收益成長A2'],aliases:['00985B','IAU','GDXW','GLDW','MLPI','00998A'],order:['00985B','施羅德收益成長A2','MLPI','00998A','IAU','GDXW','GLDW']}
+    {label:'\u9632\u79a6\u6536\u76ca\u578b',keys:['00985B','IAU','GDXW','MLPI','00998A','施羅德收益成長A2'],aliases:['00985B','IAU','GDXW','MLPI','00998A'],order:['00985B','施羅德收益成長A2','MLPI','00998A','IAU','GDXW']}
   ];
 }
 

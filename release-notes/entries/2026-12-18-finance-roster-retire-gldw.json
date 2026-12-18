@@ -1,0 +1,9 @@
+{
+  "id": "2026-12-18-finance-roster-retire-gldw",
+  "status": "in_progress",
+  "date": null,
+  "area": "財政",
+  "summary": "部隊陣容移除已售出 GLDW",
+  "details": "獨立部隊陣容過濾試算表與 NAS 快取中的 GLDW 持股及武將，並移除兩處部隊配息月曆的 GLDW 預估排程；保留歷史帳務辨識。",
+  "platforms": ["website"]
+}

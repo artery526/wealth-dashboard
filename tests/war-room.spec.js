@@ -452,6 +452,32 @@ test('Troop Roster calendar lists XQQI on the fourth day of every month', async 
   expect(width.scrollWidth).toBeLessThanOrEqual(width.clientWidth);
 });
 
+test('sold GLDW stays out of the roster and dividend calendar when cached', async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('wealth_api_url', 'https://example.test/exec');
+    localStorage.setItem('wealth_write_token', 'test-write-token');
+    localStorage.setItem('wealth_web_verify_status', 'ok');
+    localStorage.setItem('wealth_web_verify_checked_at', String(Date.now()));
+    sessionStorage.setItem('wealth_web_session_token', 'same-tab-session');
+    localStorage.setItem('wealth_council_roster_war_room_v2', JSON.stringify({
+      cachedAt: Date.now(), heroes: [
+        { symbol: 'GLDW', heroName: 'GLDW', enabled: true },
+        { symbol: 'GDXW', heroName: 'GDXW', enabled: true }
+      ], holdings: [
+        { symbol: '💛GLDW', shares: 10, cost: 100, monthlyDiv: 40 },
+        { symbol: '⚒️GDXW', shares: 10, cost: 100, monthlyDiv: 40 }
+      ]
+    }));
+  });
+  await page.route('https://example.test/**', route => route.fulfill({ status: 200, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: JSON.stringify({ ok: true, data: {} }) }));
+  await page.route('https://api.ark-os26.cc/**', route => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ records: [] }) }));
+  await page.goto(`${standaloneUrl}?tab=war-roster`);
+  await expect(page.locator('.roster-card')).toHaveCount(1);
+  await expect(page.locator('#content')).toContainText('GDXW');
+  await expect(page.locator('#content')).not.toContainText('GLDW');
+  await expect(page.locator('.roster-stats')).toContainText('1 檔');
+});
+
 test('standalone tabs remain switchable among the active War Room areas', async ({ page }) => {
   await page.addInitScript(() => {
     localStorage.setItem('wealth_api_url', 'https://example.test/exec'); localStorage.setItem('wealth_write_token', 'test-write-token');
