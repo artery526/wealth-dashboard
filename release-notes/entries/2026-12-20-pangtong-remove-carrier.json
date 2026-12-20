@@ -1,7 +1,7 @@
 {
   "id": "2026-12-20-pangtong-remove-carrier",
-  "status": "in_progress",
-  "date": null,
+  "status": "released",
+  "date": "2026-12-20",
   "area": "龐統軍師",
   "summary": "移除龐統載具面板與已存圖片",
   "details": "移除龐統載具與會員條碼入口，並刪除網站保存的相關條碼圖片。",
