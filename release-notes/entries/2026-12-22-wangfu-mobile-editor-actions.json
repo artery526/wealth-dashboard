@@ -1,0 +1,9 @@
+{
+  "id": "2026-12-22-wangfu-mobile-editor-actions",
+  "status": "released",
+  "date": "2026-12-22",
+  "area": "王府",
+  "summary": "修正手機編輯文章時底部操作按鈕遭遮擋",
+  "details": "編輯視窗使用手機動態可視高度，表單底部增加可捲動留白，讓取消與儲存修改按鈕能移到瀏覽器工具列上方點按。",
+  "platforms": ["website", "nas"]
+}
