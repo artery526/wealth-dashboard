@@ -3,7 +3,7 @@
   "status": "in_progress",
   "date": null,
   "area": "財政記帳",
-  "summary": "準備 Muse 專用記帳後端與防重送狀態查詢",
-  "details": "同步正式 Apps Script 來源，補齊請求內容衝突檢查與可信入帳狀態；正式串接與部署仍待驗證。",
+  "summary": "準備 Muse 專用 HTTPS 記帳入口與防重送狀態查詢",
+  "details": "已同步正式 Apps Script 來源並完成離線實作：獨立憑證、固定分類帳戶映射、請求內容衝突檢查、部分成功待核對及 HTTPS 轉接層。正式服務仍待部署與驗證。",
   "platforms": ["website"]
 }

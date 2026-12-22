@@ -741,7 +741,13 @@ function doPost(e) {
       return ok(revokeHabitDevice_(body));
     }
 
-    // ★ 所有寫入請求均需通過 token 驗證
+    // Muse 僅能使用專用後端憑證進入兩個記帳 action，不共用網站 WRITE_TOKEN。
+    if (action === 'museBookkeepingEntry' || action === 'museBookkeepingStatus') {
+      verifyMuseBackendToken_(body);
+      return handleAuthorizedAction_(SpreadsheetApp.getActiveSpreadsheet(), action, body);
+    }
+
+    // ★ 所有其他寫入請求均需通過 token 驗證
     verifyWriteToken(body);
 
 
@@ -841,6 +847,8 @@ var GET_WRITE_ACTIONS_ = {
 };
 
 var AUTHORIZED_ACTION_HANDLERS_ = {
+  museBookkeepingEntry: function(ss, p) { return museBookkeepingEntry_(ss, p); },
+  museBookkeepingStatus: function(ss, p) { return museBookkeepingStatus_(ss, p.request_id); },
   tissuePriceSave: function(ss, p) { return saveTissuePriceRecord_(p); },
   tissuePriceDelete: function(ss, p) { return deleteTissuePriceRecord_(p); },
   quickNoteUpsert: function(ss, p) {
