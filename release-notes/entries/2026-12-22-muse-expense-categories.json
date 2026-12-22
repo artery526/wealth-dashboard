@@ -1,9 +1,9 @@
 {
   "id": "2026-12-22-muse-expense-categories",
-  "status": "in_progress",
-  "date": null,
+  "status": "released",
+  "date": "2026-12-22",
   "area": "財政記帳",
-  "summary": "擴充 Muse 支援全部現有支出分類與帳戶簡稱",
-  "details": "將正式設定中的支出分類加入固定代碼，並明確定義國泰為國泰Stock；保持未知分類與帳戶拒絕入帳。",
+  "summary": "Muse 記帳支援全部 19 個現有支出分類與五個帳戶",
+  "details": "已同步 Apps Script、Worker 與 Muse helper 的分類代碼，並加入國泰、修繕等明確簡稱對照。離線驗證全部分類與帳戶、拒絕未知代碼；唯讀狀態查詢通過，未新增測試帳目。",
   "platforms": ["website"]
 }
