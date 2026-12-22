@@ -1,0 +1,9 @@
+{
+  "id": "2026-12-22-muse-bookkeeping-gateway",
+  "status": "in_progress",
+  "date": null,
+  "area": "財政記帳",
+  "summary": "準備 Muse 專用記帳後端與防重送狀態查詢",
+  "details": "同步正式 Apps Script 來源，補齊請求內容衝突檢查與可信入帳狀態；正式串接與部署仍待驗證。",
+  "platforms": ["website"]
+}
