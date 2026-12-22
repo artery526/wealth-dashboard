@@ -4,6 +4,6 @@
   "date": null,
   "area": "財政記帳",
   "summary": "準備 Muse 專用 HTTPS 記帳入口與防重送狀態查詢",
-  "details": "已同步正式 Apps Script 來源，部署專用後端路由與 HTTPS Worker，並完成離線防重送測試。Worker 已設定專用密鑰且未授權請求會被拒絕；完整授權查詢與正式入帳仍待驗證。",
+  "details": "已同步正式 Apps Script 來源並部署專用後端與 HTTPS Worker。Muse 回報已用安全卡片完成隨機編號的授權唯讀查詢，結果為 404 不存在；新增記帳與正式入帳仍待驗證。",
   "platforms": ["website"]
 }
