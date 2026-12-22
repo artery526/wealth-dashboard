@@ -94,6 +94,19 @@ class MusePostHelperTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "unsupported"):
             post_entry.prepare(self.draft, self.state)
 
+    def test_home_repair_cathay_draft_keeps_category_and_account(self):
+        draft = json.loads(self.draft.read_text(encoding="utf-8"))
+        draft.update(category_id="home_repair", account_id="cathay_stock")
+        self.draft.write_text(json.dumps(draft), encoding="utf-8")
+        prepared = post_entry.prepare(self.draft, self.state)
+        saved = json.loads(post_entry.request_path(prepared["request_id"], self.state).read_text(encoding="utf-8"))
+        self.assertEqual((saved["category_id"], saved["account_id"]), ("home_repair", "cathay_stock"))
+
+        draft["category_id"] = "unknown"
+        self.draft.write_text(json.dumps(draft), encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "unsupported"):
+            post_entry.prepare(self.draft, self.state)
+
     def test_lookup_failure_never_resends(self):
         request_id = post_entry.prepare(self.draft, self.state)["request_id"]
         with patch.object(post_entry, "_post", return_value=(504, {"error": "upstream_unconfirmed"})) as post:

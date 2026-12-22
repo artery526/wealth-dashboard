@@ -70,7 +70,7 @@ function makeHarness(writeMode = 'success') {
       DigestAlgorithm: { SHA_256: 'sha256' }, Charset: { UTF_8: 'utf8' },
       computeDigest: (_, value) => [...crypto.createHash('sha256').update(value).digest()],
     },
-    getConfig: () => ({ categories: ['🍽️外食餐飲'], accounts: [
+    getConfig: () => ({ categories: ['🍽️外食餐飲', '⚒️房屋修繕'], accounts: [
       '💰Cash', '💵國泰Stock', '🔖中國信託', '🟩連線商業銀行', '🏔️玉山銀行',
     ] }),
     writeExpense: (_, body) => {
@@ -115,6 +115,19 @@ test('each fixed account code writes to the matching ledger account and remains 
   }
 });
 
+test('home_repair at cathay_stock writes the intended category and account', () => {
+  const h = makeHarness();
+  const first = h.context.museBookkeepingEntry_(h.ss, {
+    ...entry, category_id: 'home_repair', account_id: 'cathay_stock',
+  });
+  assert.equal(first.status, 'posted');
+  assert.equal(first.entry.category_id, 'home_repair');
+  assert.equal(first.entry.account_id, 'cathay_stock');
+  assert.equal(h.lastWriteBody.cat, '⚒️房屋修繕');
+  assert.equal(h.lastWriteBody.account, '💵國泰Stock');
+  assert.equal(h.writeCalls, 1);
+});
+
 test('same request id with different content returns conflict without writing', () => {
   const h = makeHarness();
   h.context.museBookkeepingEntry_(h.ss, entry);
@@ -143,6 +156,7 @@ test('a row written before a later failure is not reported as posted', () => {
 test('unknown codes and malformed money fail before a request row is created', () => {
   const h = makeHarness();
   assert.throws(() => h.context.museBookkeepingEntry_(h.ss, { ...entry, account_id: 'unknown' }), /不支援/);
+  assert.throws(() => h.context.museBookkeepingEntry_(h.ss, { ...entry, category_id: 'unknown' }), /不支援/);
   assert.throws(() => h.context.museBookkeepingEntry_(h.ss, { ...entry, amount: '-150' }), /正整數/);
   assert.equal(h.sheets.has('Muse記帳請求'), false);
   assert.equal(h.writeCalls, 0);

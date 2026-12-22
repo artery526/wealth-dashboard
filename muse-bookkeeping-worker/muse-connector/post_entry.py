@@ -44,9 +44,9 @@ def validate_draft(value: Any) -> dict[str, str]:
         dt.date.fromisoformat(date)
     except ValueError as exc:
         raise ValueError("occurred_on is not a real date") from exc
-    if (value["type"], value["category_id"], value["currency"]) != (
-        "expense", "food_dining", "TWD"
-    ) or value["account_id"] not in (
+    if value["type"] != "expense" or value["category_id"] not in (
+        "food_dining", "home_repair"
+    ) or value["currency"] != "TWD" or value["account_id"] not in (
         "cash", "cathay_stock", "ctbc_bank", "line_bank", "esun_bank"
     ):
         raise ValueError("unsupported expense category, account, or currency")

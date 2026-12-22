@@ -1,0 +1,9 @@
+{
+  "id": "2026-12-22-muse-home-repair-category",
+  "status": "in_progress",
+  "date": null,
+  "area": "財政記帳",
+  "summary": "擴充 Muse 支出分類與國泰帳戶簡稱",
+  "details": "加入房屋修繕固定分類代碼，並明確定義國泰為國泰Stock；保持未知分類與帳戶拒絕入帳。",
+  "platforms": ["website"]
+}

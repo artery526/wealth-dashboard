@@ -5,7 +5,7 @@ var MUSE_REQUEST_HEADERS_ = [
   'request_id', 'payload_hash', 'status', 'entry_id', 'occurred_on', 'type',
   'category_id', 'account_id', 'amount', 'currency', 'note', 'updated_at'
 ];
-var MUSE_CATEGORY_NAMES_ = { food_dining: '🍽️外食餐飲' };
+var MUSE_CATEGORY_NAMES_ = { food_dining: '🍽️外食餐飲', home_repair: '⚒️房屋修繕' };
 var MUSE_ACCOUNT_NAMES_ = {
   cash: '💰Cash', cathay_stock: '💵國泰Stock', ctbc_bank: '🔖中國信託',
   line_bank: '🟩連線商業銀行', esun_bank: '🏔️玉山銀行'

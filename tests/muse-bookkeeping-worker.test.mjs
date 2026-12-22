@@ -64,6 +64,23 @@ test('forwards each supported account unchanged and rejects unknown accounts bef
   } finally { globalThis.fetch = original; }
 });
 
+test('accepts home_repair at cathay_stock and rejects unknown categories', async () => {
+  const original = globalThis.fetch;
+  let calls = 0;
+  globalThis.fetch = async (_, init) => {
+    calls++;
+    const payload = JSON.parse(init.body);
+    assert.equal(payload.category_id, 'home_repair');
+    assert.equal(payload.account_id, 'cathay_stock');
+    return Response.json({ ok: true, data: { status: 'posted', request_id: id } });
+  };
+  try {
+    assert.equal((await worker.fetch(post({ ...entry, category_id: 'home_repair', account_id: 'cathay_stock' }), env)).status, 201);
+    assert.equal((await worker.fetch(post({ ...entry, category_id: 'unknown' }), env)).status, 422);
+    assert.equal(calls, 1);
+  } finally { globalThis.fetch = original; }
+});
+
 test('maps conflict and partial entry to 409 and 202', async () => {
   const original = globalThis.fetch;
   let status = 'conflict';
