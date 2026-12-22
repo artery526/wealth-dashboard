@@ -1,6 +1,7 @@
 """Offline checks for the Muse helper's durable request and retry rules."""
 
 import json
+from email.message import Message
 from pathlib import Path
 import sys
 import tempfile
@@ -94,6 +95,39 @@ class MusePostHelperTests(unittest.TestCase):
                 code, result = post_entry.send(request_id, state_dir=self.state)
         self.assertEqual((code, result["method"], result["status"]), (0, "GET", "posted"))
         post.assert_called_once()
+
+    def test_post_sends_saved_id_in_header_and_disables_redirects(self):
+        request_id = post_entry.prepare(self.draft, self.state)["request_id"]
+        entry = json.loads(post_entry.request_path(request_id, self.state).read_text(encoding="utf-8"))
+
+        class Response:
+            status = 201
+            headers = Message()
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *_):
+                return False
+
+            def read(self):
+                return b'{"status":"posted"}'
+
+        class Opener:
+            def open(self, request, timeout):
+                self_request = request
+                self.assertEqual(self_request.get_header("Idempotency-key"), request_id)
+                self.assertEqual(self_request.get_method(), "POST")
+                self.assertEqual(json.loads(self_request.data), entry)
+                self.assertEqual(timeout, 40.0)
+                return Response()
+
+        opener = Opener()
+        opener.assertEqual = self.assertEqual
+        with patch.object(post_entry.urllib.request, "build_opener", return_value=opener) as build:
+            code, body = post_entry._post(entry, 40.0)
+        self.assertEqual((code, body["status"]), (201, "posted"))
+        self.assertIsInstance(build.call_args.args[0], post_entry.NoRedirect)
 
 
 if __name__ == "__main__":
