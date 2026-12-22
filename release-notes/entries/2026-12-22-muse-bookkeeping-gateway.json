@@ -1,9 +1,9 @@
 {
   "id": "2026-12-22-muse-bookkeeping-gateway",
-  "status": "in_progress",
-  "date": null,
+  "status": "released",
+  "date": "2026-12-22",
   "area": "財政記帳",
-  "summary": "準備 Muse 專用 HTTPS 記帳入口與防重送狀態查詢",
-  "details": "已同步正式 Apps Script 來源並部署專用後端與 HTTPS Worker。Muse 回報已用安全卡片完成隨機編號的授權唯讀查詢，結果為 404 不存在；新增記帳與正式入帳仍待驗證。",
+  "summary": "Muse 專用 HTTPS 記帳入口與防重送狀態查詢已上線",
+  "details": "已部署專用後端與 HTTPS Worker。正式記帳回報寫入成功，使用相同請求編號查詢為已入帳；已獨立核對試算表帳本、請求狀態及網站最近紀錄。",
   "platforms": ["website"]
 }

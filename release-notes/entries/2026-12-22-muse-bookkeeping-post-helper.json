@@ -1,9 +1,9 @@
 {
   "id": "2026-12-22-muse-bookkeeping-post-helper",
-  "status": "in_progress",
-  "date": null,
+  "status": "released",
+  "date": "2026-12-22",
   "area": "財政記帳",
-  "summary": "準備 Muse 記帳寫入工具與逾時防重送流程",
-  "details": "已新增 Muse 寫入 helper：先以私有檔案保存請求編號與內容，重試前查詢原編號，只在權威查詢回不存在時重送同一內容。離線測試已通過；Muse 回報檔案雜湊一致、語法與命令說明檢查通過，尚未執行準備或正式記帳。",
+  "summary": "Muse 記帳寫入工具與逾時防重送流程已可用",
+  "details": "Muse 已安裝寫入工具，先保存請求編號與內容，再送出並以同編號確認入帳；正式記帳與網站最近紀錄已核對。逾時及重送分支已通過離線測試。",
   "platforms": ["website"]
 }
