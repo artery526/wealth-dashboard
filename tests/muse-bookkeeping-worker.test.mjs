@@ -64,20 +64,30 @@ test('forwards each supported account unchanged and rejects unknown accounts bef
   } finally { globalThis.fetch = original; }
 });
 
-test('accepts home_repair at cathay_stock and rejects unknown categories', async () => {
+test('accepts each configured expense category at cathay_stock and rejects unknown categories', async () => {
   const original = globalThis.fetch;
   let calls = 0;
   globalThis.fetch = async (_, init) => {
     calls++;
     const payload = JSON.parse(init.body);
-    assert.equal(payload.category_id, 'home_repair');
     assert.equal(payload.account_id, 'cathay_stock');
-    return Response.json({ ok: true, data: { status: 'posted', request_id: id } });
+    return Response.json({ ok: true, data: { status: 'posted', request_id: id, entry: payload } });
   };
   try {
-    assert.equal((await worker.fetch(post({ ...entry, category_id: 'home_repair', account_id: 'cathay_stock' }), env)).status, 201);
+    const categories = [
+      'pxmart_groceries', 'food_dining', 'home_goods', 'scooter_transport',
+      'electronics_3c', 'utilities', 'tax_insurance', 'clothing_appearance',
+      'home_repair', 'medical_care', 'telecom_internet', 'app_subscriptions',
+      'books_materials', 'sis_loan_expense', 'loan_repayment', 'travel_lodging',
+      'entertainment', 'charitable_donation', 'parents_paid',
+    ];
+    for (const categoryId of categories) {
+      const response = await worker.fetch(post({ ...entry, category_id: categoryId, account_id: 'cathay_stock' }), env);
+      assert.equal(response.status, 201);
+      assert.equal((await response.json()).entry.category_id, categoryId);
+    }
     assert.equal((await worker.fetch(post({ ...entry, category_id: 'unknown' }), env)).status, 422);
-    assert.equal(calls, 1);
+    assert.equal(calls, 19);
   } finally { globalThis.fetch = original; }
 });
 

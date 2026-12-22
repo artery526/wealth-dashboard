@@ -94,13 +94,21 @@ class MusePostHelperTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "unsupported"):
             post_entry.prepare(self.draft, self.state)
 
-    def test_home_repair_cathay_draft_keeps_category_and_account(self):
+    def test_all_expense_category_drafts_keep_category_and_account(self):
         draft = json.loads(self.draft.read_text(encoding="utf-8"))
-        draft.update(category_id="home_repair", account_id="cathay_stock")
-        self.draft.write_text(json.dumps(draft), encoding="utf-8")
-        prepared = post_entry.prepare(self.draft, self.state)
-        saved = json.loads(post_entry.request_path(prepared["request_id"], self.state).read_text(encoding="utf-8"))
-        self.assertEqual((saved["category_id"], saved["account_id"]), ("home_repair", "cathay_stock"))
+        categories = (
+            "pxmart_groceries", "food_dining", "home_goods", "scooter_transport",
+            "electronics_3c", "utilities", "tax_insurance", "clothing_appearance",
+            "home_repair", "medical_care", "telecom_internet", "app_subscriptions",
+            "books_materials", "sis_loan_expense", "loan_repayment", "travel_lodging",
+            "entertainment", "charitable_donation", "parents_paid",
+        )
+        for category_id in categories:
+            draft.update(category_id=category_id, account_id="cathay_stock")
+            self.draft.write_text(json.dumps(draft), encoding="utf-8")
+            prepared = post_entry.prepare(self.draft, self.state)
+            saved = json.loads(post_entry.request_path(prepared["request_id"], self.state).read_text(encoding="utf-8"))
+            self.assertEqual((saved["category_id"], saved["account_id"]), (category_id, "cathay_stock"))
 
         draft["category_id"] = "unknown"
         self.draft.write_text(json.dumps(draft), encoding="utf-8")

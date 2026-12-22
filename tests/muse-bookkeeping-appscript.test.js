@@ -70,7 +70,13 @@ function makeHarness(writeMode = 'success') {
       DigestAlgorithm: { SHA_256: 'sha256' }, Charset: { UTF_8: 'utf8' },
       computeDigest: (_, value) => [...crypto.createHash('sha256').update(value).digest()],
     },
-    getConfig: () => ({ categories: ['🍽️外食餐飲', '⚒️房屋修繕'], accounts: [
+    getConfig: () => ({ categories: [
+      '🛒全聯食材', '🍽️外食餐飲', '🏠家居用品', '🛵機車交通',
+      '💻3C產品', '💧水電瓦斯', '🏦稅務勞健保', '🧥服飾外貌',
+      '⚒️房屋修繕', '💊醫療保健', '☎️電信網路', '📱APP訂閱',
+      '📖書籍教材', '👩Sis學貸/支出', '⭐貸款還款', '🛎️旅遊住宿',
+      '🤹娛樂費用', '👤公益樂捐', '🎅爸媽代繳',
+    ], accounts: [
       '💰Cash', '💵國泰Stock', '🔖中國信託', '🟩連線商業銀行', '🏔️玉山銀行',
     ] }),
     writeExpense: (_, body) => {
@@ -115,17 +121,31 @@ test('each fixed account code writes to the matching ledger account and remains 
   }
 });
 
-test('home_repair at cathay_stock writes the intended category and account', () => {
-  const h = makeHarness();
-  const first = h.context.museBookkeepingEntry_(h.ss, {
-    ...entry, category_id: 'home_repair', account_id: 'cathay_stock',
-  });
-  assert.equal(first.status, 'posted');
-  assert.equal(first.entry.category_id, 'home_repair');
-  assert.equal(first.entry.account_id, 'cathay_stock');
-  assert.equal(h.lastWriteBody.cat, '⚒️房屋修繕');
-  assert.equal(h.lastWriteBody.account, '💵國泰Stock');
-  assert.equal(h.writeCalls, 1);
+test('every configured expense category maps to its ledger label at cathay_stock', () => {
+  const categories = {
+    pxmart_groceries: '🛒全聯食材', food_dining: '🍽️外食餐飲',
+    home_goods: '🏠家居用品', scooter_transport: '🛵機車交通',
+    electronics_3c: '💻3C產品', utilities: '💧水電瓦斯',
+    tax_insurance: '🏦稅務勞健保', clothing_appearance: '🧥服飾外貌',
+    home_repair: '⚒️房屋修繕', medical_care: '💊醫療保健',
+    telecom_internet: '☎️電信網路', app_subscriptions: '📱APP訂閱',
+    books_materials: '📖書籍教材', sis_loan_expense: '👩Sis學貸/支出',
+    loan_repayment: '⭐貸款還款', travel_lodging: '🛎️旅遊住宿',
+    entertainment: '🤹娛樂費用', charitable_donation: '👤公益樂捐',
+    parents_paid: '🎅爸媽代繳',
+  };
+  assert.equal(Object.keys(categories).length, 19);
+  for (const [categoryId, ledgerName] of Object.entries(categories)) {
+    const h = makeHarness();
+    const first = h.context.museBookkeepingEntry_(h.ss, {
+      ...entry, category_id: categoryId, account_id: 'cathay_stock',
+    });
+    assert.equal(first.status, 'posted');
+    assert.equal(first.entry.category_id, categoryId);
+    assert.equal(h.lastWriteBody.cat, ledgerName);
+    assert.equal(h.lastWriteBody.account, '💵國泰Stock');
+    assert.equal(h.writeCalls, 1);
+  }
 });
 
 test('same request id with different content returns conflict without writing', () => {

@@ -1,6 +1,6 @@
 # Muse 記帳 HTTPS 轉接層
 
-目前只接受 `expense`、分類 `food_dining`（🍽️外食餐飲）或 `home_repair`（⚒️房屋修繕）、TWD 正整數元，帳戶限 `cash`、`cathay_stock`、`ctbc_bank`、`line_bank`、`esun_bank`。它們依序對應正式帳戶 `💰Cash`、`💵國泰Stock`、`🔖中國信託`、`🟩連線商業銀行`、`🏔️玉山銀行`；不得把未知分類或帳戶默認改記為其他項目。正式帳本仍是 Apps Script 的 `資料庫`；NAS 最近記錄只是顯示快取。
+目前只接受 `expense`、正式設定中的 19 個支出分類與 TWD 正整數元，帳戶限 `cash`、`cathay_stock`、`ctbc_bank`、`line_bank`、`esun_bank`。帳戶依序對應 `💰Cash`、`💵國泰Stock`、`🔖中國信託`、`🟩連線商業銀行`、`🏔️玉山銀行`；分類代碼與正式名稱見 `muse-connector/README.md`。不得把未知分類或帳戶默認改記為其他項目。正式帳本仍是 Apps Script 的 `資料庫`；NAS 最近記錄只是顯示快取。
 
 ## 端點
 

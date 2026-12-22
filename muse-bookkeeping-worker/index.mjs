@@ -41,7 +41,14 @@ async function forward(action, payload, env) {
 }
 
 function validEntry(value) {
-  if (value.type !== 'expense' || !['food_dining', 'home_repair'].includes(value.category_id) ||
+  const categories = [
+    'pxmart_groceries', 'food_dining', 'home_goods', 'scooter_transport',
+    'electronics_3c', 'utilities', 'tax_insurance', 'clothing_appearance',
+    'home_repair', 'medical_care', 'telecom_internet', 'app_subscriptions',
+    'books_materials', 'sis_loan_expense', 'loan_repayment', 'travel_lodging',
+    'entertainment', 'charitable_donation', 'parents_paid',
+  ];
+  if (value.type !== 'expense' || !categories.includes(value.category_id) ||
       !['cash', 'cathay_stock', 'ctbc_bank', 'line_bank', 'esun_bank'].includes(value.account_id) ||
       value.currency !== 'TWD' || typeof value.amount !== 'string' ||
       !/^[1-9]\d{0,8}$/.test(value.amount)) return false;

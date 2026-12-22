@@ -5,7 +5,18 @@ var MUSE_REQUEST_HEADERS_ = [
   'request_id', 'payload_hash', 'status', 'entry_id', 'occurred_on', 'type',
   'category_id', 'account_id', 'amount', 'currency', 'note', 'updated_at'
 ];
-var MUSE_CATEGORY_NAMES_ = { food_dining: '🍽️外食餐飲', home_repair: '⚒️房屋修繕' };
+var MUSE_CATEGORY_NAMES_ = {
+  pxmart_groceries: '🛒全聯食材', food_dining: '🍽️外食餐飲',
+  home_goods: '🏠家居用品', scooter_transport: '🛵機車交通',
+  electronics_3c: '💻3C產品', utilities: '💧水電瓦斯',
+  tax_insurance: '🏦稅務勞健保', clothing_appearance: '🧥服飾外貌',
+  home_repair: '⚒️房屋修繕', medical_care: '💊醫療保健',
+  telecom_internet: '☎️電信網路', app_subscriptions: '📱APP訂閱',
+  books_materials: '📖書籍教材', sis_loan_expense: '👩Sis學貸/支出',
+  loan_repayment: '⭐貸款還款', travel_lodging: '🛎️旅遊住宿',
+  entertainment: '🤹娛樂費用', charitable_donation: '👤公益樂捐',
+  parents_paid: '🎅爸媽代繳'
+};
 var MUSE_ACCOUNT_NAMES_ = {
   cash: '💰Cash', cathay_stock: '💵國泰Stock', ctbc_bank: '🔖中國信託',
   line_bank: '🟩連線商業銀行', esun_bank: '🏔️玉山銀行'
