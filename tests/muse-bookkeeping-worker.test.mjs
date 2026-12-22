@@ -45,21 +45,22 @@ test('maps successful and duplicate writes to 201 and 200', async () => {
   } finally { globalThis.fetch = original; }
 });
 
-test('forwards esun_bank unchanged and rejects unknown accounts before forwarding', async () => {
+test('forwards each supported account unchanged and rejects unknown accounts before forwarding', async () => {
   const original = globalThis.fetch;
   let calls = 0;
   globalThis.fetch = async (_, init) => {
     calls++;
     const payload = JSON.parse(init.body);
-    assert.equal(payload.account_id, 'esun_bank');
     return Response.json({ ok: true, data: { status: 'posted', request_id: id, entry: payload } });
   };
   try {
-    const response = await worker.fetch(post({ ...entry, account_id: 'esun_bank' }), env);
-    assert.equal(response.status, 201);
-    assert.equal((await response.json()).entry.account_id, 'esun_bank');
+    for (const accountId of ['cash', 'cathay_stock', 'ctbc_bank', 'line_bank', 'esun_bank']) {
+      const response = await worker.fetch(post({ ...entry, account_id: accountId }), env);
+      assert.equal(response.status, 201);
+      assert.equal((await response.json()).entry.account_id, accountId);
+    }
     assert.equal((await worker.fetch(post({ ...entry, account_id: 'unknown' }), env)).status, 422);
-    assert.equal(calls, 1);
+    assert.equal(calls, 5);
   } finally { globalThis.fetch = original; }
 });
 

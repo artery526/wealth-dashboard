@@ -1,6 +1,6 @@
 # Muse 記帳 HTTPS 轉接層
 
-目前只接受 `expense`、`food_dining`、帳戶 `cash` 或 `esun_bank`、TWD 正整數元。`esun_bank` 對應正式帳戶 `🏔️玉山銀行`，不可默認改記為 Cash。正式帳本仍是 Apps Script 的 `資料庫`；NAS 最近記錄只是顯示快取。
+目前只接受 `expense`、`food_dining`、TWD 正整數元，帳戶限 `cash`、`cathay_stock`、`ctbc_bank`、`line_bank`、`esun_bank`。它們依序對應正式帳戶 `💰Cash`、`💵國泰Stock`、`🔖中國信託`、`🟩連線商業銀行`、`🏔️玉山銀行`；不得把未知帳戶默認改記為其他帳戶。正式帳本仍是 Apps Script 的 `資料庫`；NAS 最近記錄只是顯示快取。
 
 ## 端點
 

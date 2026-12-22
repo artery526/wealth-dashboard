@@ -8,7 +8,7 @@
 
 在 Muse 工作區把兩個 `.py` 檔放在同一個 `~/workspace/custom-connectors/custom.muse-bookkeeping-gateway/bin/` 目錄。先核對來源與檔案內容，再用 Muse 的離線模擬測試確認命令；未完成前不要讓 Muse 自動呼叫 `send`。此 repo 的 GitHub Pages 部署**不會**自動安裝 Muse helper。
 
-`post_entry.py` 僅支援 `expense`、`food_dining`、帳戶 `cash` 或 `esun_bank`、TWD 正整數元。「玉山銀行」使用 `esun_bank`，對應正式帳戶 `🏔️玉山銀行`；不得默認改記為 Cash。Muse 應先按使用者原話確認日期、分類、帳戶與金額；不確定時詢問。寫入正式帳本需要一筆明確的記帳指令。
+`post_entry.py` 僅支援 `expense`、`food_dining`、TWD 正整數元；帳戶可選 `cash`（💰Cash）、`cathay_stock`（💵國泰Stock）、`ctbc_bank`（🔖中國信託）、`line_bank`（🟩連線商業銀行）、`esun_bank`（🏔️玉山銀行）。不得把未知帳戶默認改記為其他帳戶。Muse 應先按使用者原話確認日期、分類、帳戶與金額；不確定時詢問。寫入正式帳本需要一筆明確的記帳指令。
 
 ## 操作順序
 

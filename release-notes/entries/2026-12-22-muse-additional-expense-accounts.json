@@ -1,0 +1,9 @@
+{
+  "id": "2026-12-22-muse-additional-expense-accounts",
+  "status": "in_progress",
+  "date": null,
+  "area": "財政記帳",
+  "summary": "擴充 Muse 餐飲支出的既有帳戶選擇",
+  "details": "將國泰Stock、中國信託及連線商業銀行加入固定帳戶代碼，並核對 Muse 工具、HTTPS 閘道與正式帳本的對照。",
+  "platforms": ["website"]
+}

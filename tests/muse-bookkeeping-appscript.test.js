@@ -70,7 +70,9 @@ function makeHarness(writeMode = 'success') {
       DigestAlgorithm: { SHA_256: 'sha256' }, Charset: { UTF_8: 'utf8' },
       computeDigest: (_, value) => [...crypto.createHash('sha256').update(value).digest()],
     },
-    getConfig: () => ({ categories: ['🍽️外食餐飲'], accounts: ['💰Cash', '🏔️玉山銀行'] }),
+    getConfig: () => ({ categories: ['🍽️外食餐飲'], accounts: [
+      '💰Cash', '💵國泰Stock', '🔖中國信託', '🟩連線商業銀行', '🏔️玉山銀行',
+    ] }),
     writeExpense: (_, body) => {
       writeCalls++;
       lastWriteBody = body;
@@ -98,15 +100,19 @@ test('posts once and returns the original entry on the same request', () => {
   assert.equal(h.sheets.get('資料庫').getLastRow(), 2);
 });
 
-test('esun_bank writes to the Yu Shan account and preserves that account on lookup', () => {
-  const h = makeHarness();
-  const esunEntry = { ...entry, account_id: 'esun_bank' };
-  const first = h.context.museBookkeepingEntry_(h.ss, esunEntry);
-  assert.equal(first.status, 'posted');
-  assert.equal(first.entry.account_id, 'esun_bank');
-  assert.equal(h.lastWriteBody.account, '🏔️玉山銀行');
-  assert.equal(h.context.museBookkeepingStatus_(h.ss, id).entry.account_id, 'esun_bank');
-  assert.equal(h.writeCalls, 1);
+test('each fixed account code writes to the matching ledger account and remains on lookup', () => {
+  for (const [accountId, ledgerName] of Object.entries({
+    cash: '💰Cash', cathay_stock: '💵國泰Stock', ctbc_bank: '🔖中國信託',
+    line_bank: '🟩連線商業銀行', esun_bank: '🏔️玉山銀行',
+  })) {
+    const h = makeHarness();
+    const first = h.context.museBookkeepingEntry_(h.ss, { ...entry, account_id: accountId });
+    assert.equal(first.status, 'posted');
+    assert.equal(first.entry.account_id, accountId);
+    assert.equal(h.lastWriteBody.account, ledgerName);
+    assert.equal(h.context.museBookkeepingStatus_(h.ss, id).entry.account_id, accountId);
+    assert.equal(h.writeCalls, 1);
+  }
 });
 
 test('same request id with different content returns conflict without writing', () => {
