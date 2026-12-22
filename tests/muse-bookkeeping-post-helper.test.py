@@ -76,6 +76,23 @@ class MusePostHelperTests(unittest.TestCase):
             post_entry.prepare(self.draft, self.state)
         self.assertFalse(self.state.exists())
 
+    def test_esun_draft_keeps_account_and_unknown_account_is_rejected(self):
+        draft = json.loads(self.draft.read_text(encoding="utf-8"))
+        draft["account_id"] = "esun_bank"
+        self.draft.write_text(json.dumps(draft), encoding="utf-8")
+        prepared = post_entry.prepare(self.draft, self.state)
+        saved = json.loads(post_entry.request_path(prepared["request_id"], self.state).read_text(encoding="utf-8"))
+        self.assertEqual(saved["account_id"], "esun_bank")
+        with patch.object(post_entry, "_post", return_value=(201, {"status": "posted"})) as submit:
+            code, result = post_entry.send(prepared["request_id"], state_dir=self.state)
+        self.assertEqual((code, result["status"]), (0, "posted"))
+        self.assertEqual(submit.call_args.args[0]["account_id"], "esun_bank")
+
+        draft["account_id"] = "unknown"
+        self.draft.write_text(json.dumps(draft), encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "cash or esun_bank"):
+            post_entry.prepare(self.draft, self.state)
+
     def test_lookup_failure_never_resends(self):
         request_id = post_entry.prepare(self.draft, self.state)["request_id"]
         with patch.object(post_entry, "_post", return_value=(504, {"error": "upstream_unconfirmed"})) as post:

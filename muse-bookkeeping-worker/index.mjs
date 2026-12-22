@@ -41,7 +41,8 @@ async function forward(action, payload, env) {
 }
 
 function validEntry(value) {
-  if (value.type !== 'expense' || value.category_id !== 'food_dining' || value.account_id !== 'cash' ||
+  if (value.type !== 'expense' || value.category_id !== 'food_dining' ||
+      !['cash', 'esun_bank'].includes(value.account_id) ||
       value.currency !== 'TWD' || typeof value.amount !== 'string' ||
       !/^[1-9]\d{0,8}$/.test(value.amount)) return false;
   const date = String(value.occurred_on || '');

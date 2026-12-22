@@ -44,10 +44,10 @@ def validate_draft(value: Any) -> dict[str, str]:
         dt.date.fromisoformat(date)
     except ValueError as exc:
         raise ValueError("occurred_on is not a real date") from exc
-    if (value["type"], value["category_id"], value["account_id"], value["currency"]) != (
-        "expense", "food_dining", "cash", "TWD"
-    ):
-        raise ValueError("this tool only supports expense / food_dining / cash / TWD")
+    if (value["type"], value["category_id"], value["currency"]) != (
+        "expense", "food_dining", "TWD"
+    ) or value["account_id"] not in ("cash", "esun_bank"):
+        raise ValueError("this tool only supports expense / food_dining / cash or esun_bank / TWD")
     if not AMOUNT_RE.fullmatch(value["amount"]):
         raise ValueError("amount must be a positive whole TWD amount")
     note = value.get("note", "").strip()

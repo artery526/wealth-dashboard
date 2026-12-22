@@ -6,7 +6,7 @@ var MUSE_REQUEST_HEADERS_ = [
   'category_id', 'account_id', 'amount', 'currency', 'note', 'updated_at'
 ];
 var MUSE_CATEGORY_NAMES_ = { food_dining: '🍽️外食餐飲' };
-var MUSE_ACCOUNT_NAMES_ = { cash: '💰Cash' };
+var MUSE_ACCOUNT_NAMES_ = { cash: '💰Cash', esun_bank: '🏔️玉山銀行' };
 
 function verifyMuseBackendToken_(body) {
   var expected = normalizeToken_(PropertiesService.getScriptProperties().getProperty('MUSE_BACKEND_TOKEN'));

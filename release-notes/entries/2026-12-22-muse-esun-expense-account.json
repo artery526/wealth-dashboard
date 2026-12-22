@@ -1,0 +1,9 @@
+{
+  "id": "2026-12-22-muse-esun-expense-account",
+  "status": "in_progress",
+  "date": null,
+  "area": "財政記帳",
+  "summary": "擴充 Muse 餐飲支出可選擇玉山銀行帳戶",
+  "details": "將玉山銀行加入 Muse 工具、HTTPS 閘道與正式記帳帳戶對照，並驗證不會誤記為 Cash。",
+  "platforms": ["website"]
+}
