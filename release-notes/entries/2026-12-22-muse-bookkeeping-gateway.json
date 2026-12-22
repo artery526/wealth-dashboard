@@ -4,6 +4,6 @@
   "date": null,
   "area": "財政記帳",
   "summary": "準備 Muse 專用 HTTPS 記帳入口與防重送狀態查詢",
-  "details": "已同步正式 Apps Script 來源並完成離線實作：獨立憑證、固定分類帳戶映射、請求內容衝突檢查、部分成功待核對及 HTTPS 轉接層。正式服務仍待部署與驗證。",
+  "details": "已同步正式 Apps Script 來源，部署專用後端路由與 HTTPS Worker，並完成離線防重送測試。Worker 尚待設定專用密鑰與端到端驗證；目前安全關閉，不接受記帳。",
   "platforms": ["website"]
 }

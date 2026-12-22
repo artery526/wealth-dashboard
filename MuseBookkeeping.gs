@@ -1,5 +1,5 @@
-// Muse's private adapter calls these POST actions with the existing server-side
-// WRITE_TOKEN. This file does not expose an unauthenticated bookkeeping route.
+// Muse's private adapter calls these POST actions with MUSE_BACKEND_TOKEN.
+// These actions do not use the website's WRITE_TOKEN.
 var MUSE_REQUEST_SHEET_ = 'Muse記帳請求';
 var MUSE_REQUEST_HEADERS_ = [
   'request_id', 'payload_hash', 'status', 'entry_id', 'occurred_on', 'type',
