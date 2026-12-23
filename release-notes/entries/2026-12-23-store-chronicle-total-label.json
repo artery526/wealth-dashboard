@@ -1,9 +1,9 @@
 {
   "id": "2026-12-23-store-chronicle-total-label",
-  "status": "in_progress",
-  "date": null,
+  "status": "released",
+  "date": "2026-12-23",
   "area": "太倉事件編年",
   "summary": "事件卡片花費標籤簡化為總額",
-  "details": "將事件項目名稱下方的原始花費總額標籤簡化為總額，保留原價格顯示。",
+  "details": "將事件項目名稱下方的原始花費總額標籤簡化為總額，保留原價格顯示。Pages 部署成功，並確認線上卡片已顯示新標籤。",
   "platforms": ["website"]
 }
