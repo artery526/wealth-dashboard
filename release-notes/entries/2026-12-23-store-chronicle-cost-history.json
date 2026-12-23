@@ -1,0 +1,9 @@
+{
+  "id": "2026-12-23-store-chronicle-cost-history",
+  "status": "in_progress",
+  "date": null,
+  "area": "太倉事件編年",
+  "summary": "事件編年新增逐次費用紀錄與歷史展開",
+  "details": "同一事件可追加日期與金額，卡片總額累計所有紀錄；每月花費以最新日期和金額計算，並可展開查看歷史。",
+  "platforms": ["website", "nas"]
+}
