@@ -8474,7 +8474,7 @@ function renderChronicleCard(row){
   var monthlyCost=getChronicleMonthlyCost(row);
   var originalCost=formatChronicleOriginalCost(row);
   return `<div${toggleAttrs}>
-    <div class="chronicle-cell chronicle-name" data-label="項目名稱">${esc(row.name||'未命名')}<span class="chronicle-original-cost">原始花費總額：${esc(originalCost)}</span><span class="chronicle-date">${esc(date)}</span></div>
+    <div class="chronicle-cell chronicle-name" data-label="項目名稱">${esc(row.name||'未命名')}<span class="chronicle-original-cost">總額：${esc(originalCost)}</span><span class="chronicle-date">${esc(date)}</span></div>
     <div class="chronicle-cell" data-label="經歷月">${esc(months)}</div>
     <div class="chronicle-cell chronicle-cost-value" data-label="每月花費">${esc(monthlyCost)}</div>
     ${note?`<div class="chronicle-cell chronicle-note-detail" data-label="備註">${esc(note)}</div>`:''}
