@@ -1,0 +1,9 @@
+{
+  "id": "2026-12-23-store-chronicle-original-cost",
+  "status": "in_progress",
+  "date": null,
+  "area": "太倉事件編年",
+  "summary": "事件卡片新增原始花費總額",
+  "details": "在各事件項目名稱下方顯示該筆記錄的原始價格，方便與換算後的每月花費對照。",
+  "platforms": ["website"]
+}

@@ -3022,6 +3022,7 @@ html.war-room-standalone .panel-head{padding:12px 18px;border-bottom-color:rgba(
 .chronicle-cell{min-width:0;font-family:var(--sans);font-size:12px;font-weight:800;color:#f0d17b;line-height:1.35;overflow-wrap:anywhere}
 .chronicle-cell:before{content:attr(data-label);display:block;font-family:var(--sans);font-size:9px;font-weight:900;color:#a8cbd6;letter-spacing:1px;margin-bottom:3px}
 .chronicle-name{grid-column:1/-1;font-size:14px;font-weight:900;color:#8be7ff}
+.chronicle-original-cost{display:block;margin-top:4px;font-family:var(--mono);font-size:11px;font-weight:800;color:#d9c17a;letter-spacing:0}
 .chronicle-date{display:block;margin-top:4px;font-family:var(--mono);font-size:10px;font-weight:800;color:#d6b96b;letter-spacing:0}
 .chronicle-cost-value{font-family:var(--mono);font-size:15px;font-weight:900;color:#fff3bf;text-shadow:0 0 10px rgba(232,192,80,.38)}
 .chronicle-card-menu{position:absolute;top:9px;right:9px;z-index:3}
@@ -8290,6 +8291,11 @@ function getChronicleMonthlyCost(row){
   return price>0&&days>0?formatChronicleMonthlyCost(calculateChronicleMonthlyCost(price,days)):'--';
 }
 
+function formatChronicleOriginalCost(row){
+  var price=Number(row&&row.price);
+  return isFinite(price)&&price>0?price.toLocaleString('zh-TW',{maximumFractionDigits:2}):'--';
+}
+
 function calculateChronicleMonthlyCost(price,days){
   var amount=Number(price);
   var elapsedDays=Number(days);
@@ -8466,8 +8472,9 @@ function renderChronicleCard(row){
   var toggleAttrs=note?' class="chronicle-row is-toggle" role="button" tabindex="0" onclick="toggleChronicleNote(this)" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();toggleChronicleNote(this)}"':' class="chronicle-row"';
   var months=String(row.months||'').trim()||'--';
   var monthlyCost=getChronicleMonthlyCost(row);
+  var originalCost=formatChronicleOriginalCost(row);
   return `<div${toggleAttrs}>
-    <div class="chronicle-cell chronicle-name" data-label="項目名稱">${esc(row.name||'未命名')}<span class="chronicle-date">${esc(date)}</span></div>
+    <div class="chronicle-cell chronicle-name" data-label="項目名稱">${esc(row.name||'未命名')}<span class="chronicle-original-cost">原始花費總額：${esc(originalCost)}</span><span class="chronicle-date">${esc(date)}</span></div>
     <div class="chronicle-cell" data-label="經歷月">${esc(months)}</div>
     <div class="chronicle-cell chronicle-cost-value" data-label="每月花費">${esc(monthlyCost)}</div>
     ${note?`<div class="chronicle-cell chronicle-note-detail" data-label="備註">${esc(note)}</div>`:''}
