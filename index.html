@@ -20664,13 +20664,11 @@ function mpmRender(records){
     }
     var configs={
       pangtong:window.pangtongAnimations,
-      zhuge:window.zhugeAnimations,
       chenqun:window.chenqunAnimations,
       manchong:window.manchongAnimations
     };
     var routes={
       pangtong:function(event){openAdvisorAIFromOrb(event);},
-      zhuge:function(event){openWarRoomInNewTab(event);},
       chenqun:function(){openPanel('finance');},
       manchong:function(){openPanel('store');}
     };
@@ -20694,7 +20692,7 @@ function mpmRender(records){
     });
     initQuickNotesButton(npcs.pangtong);
     Promise.all(Object.values(npcs).map(function(npc){return npc.loaded;})).then(function(){
-      if(status)status.textContent='龐統、諸葛亮、陳群與滿寵已入駐';
+      if(status)status.textContent='龐統、陳群與滿寵已入駐';
     }).catch(function(){
       if(status)status.textContent='部分角色影格載入失敗，請重新整理。';
     });

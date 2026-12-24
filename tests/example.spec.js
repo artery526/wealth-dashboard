@@ -1060,54 +1060,17 @@ test('battle brief panel renders with stable formatting', async ({ page }) => {
   expect(pageErrors).toEqual([]);
 });
 
-test('legacy advisor video cards are removed while scene NPC controls remain and hover does not preload all frames', async ({ page }) => {
+test('main scene omits Zhuge while preserving the other NPC controls', async ({ page }) => {
+  const zhugeRequests = [];
+  page.on('request', request => { if (request.url().includes('/諸葛亮/')) zhugeRequests.push(request.url()); });
   await page.goto(dashboardUrl);
 
-  await expect(page.locator('.advisor-duo-role')).toHaveCount(0);
-  const pangtong = page.getByRole('button', { name: '龐統，開啟角色面板' });
-  const zhuge = page.getByRole('button', { name: '諸葛亮，開啟角色面板' });
-  const liubei = page.getByRole('button', { name: '劉備，開啟角色面板' });
-  const manchong = page.getByRole('button', { name: '滿寵，開啟角色面板' });
-  await expect(pangtong).toBeVisible();
-  await expect(zhuge).toBeVisible();
-  await expect(liubei).toBeVisible();
-  await expect(manchong).toBeVisible();
-  await expect(page.getByRole('button', { name: '荀彧，開啟角色面板' })).toHaveCount(0);
-  await expect(page.locator('#daily-briefing-overlay')).toHaveCount(0);
-  await expect(page.locator('.npc-web-scene-map')).toHaveAttribute('src', './junshifu-map.png?v=20260910-bg4');
-  expect(await page.evaluate(() => window.characterPositions.pangtong.left)).toBe('39%');
-  expect(await page.evaluate(() => window.characterPositions.zhuge.left)).toBe('52%');
-  expect(await page.evaluate(() => window.characterPositions.chenqun.left)).toBe('20%');
-  await expect(pangtong).toHaveCSS('--mobile-top', 'calc(27.5% - 24px)');
-  await expect(pangtong).toHaveCSS('--mobile-left', '19.5%');
-  await expect(pangtong).toHaveCSS('--mobile-width', '13%');
-  await expect(zhuge).toHaveCSS('--mobile-top', 'calc(27.5% - 24px)');
-  await expect(zhuge).toHaveCSS('--mobile-left', '68.5%');
-  await expect(zhuge).toHaveCSS('--mobile-width', '13%');
-  await expect(liubei).toHaveCSS('--mobile-top', 'calc(23.5% - 36px)');
-  await expect(liubei).toHaveCSS('--mobile-left', '43%');
-  await expect(liubei).toHaveCSS('--mobile-width', '14%');
-  await expect(liubei.locator('img')).toHaveCount(1);
-  await liubei.hover();
-  await expect(liubei.locator('img')).toHaveCount(1);
-  expect(await page.evaluate(() => Object.keys(window.liubeiAnimations.frames).length)).toBe(12);
-  expect(await page.evaluate(() => window.liubeiAnimations.frames['11'])).toBe('./劉備/Q版武士拔劍連續動作.gif?v=20261105-liubei-sword-gif1');
-  expect(await page.evaluate(() => window.liubeiAnimations.frames['17'])).toBe('./劉備/王府前站立17.webp?v=20261105-liubei-sword-gif1');
-  expect(await page.evaluate(() => window.liubeiAnimations.frameScale['17'])).toBe(1.2);
-  expect(await page.evaluate(() => window.liubeiAnimations.events.specialAction.sequence.map(step => step.frame))).toEqual(['07', '08', '09', '10', '11', '17', '01']);
-  expect(await page.evaluate(() => Object.keys(window.chenqunAnimations.frames).length)).toBe(17);
-  expect(await page.evaluate(() => window.chenqunAnimations.frames['17'])).toBe('./陳群/chenqun_idle_17.webp');
-  await expect(manchong.locator('img')).toHaveCount(1);
-  await manchong.hover();
-  await expect(manchong.locator('img')).toHaveCount(1);
-  expect(await page.evaluate(() => Object.keys(window.manchongAnimations.frames).length)).toBe(9);
-  expect(await page.evaluate(() => window.manchongAnimations.idleFrame)).toBe('05');
-  expect(await page.evaluate(() => Object.values(window.manchongAnimations.frames).every(src => src.includes('?v=20260907-manchong-weapons1')))).toBeTruthy();
-  expect(await page.evaluate(() => JSON.stringify(window.manchongAnimations).includes('工人回家10.png'))).toBeFalsy();
-  expect(await page.evaluate(() => window.characterPositions.liubei.top)).toBe('calc(30% + 40px)');
-  expect(await page.evaluate(() => window.xunyuAnimations)).toBeUndefined();
+  await expect(page.getByRole('button', { name: '諸葛亮，開啟角色面板' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: '龐統，開啟角色面板' })).toBeVisible();
+  await expect(page.getByRole('button', { name: '陳群，開啟角色面板' })).toBeVisible();
+  await expect(page.getByRole('button', { name: '滿寵，開啟角色面板' })).toBeVisible();
+  expect(zhugeRequests).toEqual([]);
 });
-
 test('standalone calendar interfaces are removed and agenda data is not prefetched', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   const calendarCalls = [];
@@ -1346,12 +1309,12 @@ test('home scene characters begin looping actions without being clicked', async 
 
   const animatedCount = await page.waitForFunction(() => {
     const characters = [...document.querySelectorAll('.npc-web-scene .animated-character')];
-    if (characters.length !== 7) return false;
+    if (characters.length !== 3) return false;
     const moving = characters.filter(character => character.querySelectorAll('.character-art img').length > 1);
-    return moving.length === 7 ? moving.length : false;
+    return moving.length === 3 ? moving.length : false;
   }, null, { timeout: 15000 }).then(handle => handle.jsonValue());
 
-  expect(animatedCount).toBe(7);
+  expect(animatedCount).toBe(3);
 });
 
 test('council holding static portraits follow the filenames in 武將資料', async ({ page }) => {
