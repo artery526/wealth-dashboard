@@ -1,9 +1,9 @@
 {
   "id": "2026-12-24-remove-zhuge-scene-character",
-  "status": "in_progress",
-  "date": null,
+  "status": "released",
+  "date": "2026-12-24",
   "area": "帝國指揮所人物位置",
   "summary": "移除主城場景中的諸葛亮人物",
-  "details": "主城地圖不再顯示諸葛亮動態人物，保留其他場景角色與軍師對話功能。",
+  "details": "主城地圖不再載入或顯示諸葛亮動態人物；保留其他場景角色、獨立軍師對話頭像與持股陣容資料。桌機場景測試通過，GitHub Pages 部署成功，並確認線上首頁已套用變更。",
   "platforms": ["website"]
 }
