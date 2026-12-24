@@ -1,9 +1,9 @@
 {
   "id": "2026-12-24-war-room-briefing-retirement",
-  "status": "in_progress",
-  "date": null,
+  "status": "released",
+  "date": "2026-12-24",
   "area": "戰情室",
-  "summary": "移除帝國晨報與共用監控更新",
-  "details": "移除戰情室晨報入口及前端讀取，停止相關總經與市場監控排程；保留部隊陣容與每日資產快照。",
+  "summary": "移除戰情室帝國晨報，停用共用市場與總經監控",
+  "details": "戰情室改以部隊陣容為入口，舊晨報網址自動導向；網站停止市場與總經監控讀取，Apps Script 停止相關排程與更新入口。每日資產快照保留，既有歷史資料未刪除。",
   "platforms": ["website", "app-script"]
 }
