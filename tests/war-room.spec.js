@@ -61,6 +61,16 @@ test('main page opens the Finance roster in a new tab', async ({ page }) => {
   expect(result).toEqual(['./?panel=finance&tab=finance-roster', '_blank', 'noopener']);
 });
 
+test('Finance no longer shows the tissue price table or preloads its records', async ({ page }) => {
+  const actions = await prepareRoster(page);
+  await page.goto(mainUrl);
+  await page.evaluate(() => openPanel('finance', 'finance-accs'));
+  await expect(page.locator('.panel-title-calculator[aria-label="開啟財商工具庫"]')).toBeVisible();
+  await expect(page.locator('.panel-title-tissue')).toHaveCount(0);
+  await expect(page.locator('.tissue-price-overlay')).toHaveCount(0);
+  expect(actions).not.toContain('tissuePriceRecords');
+});
+
 test('main page blocks retired monitoring actions before any network request', async ({ page }) => {
   await page.goto(mainUrl);
   const result = await page.evaluate(async () => {

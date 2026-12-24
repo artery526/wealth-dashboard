@@ -1,0 +1,9 @@
+{
+  "id": "2026-12-24-remove-tissue-price-table",
+  "status": "in_progress",
+  "date": null,
+  "area": "財政",
+  "summary": "移除衛生紙價格紀錄視窗",
+  "details": "移除財政標題旁的衛生紙比較入口、價格清單視窗及其前端背景讀取；保留已存試算表資料與後端 API。",
+  "platforms": ["website"]
+}
