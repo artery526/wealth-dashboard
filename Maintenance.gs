@@ -14,7 +14,7 @@ function authorizeGoogleTasks() {
 }
 
 function testMacroWebhook() {
-  return writeMacroWebhook(getExternalDbSpreadsheet_(), buildMacroWebhookTestPayload_());
+  return { enabled: false, status: '市場與總經監控已停用' };
 }
 
 function repairMacroDataRows() {
@@ -25,14 +25,7 @@ function repairMacroDataRows() {
 }
 
 function installDailyMacroTrigger() {
-  deleteDailyMacroTriggers_();
-  ScriptApp.newTrigger('dailyMacroBriefing')
-    .timeBased()
-    .everyDays(1)
-    .atHour(9)
-    .nearMinute(0)
-    .create();
-  return '已建立 dailyMacroBriefing 每日 09:00 觸發器';
+  return { enabled: false, status: '市場與總經監控已停用' };
 }
 
 function deleteDailyMacroTriggers_() {
@@ -48,12 +41,7 @@ function marketDashboardCloseRefresh() {
 }
 
 function installMarketDashboardCloseRefreshTrigger() {
-  var deleted = deleteMarketDashboardCloseRefreshTriggers_();
-  return {
-    message: '市場行情更新已停用',
-    deleted: deleted,
-    status: getMarketDashboardCloseRefreshTriggerStatus()
-  };
+  return { enabled: false, status: '市場與總經監控已停用' };
 }
 
 function getMarketDashboardCloseRefreshTriggerStatus() {

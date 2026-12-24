@@ -5632,7 +5632,9 @@ function runWealthApiRequest(task,priority,action){
   // 驗證或太倉面板就會長時間停住。這些短小、獨立的請求直接執行，其餘資料仍受併發限制。
   return Number(priority)>=10?Promise.resolve().then(task):enqueueWealthApi(task,priority,undefined,action);
 }
+var RETIRED_MONITOR_ACTIONS=new Set(['advisorWorldBriefSnapshotRefresh','marketDashboard','marketDashboardRefresh','macroOverview','macroLongReport','nasdaq100Valuation','warRoomYtdDrawdown','warRoomTaiwanValuation','warRoomTwseAfterHoursOverview','taiwanMacroOverview','taiwanMacroHistory','taiwanMacroUpdateStatus']);
 async function apiGet(params,timeoutMs){
+  if(RETIRED_MONITOR_ACTIONS.has(String(params&&params.action||'')))throw new Error('市場與總經監控已停用');
   if(!API_URL)throw new Error('未設定 API 網址');
   var baseParams=Object.assign({},params||{});
   if(String(baseParams.action||'')!=='config'&&cleanToken(WRITE_TOKEN)){
@@ -6001,6 +6003,7 @@ var MARKET_DASHBOARD_CACHE_KEY='wealth_market_dashboard_v1';
 var MARKET_MACRO_CACHE_KEY='wealth_market_macro_v4';
 var MARKET_LONG_REPORT_CACHE_KEY='wealth_market_long_report_v1';
 var MARKET_ADVISOR_WORLD_CACHE_KEY='wealth_advisor_world_nas_v1';
+['wealth_market_dashboard_v1','wealth_market_macro_v4','wealth_market_long_report_v1','wealth_advisor_world_nas_v1','wealth_nasdaq100_valuation_v1','wealth_taiwan_valuation_v1','wealth_war_room_ytd_drawdown_v1','wealth_war_room_qqqm_quote_v1'].forEach(function(key){try{localStorage.removeItem(key);}catch(e){}});
 var MARKET_TWSE_AFTER_HOURS_CACHE_KEY='wealth_war_room_twse_after_hours_v1';
 // 均價欄位加入後升級快取版本，避免舊版 battleBrief 長時間保留 referenceValue 缺漏。
 // 台股估值資料填入後升級快取版本，確保瀏覽器取得最新 P/E／P/B。
@@ -6436,7 +6439,7 @@ function restoreRememberedWebAccess(){
 }
 function openWarRoomFromStandaloneRoute(){
   if(!isWarRoomStandalone()||!webVerifyIsAuthorized())return;
-  var requestedTab='war-briefing';
+  var requestedTab='war-roster';
   try{requestedTab=new URLSearchParams(location.search).get('tab')||requestedTab;}catch(e){}
   openPanel('war-room',requestedTab);
 }
@@ -6662,7 +6665,7 @@ function openPanel(key,initialTab){
     initialTab='war-roster';
   }
   if(key==='war-room'&&!isWarRoomStandalone()){
-    window.location.href='./war-room.html?tab='+encodeURIComponent(initialTab||'war-briefing');
+    window.location.href='./war-room.html?tab='+encodeURIComponent(initialTab||'war-roster');
     return;
   }
   if(key==='wall'){
@@ -6728,12 +6731,12 @@ function overlayClick(e){if(e.target===document.getElementById('overlay'))closeP
 function openWarRoomPanel(event,tab){
   if(event&&event.stopPropagation)event.stopPropagation();
   if(!isWarRoomStandalone()){
-    window.location.href='./war-room.html?tab='+encodeURIComponent(tab||'war-briefing');
+    window.location.href='./war-room.html?tab='+encodeURIComponent(tab||'war-roster');
     return;
   }
   closeAdvisorAIStandalone();
   closeAdvisorDialog();
-  openPanel('war-room',tab||'war-briefing');
+  openPanel('war-room',tab||'war-roster');
 }
 
 function openWarRoomInNewTab(event,tab){
@@ -6742,7 +6745,7 @@ function openWarRoomInNewTab(event,tab){
     openWarRoomPanel(null,tab);
     return;
   }
-  window.open('./war-room.html?tab='+encodeURIComponent(tab||'war-briefing'),'_blank','noopener');
+  window.open('./war-room.html?tab='+encodeURIComponent(tab||'war-roster'),'_blank','noopener');
 }
 
 function isWarRoomStandalone(){
@@ -6775,16 +6778,16 @@ function openArkWallAdminShortcut(event){
 function openEmpireCardShortcut(event,panel,tab){
   if(event&&event.stopPropagation)event.stopPropagation();
   if(panel==='council'&&!tab){panel='war-room';tab='war-roster';}
-  else if(panel==='council'&&tab==='battle-brief'){panel='war-room';tab='war-briefing';}
-  else if(panel==='council'&&tab==='market-watch'){panel='war-room';tab='war-briefing';}
-  else if(panel==='council'&&tab==='taiwan-macro'){panel='war-room';tab='war-taiwan-macro';}
+  else if(panel==='council'&&tab==='battle-brief'){panel='war-room';tab='war-roster';}
+  else if(panel==='council'&&tab==='market-watch'){panel='war-room';tab='war-roster';}
+  else if(panel==='council'&&tab==='taiwan-macro'){panel='war-room';tab='war-roster';}
   else if(panel==='council'&&tab&&tab.indexOf('war-')===0){panel='war-room';}
   if(panel==='wall'){
     openArkWall(tab);
     return;
   }
   if(panel==='war-room'&&!isWarRoomStandalone()){
-    window.location.href='./war-room.html?tab='+encodeURIComponent(tab||'war-briefing');
+    window.location.href='./war-room.html?tab='+encodeURIComponent(tab||'war-roster');
     return;
   }
   // 所有卡片共用龐統城門；快捷入口不再另外啟動第二次驗證。
@@ -6990,8 +6993,7 @@ function switchTab(btn,key){
   else if(key==='dividend-center')loadDividendCenterPanel();
   else if(key==='domestic-yearly'){loadFinanceYearlyCategorySummary();loadDomesticYearly();}
   else if(key==='battle-brief')loadBattleBrief();
-  else if(key==='war-briefing')openAdvisorWorldSituation(null,true);
-  else if(key==='war-taiwan-macro')loadTaiwanMacro();
+  else if(key==='war-roster')loadCouncilDashboard();
   else if(key==='market-watch')loadMarketDashboard();
   else if(key==='macro-overview')loadMacroOverview();
   else if(key==='taiwan-macro')loadTaiwanMacro();
@@ -9496,46 +9498,9 @@ async function loadHomeAgenda(selectedDate){
 }
 
 async function loadHomeBriefing(){
-  var body=document.getElementById('home-agenda-body');
-  var btn=document.getElementById('home-agenda-refresh');
-  if(!body)return;
-  var loadSeq=++homeAgendaLoadSeq;
-  homeAgendaMode='briefing';
+  homeAgendaMode='agenda';
   updateHomeAgendaModeView();
-  var cachedMarket=readTimedMarketCache(MARKET_DASHBOARD_CACHE_KEY);
-  var cachedMacro=readTimedMarketCache(MARKET_MACRO_CACHE_KEY);
-  var hasCached=!!(cachedMarket||cachedMacro);
-  if(hasCached){
-    body.innerHTML=advisorWorldHtml(advisorWorldBuild(cachedMarket||{},cachedMacro||{}));
-    advisorWorldLoadLongReport();
-  }else{
-    body.innerHTML='<div class="advisor-world-card"><div class="advisor-world-title">🏛 帝國晨報</div><div class="advisor-world-text" style="position:relative;z-index:1;text-align:center">諸葛亮正在整理流動性、經濟、通膨與信用戰報…</div></div>';
-  }
-  if(!API_URL){
-    body.innerHTML='<div class="advisor-world-card"><div class="advisor-world-title">🏛 帝國晨報</div><div class="advisor-world-text" style="position:relative;z-index:1;text-align:center;color:var(--coral)">尚未設定 API URL，無法調閱晨報。</div></div>';
-    return;
-  }
-  try{
-    if(btn)btn.disabled=true;
-    var results=await Promise.allSettled([
-      advisorWorldMarketRequest(),
-      advisorWorldMacroRequest()
-    ]);
-    if(loadSeq!==homeAgendaLoadSeq||homeAgendaMode!=='briefing')return;
-    if(results[0].status!=='fulfilled'&&results[1].status!=='fulfilled'){
-      if(hasCached)return;
-      throw new Error('市場與總經資料讀取失敗');
-    }
-    var market=results[0].status==='fulfilled'?(results[0].value||{}):(cachedMarket||{});
-    var macro=results[1].status==='fulfilled'?(results[1].value||{}):(cachedMacro||{});
-    body.innerHTML=advisorWorldHtml(advisorWorldBuild(market,macro));
-    advisorWorldLoadLongReport();
-  }catch(err){
-    if(loadSeq!==homeAgendaLoadSeq||homeAgendaMode!=='briefing')return;
-    body.innerHTML='<div class="advisor-world-card"><div class="advisor-world-title">🏛 帝國晨報</div><div class="advisor-world-text" style="position:relative;z-index:1;text-align:center;color:var(--coral)">讀取失敗：'+esc(err&&err.message?err.message:'請稍後再試')+'</div></div>';
-  }finally{
-    if(loadSeq===homeAgendaLoadSeq&&btn)btn.disabled=false;
-  }
+  return loadHomeAgenda(homeAgendaSelectedDate);
 }
 
 function toggleTodayAgenda(force){
@@ -10594,27 +10559,7 @@ function updateTreasuryBenchmarkQuoteLabels(){
 }
 function loadTreasuryBenchmarkQuotes(){
   updateTreasuryBenchmarkQuoteLabels();
-  if(financeTreasuryBenchmarkPromise)return financeTreasuryBenchmarkPromise;
-  var jobs=[];
-  var snapshot=readMarketCacheEntry('wealth_advisor_world_nas_v1',true);
-  if(!snapshot||Date.now()-Number(snapshot.savedAt||0)>=6*60*60*1000){
-    jobs.push(advisorWorldNasSnapshotRequest().then(function(record){
-      if(!record)return;
-      var payload=advisorWorldNasSnapshotPayload(record);
-      if(payload.market)try{localStorage.setItem('wealth_advisor_world_nas_v1',JSON.stringify({savedAt:Date.now(),data:payload}));}catch(e){}
-    }).catch(function(error){console.warn('晨報核心市場快照讀取失敗',error);}));
-  }
-  if(!readTimedMarketCache(MARKET_DASHBOARD_CACHE_KEY))jobs.push(advisorWorldMarketRequest());
-  var cached=readFinanceCacheEntry(FINANCE_TREASURY_QQQM_QUOTE_KEY,true);
-  if(!cached||Date.now()-Number(cached.savedAt||0)>=5*60*1000){
-    financeTreasuryQqqmLoading=true;
-    updateTreasuryBenchmarkQuoteLabels();
-    jobs.push(apiGet({action:'warRoomQQQMQuote'},25000).then(function(quote){
-      if(quote&&String(quote.symbol||'').toUpperCase()==='QQQM'&&Number(quote.price)>0)writeTimedFinanceCache(FINANCE_TREASURY_QQQM_QUOTE_KEY,quote);
-    }).catch(function(error){console.warn('QQQM 基準報價讀取失敗',error);}).finally(function(){financeTreasuryQqqmLoading=false;updateTreasuryBenchmarkQuoteLabels();}));
-  }
-  financeTreasuryBenchmarkPromise=Promise.allSettled(jobs).then(function(){updateTreasuryBenchmarkQuoteLabels();}).finally(function(){financeTreasuryBenchmarkPromise=null;});
-  return financeTreasuryBenchmarkPromise;
+  return Promise.resolve();
 }
 
 function renderTreasuryAccountTotalAssetCard(assetSnapshot,totalAssetAccount,monthly){
@@ -15024,21 +14969,7 @@ function prefetchBattleBrief(){
   }).catch(function(e){console.warn(e)}).finally(function(){battleBriefPromise=null;});
 }
 
-function prefetchMarketDashboard(){
-  if(!cleanToken(WRITE_TOKEN))return;
-  if(!readTimedMarketCache(MARKET_DASHBOARD_CACHE_KEY)&&!marketDashboardPromise){
-    marketDashboardPromise=apiGet({action:'marketDashboard'}).then(function(data){
-      writeTimedMarketCache(MARKET_DASHBOARD_CACHE_KEY,data);
-      return data;
-    }).catch(function(e){console.warn(e)}).finally(function(){marketDashboardPromise=null;});
-  }
-  if(!readTimedMarketCache(MARKET_MACRO_CACHE_KEY)&&!macroOverviewPromise){
-    macroOverviewPromise=apiGet({action:'macroOverview'}).then(function(data){
-      writeTimedMarketCache(MARKET_MACRO_CACHE_KEY,data);
-      return data;
-    }).catch(function(e){console.warn(e)}).finally(function(){macroOverviewPromise=null;});
-  }
-}
+function prefetchMarketDashboard(){ /* 共用市場及總經監控已停用。 */ }
 
 function prefetchStarsPanelData(){
   if(!API_URL)return;
@@ -15753,30 +15684,8 @@ function renderPaybackSegments(pct,done){
 
 function renderMarketPanel(){
   setPanelHead('🏮','Market · Dashboard','市集');
-  setTabs([
-    {key:'market-watch',label:'市場快報'},
-    {key:'macro-overview',label:'美股總經'}
-  ]);
-  document.getElementById('p-body').innerHTML=`
-    <div class="pane active" id="pane-market-watch">
-      <div class="api-bar">
-        <div class="api-dot ${API_URL?'ok':'err'}" id="market-dot"></div>
-        <span class="api-label" id="market-label">${API_URL?'載入市場快報…':'尚未設定 API'}</span>
-        <span class="api-action">⚙ 設定</span>
-      </div>
-      <div id="market-freshness">${dataFreshnessHtml()}</div>
-      <div id="market-content"><div class="skel-line skel"></div><div class="skel-line skel" style="width:82%"></div><div class="skel-line skel" style="width:68%"></div></div>
-    </div>
-    <div class="pane" id="pane-macro-overview">
-      <div class="api-bar">
-        <div class="api-dot ${API_URL?'ok':'err'}" id="macro-dot"></div>
-        <span class="api-label" id="macro-label">${API_URL?'載入美股總經…':'尚未設定 API'}</span>
-        <span class="api-action">⚙ 設定</span>
-      </div>
-      <div id="macro-freshness">${dataFreshnessHtml()}</div>
-      <div id="macro-content"><div class="skel-line skel"></div><div class="skel-line skel" style="width:82%"></div><div class="skel-line skel" style="width:68%"></div></div>
-    </div>`;
-  if(API_URL)loadMarketDashboard();
+  setTabs([]);
+  document.getElementById('p-body').innerHTML='<div class="empty">市場與總經監控已停用。</div>';
 }
 
 // ══════════════════════════════════════════
@@ -15795,28 +15704,8 @@ function renderCouncilPanel(initialTab){
 
 function renderWarRoomPanel(initialTab){
   setPanelHead('📜','STRATEGY · WAR ROOM','戰情室');
-  var panelExtra=document.getElementById('p-extra');
-  if(panelExtra)panelExtra.innerHTML=isWarRoomStandalone()?'<button class="war-room-home-btn" type="button" onclick="closePanel()" aria-label="返回主城">🔙 返回主城</button>':'';
-  var tabs=[
-    {key:'war-briefing',label:'帝國晨報'},
-    {key:'war-taiwan-macro',label:'台灣總體經濟'}
-  ];
-  setTabs(tabs);
-  if(!initialTab&&isWarRoomStandalone()){
-    try{initialTab=new URLSearchParams(location.search).get('tab')||'';}catch(e){}
-  }
-  var targetTab=tabs.some(function(tab){return tab.key===initialTab;})?initialTab:'war-briefing';
-  currentTab=targetTab;
-  document.querySelectorAll('.ptab').forEach(function(button){button.classList.toggle('active',button.getAttribute('onclick').indexOf(targetTab)>=0);});
-  document.getElementById('p-body').innerHTML=`
-    <div class="pane ${targetTab==='war-briefing'?'active':''}" id="pane-war-briefing">
-      <div class="advisor-world-slot war-room-briefing" id="war-room-briefing-content"><div class="advisor-world-card"><div class="advisor-world-title">🏛 帝國晨報</div><div class="advisor-world-text" style="position:relative;z-index:1;text-align:center">諸葛亮正在整理戰報…</div></div></div>
-    </div>
-    <div class="pane ${targetTab==='war-taiwan-macro'?'active':''}" id="pane-war-taiwan-macro">
-      <div id="taiwan-macro-content"><div class="skel-line skel"></div><div class="skel-line skel" style="width:82%"></div><div class="skel-line skel" style="width:68%"></div></div>
-    </div>`;
-  if(targetTab==='war-briefing')openAdvisorWorldSituation(null,true);
-  else if(targetTab==='war-taiwan-macro')loadTaiwanMacro();
+  setTabs([]);
+  document.getElementById('p-body').innerHTML='<div class="empty">戰情室已移至獨立頁面。<a href="./war-room.html?tab=war-roster">開啟部隊陣容</a></div>';
 }
 
 function advisorWorldContentTarget(){
@@ -16631,7 +16520,7 @@ function advisorWorldTaiwanStockReviewList(items){
 function advisorWorldTaiwanStockReviewHtml(data){
   data=data||{};
   var report=data.latest||null;
-  var head='<div class="advisor-world-title-row"><div class="advisor-world-title">📈 台股</div><div class="advisor-world-tabs"><button class="advisor-world-tab-btn" type="button" onclick="openAdvisorWorldSituation(event,false)">🏛 帝國晨報</button></div></div>';
+  var head='<div class="advisor-world-title-row"><div class="advisor-world-title">📈 台股</div><div class="advisor-world-tabs"></div></div>';
   if(!report){
     return '<div class="advisor-world-card advisor-tw-review">'+head+''+
       '<div class="advisor-tw-review-text" style="margin-top:10px">目前尚未建立月評。待最新台灣總體經濟資料完成後，可產生本月分析。</div>'+
@@ -16660,18 +16549,18 @@ async function openAdvisorTaiwanStockReview(event){
   if(event&&event.stopPropagation)event.stopPropagation();
   var panel=advisorWorldContentTarget();
   if(!panel)return;
-  panel.innerHTML='<div class="advisor-world-card advisor-tw-review"><div class="advisor-world-title-row"><div class="advisor-world-title">📈 台股</div><div class="advisor-world-tabs"><button class="advisor-world-tab-btn" type="button" onclick="openAdvisorWorldSituation(event,false)">🏛 帝國晨報</button></div></div><div class="advisor-tw-review-text" style="margin-top:12px;text-align:center">正在調閱台股月評…</div></div>';
+  panel.innerHTML='<div class="advisor-world-card advisor-tw-review"><div class="advisor-world-title-row"><div class="advisor-world-title">📈 台股</div><div class="advisor-world-tabs"></div></div><div class="advisor-tw-review-text" style="margin-top:12px;text-align:center">正在調閱台股月評…</div></div>';
   if(!API_URL){panel.innerHTML=advisorWorldTaiwanStockReviewHtml({latest:null,message:'尚未設定 API URL'});return;}
   try{var data=await advisorWorldTaiwanStockReviewRequest();panel.innerHTML=advisorWorldTaiwanStockReviewHtml(data);if(panel.scrollIntoView)panel.scrollIntoView({block:'nearest',behavior:'smooth'});}
-  catch(err){panel.innerHTML='<div class="advisor-world-card advisor-tw-review"><div class="advisor-world-title-row"><div class="advisor-world-title">📈 台股</div><div class="advisor-world-tabs"><button class="advisor-world-tab-btn" type="button" onclick="openAdvisorWorldSituation(event,false)">🏛 帝國晨報</button></div></div><div class="advisor-tw-review-missing">月評讀取失敗：'+esc(err&&err.message?err.message:'請稍後再試')+'</div></div>';}
+  catch(err){panel.innerHTML='<div class="advisor-world-card advisor-tw-review"><div class="advisor-world-title-row"><div class="advisor-world-title">📈 台股</div><div class="advisor-world-tabs"></div></div><div class="advisor-tw-review-missing">月評讀取失敗：'+esc(err&&err.message?err.message:'請稍後再試')+'</div></div>';}
 }
 
 async function advisorWorldGenerateTaiwanStockReview(event){
   if(event&&event.stopPropagation)event.stopPropagation();
   var panel=advisorWorldContentTarget();
   if(!panel||taiwanStockReviewGeneratePromise)return;
-  panel.innerHTML='<div class="advisor-world-card advisor-tw-review"><div class="advisor-world-title-row"><div class="advisor-world-title">📈 台股</div><button class="advisor-world-tab-btn" type="button" onclick="openAdvisorWorldSituation(event,false)">🏛 帝國晨報</button></div><div class="advisor-tw-review-text" style="margin-top:12px;text-align:center">軍師正在根據最新月資料撰寫，請稍候…</div></div>';
-  taiwanStockReviewGeneratePromise=apiPost({action:'taiwanStockReviewGenerate'},90000).then(function(){return advisorWorldTaiwanStockReviewRequest();}).then(function(data){panel.innerHTML=advisorWorldTaiwanStockReviewHtml(data);return data;}).catch(function(err){panel.innerHTML='<div class="advisor-world-card advisor-tw-review"><div class="advisor-world-title-row"><div class="advisor-world-title">📈 台股</div><button class="advisor-world-tab-btn" type="button" onclick="openAdvisorWorldSituation(event,false)">🏛 帝國晨報</button></div><div class="advisor-tw-review-missing">月評產生失敗：'+esc(err&&err.message?err.message:'請稍後再試')+'<br>若訊息涉及密鑰，請確認 API 設定中的 WRITE_TOKEN 與後端設定一致。</div></div>';}).finally(function(){taiwanStockReviewGeneratePromise=null;});
+  panel.innerHTML='<div class="advisor-world-card advisor-tw-review"><div class="advisor-world-title-row"><div class="advisor-world-title">📈 台股</div></div><div class="advisor-tw-review-text" style="margin-top:12px;text-align:center">軍師正在根據最新月資料撰寫，請稍候…</div></div>';
+  taiwanStockReviewGeneratePromise=apiPost({action:'taiwanStockReviewGenerate'},90000).then(function(){return advisorWorldTaiwanStockReviewRequest();}).then(function(data){panel.innerHTML=advisorWorldTaiwanStockReviewHtml(data);return data;}).catch(function(err){panel.innerHTML='<div class="advisor-world-card advisor-tw-review"><div class="advisor-world-title-row"><div class="advisor-world-title">📈 台股</div></div><div class="advisor-tw-review-missing">月評產生失敗：'+esc(err&&err.message?err.message:'請稍後再試')+'<br>若訊息涉及密鑰，請確認 API 設定中的 WRITE_TOKEN 與後端設定一致。</div></div>';}).finally(function(){taiwanStockReviewGeneratePromise=null;});
   return taiwanStockReviewGeneratePromise;
 }
 // ══════════════════════════════════════════
@@ -17530,83 +17419,10 @@ function advisorWorldRenderSnapshot(panel,payload){
   return true;
 }
 
-async function openAdvisorWorldSituation(event,auto,force){
+async function openAdvisorWorldSituation(event){
   if(event&&event.stopPropagation)event.stopPropagation();
   var panel=advisorWorldContentTarget();
-  if(!panel)return;
-  advisorDividendSelection=null;
-  advisorDividendMemoPending=null;
-  advisorDividendIncomeDraftPending=null;
-  advisorAIScheduleOpen=false;
-  if(force){
-    try{localStorage.removeItem(MARKET_DASHBOARD_CACHE_KEY);localStorage.removeItem(MARKET_MACRO_CACHE_KEY);localStorage.removeItem(MARKET_LONG_REPORT_CACHE_KEY);localStorage.removeItem(MARKET_ADVISOR_WORLD_CACHE_KEY);}catch(e){}
-  }
-  var worldEntry=force?null:readMarketCacheEntry(MARKET_ADVISOR_WORLD_CACHE_KEY,true);
-  var worldPayload=worldEntry&&worldEntry.data||null;
-  // 晨報優先顯示已保存的上一份資料；即使一般行情快取已超過 TTL，
-  // 仍可先供晨報閱讀，背景更新成功後再替換，避免長時間停在整理戰報。
-  var cachedMarket=force?null:(readTimedMarketCache(MARKET_DASHBOARD_CACHE_KEY)||readMarketCacheEntry(MARKET_DASHBOARD_CACHE_KEY,true)?.data||null);
-  var cachedMacro=force?null:(readTimedMarketCache(MARKET_MACRO_CACHE_KEY)||readMarketCacheEntry(MARKET_MACRO_CACHE_KEY,true)?.data||null);
-  var hasCachedWorld=!!(worldPayload&&worldPayload.market&&worldPayload.macro||cachedMarket||cachedMacro);
-  if(worldPayload&&worldPayload.market&&worldPayload.macro){
-    if(!worldPayload.capturedAt)worldPayload.capturedAt=new Date(Number(worldEntry.savedAt)||Date.now()).toISOString();
-    advisorWorldRenderSnapshot(panel,worldPayload);
-  }else if(hasCachedWorld){
-    panel.innerHTML=advisorWorldHtml(advisorWorldBuild(cachedMarket||{},cachedMacro||{}));
-    advisorWorldLoadNasdaqValuation(panel);
-    advisorWorldLoadTwseAfterHours(panel);
-    advisorWorldLoadLongReport();
-  }else{
-    panel.innerHTML='<div class="advisor-world-card"><div class="advisor-world-title">🏛 帝國晨報</div><div class="advisor-world-text" style="position:relative;z-index:1;text-align:center">諸葛亮正在整理流動性、經濟、通膨與信用戰報…</div></div>';
-  }
-  if(!auto&&panel.scrollIntoView)panel.scrollIntoView({block:'nearest',behavior:'smooth'});
-  var nasSnapshot=null;
-  if(!force){
-    try{nasSnapshot=await advisorWorldNasSnapshotRequest();}catch(nasError){console.warn('帝國晨報 NAS 快照讀取失敗，改讀 Apps Script',nasError);}
-    if(nasSnapshot){
-      var nasPayload=advisorWorldNasSnapshotPayload(nasSnapshot);
-      advisorWorldCacheSnapshot(nasPayload);
-      var capturedAtMs=Date.parse(nasPayload.capturedAt||'');
-      var nasIsFresh=isFinite(capturedAtMs)&&Date.now()-capturedAtMs<=6*60*60*1000;
-      if(nasIsFresh){advisorWorldRenderSnapshot(panel,nasPayload);return;}
-      if(!hasCachedWorld){advisorWorldRenderSnapshot(panel,nasPayload);hasCachedWorld=true;}
-    }
-  }
-  if(!API_URL){
-    if(hasCachedWorld)return;
-    panel.innerHTML='<div class="advisor-world-card"><div class="advisor-world-title">🏛 帝國晨報</div><div class="advisor-world-text" style="position:relative;z-index:1;text-align:center;color:var(--coral)">尚未設定 API URL，無法調閱晨報。</div></div>';
-    return;
-  }
-  try{
-    var refreshed=await apiGet({action:'advisorWorldBriefSnapshotRefresh'},60000);
-    if(refreshed&&refreshed.snapshot){
-      advisorWorldCacheSnapshot(refreshed.snapshot);
-      advisorWorldRenderSnapshot(panel,refreshed.snapshot);
-      return;
-    }
-  }catch(snapshotRefreshError){
-    console.warn('帝國晨報 NAS 快照更新失敗，改用既有 Apps Script 讀取流程',snapshotRefreshError);
-  }
-  try{
-    var results=await Promise.allSettled([
-      advisorWorldMarketRequest(),
-      advisorWorldMacroRequest(),
-      advisorWorldLongReportRequest()
-    ]);
-    if(results[0].status!=='fulfilled'&&results[1].status!=='fulfilled'){
-      if(hasCachedWorld){advisorWorldSetRefreshStatus(panel,'背景更新失敗，先顯示上次保存的資料。');return;}
-      throw new Error('市場與總經資料讀取失敗');
-    }
-    var market=results[0].status==='fulfilled'?(results[0].value||{}):(cachedMarket||{});
-    var macro=results[1].status==='fulfilled'?(results[1].value||{}):(cachedMacro||{});
-    var longReport=results[2].status==='fulfilled'?results[2].value:readTimedMarketCache(MARKET_LONG_REPORT_CACHE_KEY);
-    var fallbackPayload={market:market,macro:macro,longReport:longReport,capturedAt:new Date().toISOString()};
-    advisorWorldCacheSnapshot(fallbackPayload);
-    advisorWorldRenderSnapshot(panel,fallbackPayload);
-  }catch(err){
-    if(hasCachedWorld){advisorWorldSetRefreshStatus(panel,'背景更新失敗，先顯示上次保存的資料。');return;}
-    panel.innerHTML='<div class="advisor-world-card"><div class="advisor-world-title">🏛 帝國晨報</div><div class="advisor-world-text" style="position:relative;z-index:1;text-align:center;color:var(--coral)">讀取失敗：'+esc(err&&err.message?err.message:'請稍後再試')+'</div></div>';
-  }
+  if(panel)panel.innerHTML='<div class="advisor-world-card"><div class="advisor-world-title">帝國晨報已停用</div><div class="advisor-world-text">每日戰況已改由 AI 助手通知。</div></div>';
 }
 
 function advisorWorldSetRefreshStatus(panel,message){
@@ -18688,7 +18504,7 @@ function advisorAIResolveAccount(text){
 function advisorAIOpenTarget(text){
   var key=advisorAICompact(text);
   if(key==='foodhouse')return {intent:'open',panel:'finance',tab:'finance-accs',label:'國庫現況'};
-  if(key==='market')return {intent:'open',panel:'war-room',tab:'war-briefing',label:'帝國晨報'};
+  if(key==='market')return {intent:'open',panel:'war-room',tab:'war-roster',label:'部隊陣容'};
   if(key==='finance')return {intent:'open',panel:'finance',tab:'finance-accs',label:'財政'};
   if(key==='domestic')return {intent:'open',panel:'domestic',tab:'booking-form',label:'快速記帳'};
   if(key==='stars')return {intent:'open',panel:'stars',label:'司天監'};
@@ -18696,9 +18512,9 @@ function advisorAIOpenTarget(text){
   if(key.indexOf('糧')>=0)return {intent:'open',panel:'finance',tab:'finance-accs',label:'國庫現況'};
   if(key.indexOf('年度財報')>=0||key.indexOf('財報')>=0)return {intent:'open',panel:'finance',tab:'domestic-yearly',label:'年度財報'};
   if(key.indexOf('部隊陣容')>=0||key.indexOf('陣容')>=0)return {intent:'open',panel:'war-room',tab:'war-roster',label:'部隊陣容'};
-  if(key.indexOf('戰情總匯報')>=0||key.indexOf('總匯報')>=0)return {intent:'open',panel:'war-room',tab:'war-briefing',label:'帝國晨報'};
-  if(key.indexOf('台灣總體經濟')>=0||key.indexOf('台灣總經')>=0)return {intent:'open',panel:'war-room',tab:'war-taiwan-macro',label:'台灣總體經濟'};
-  if(key.indexOf('市集')>=0||key.indexOf('市場')>=0)return {intent:'open',panel:'war-room',tab:'war-briefing',label:'帝國晨報'};
+  if(key.indexOf('戰情總匯報')>=0||key.indexOf('總匯報')>=0)return {intent:'open',panel:'war-room',tab:'war-roster',label:'部隊陣容'};
+  if(key.indexOf('台灣總體經濟')>=0||key.indexOf('台灣總經')>=0)return {intent:'open',panel:'war-room',tab:'war-roster',label:'部隊陣容'};
+  if(key.indexOf('市集')>=0||key.indexOf('市場')>=0)return {intent:'open',panel:'war-room',tab:'war-roster',label:'部隊陣容'};
   if(key.indexOf('內政')>=0||key.indexOf('記帳')>=0)return {intent:'open',panel:'domestic',tab:'booking-form',label:'快速記帳'};
   return null;
 }
@@ -18892,8 +18708,8 @@ function advisorAICommand(raw){
   if(compact.indexOf('年度財報')>=0)return {intent:'open',panel:'finance',tab:'domestic-yearly',label:'年度財報'};
   if(compact==='糧'||compact.indexOf('糧倉')>=0)return {intent:'open',panel:'finance',tab:'finance-accs',label:'國庫現況'};
   if(compact.indexOf('部隊陣容')>=0||compact.indexOf('陣容')>=0)return {intent:'open',panel:'war-room',tab:'war-roster',label:'部隊陣容'};
-  if(compact.indexOf('戰情總匯報')>=0||compact.indexOf('總匯報')>=0)return {intent:'open',panel:'war-room',tab:'war-briefing',label:'帝國晨報'};
-  if(compact.indexOf('台灣總體經濟')>=0||compact.indexOf('台灣總經')>=0)return {intent:'open',panel:'war-room',tab:'war-taiwan-macro',label:'台灣總體經濟'};
+  if(compact.indexOf('戰情總匯報')>=0||compact.indexOf('總匯報')>=0)return {intent:'open',panel:'war-room',tab:'war-roster',label:'部隊陣容'};
+  if(compact.indexOf('台灣總體經濟')>=0||compact.indexOf('台灣總經')>=0)return {intent:'open',panel:'war-room',tab:'war-roster',label:'部隊陣容'};
   if(compact.indexOf('維持率')>=0)return {intent:'maintenance'};
   var dividendMemo=text.match(/(美股|台股)\s*([^\s]+)\s*(\d+(?:\.\d+)?)/i);
   if(dividendMemo)return {intent:'advisorDividendMemo',market:dividendMemo[1]==='台股'?'tw':'us',symbol:dividendMemo[2],dividendPerShare:parseFloat(dividendMemo[3])};
@@ -19046,7 +18862,7 @@ function advisorAIDailyUpdateItems(data){
   (Array.isArray(data&&data.items)?data.items:[]).forEach(function(item){source[item.module]=item;});
   return [
     {module:'finance',icon:'💰',title:'財政部',tab:'booking-form',message:'主公今日尚未記帳。'},
-    {module:'council',icon:'⚔️',title:'戰情室',tab:'war-briefing',message:'今日尚無新的軍師報告。'},
+    {module:'council',icon:'⚔️',title:'戰情室',tab:'war-roster',message:'今日尚無新的軍師報告。'},
     {module:'wall',icon:'🧱',title:'王府',tab:'wall',message:'今日尚無新的王府紀錄。'},
     {module:'store',icon:'🏛️',title:'太倉',tab:'store-list',message:'今日尚無新的物品記錄。'}
   ].map(function(base){
@@ -19167,16 +18983,16 @@ async function loadAdvisorAIDailyUpdates(targetId,options){
     return;
   }
   try{
-    var results=await Promise.allSettled([advisorAIDailyUpdatesPromise,apiGet({action:'accounts'}),apiGet({action:'monthly',ym:currentYM()}),apiGet({action:'marketDashboard'}),apiGet({action:'macroOverview'}),apiGet({action:'todayCalendar',mode:'today'},30000),apiGet({action:'foodhouseDashboard',ym:currentYM()}),loadDividendCenter(false),apiGet({action:'assetSnapshot'})]);
+    var results=await Promise.allSettled([advisorAIDailyUpdatesPromise,apiGet({action:'accounts'}),apiGet({action:'monthly',ym:currentYM()}),apiGet({action:'todayCalendar',mode:'today'},30000),apiGet({action:'foodhouseDashboard',ym:currentYM()}),loadDividendCenter(false),apiGet({action:'assetSnapshot'})]);
     if(results[0].status!=='fulfilled')throw results[0].reason||new Error('今日更新讀取失敗');
     var data=results[0].status==='fulfilled'?results[0].value:{};
-    var murmur=advisorAIDailyMurmurData({accounts:results[1].status==='fulfilled'?results[1].value:[],monthly:results[2].status==='fulfilled'?results[2].value:{},market:results[3].status==='fulfilled'?results[3].value:{},macro:results[4].status==='fulfilled'?results[4].value:{},assetSnapshot:results[8].status==='fulfilled'?results[8].value:{}});
+    var murmur=advisorAIDailyMurmurData({accounts:results[1].status==='fulfilled'?results[1].value:[],monthly:results[2].status==='fulfilled'?results[2].value:{},assetSnapshot:results[6].status==='fulfilled'?results[6].value:{}});
     data=Object.assign({},data,{murmurs:murmur,items:(data.items||[]).map(function(item){return Object.assign({},item,{murmur:murmur[item.module]||''});})});
-    data=Object.assign({},data,{items:(data.items||[]).filter(function(item){return item.module!=='wall';}).concat([advisorAIDailyAgendaItem(results[5])])});
-    var foodhouse=results[6].status==='fulfilled'?(results[6].value||{}):{};
+    data=Object.assign({},data,{items:(data.items||[]).filter(function(item){return item.module!=='wall';}).concat([advisorAIDailyAgendaItem(results[3])])});
+    var foodhouse=results[4].status==='fulfilled'?(results[4].value||{}):{};
     var foodhouseMonthly=((foodhouse.core||{}).monthly)||foodhouse.monthly||{};
-    var dividend=results[7].status==='fulfilled'?(results[7].value||{}):{};
-    var briefSourceAvailable=results[6].status==='fulfilled'||results[7].status==='fulfilled';
+    var dividend=results[5].status==='fulfilled'?(results[5].value||{}):{};
+    var briefSourceAvailable=results[4].status==='fulfilled'||results[5].status==='fulfilled';
     data=Object.assign({},data,{brief:briefSourceAvailable?advisorAIGranarySentence(foodhouseMonthly.income!=null||foodhouseMonthly.expense!=null?foodhouseMonthly:results[2].status==='fulfilled'?results[2].value:{},dividend):'龐統軍師短評暫時無法取得，請稍後再試。'});
     startAdvisorAIDailyUpdatesPatrol(data);
   }catch(e){

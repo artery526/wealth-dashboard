@@ -8,7 +8,7 @@
   <title>戰情室｜帝國指揮所</title>
   <link rel="stylesheet" href="./war-room.css?v=20261203.2">
   <script defer src="./war-roster-module.js?v=20261218-retire-gldw1"></script>
-  <script defer src="./war-room-app.js?v=20261203.2"></script>
+  <script defer src="./war-room-app.js?v=20261224.1"></script>
 </head>
 <body>
   <main class="war-room" id="war-room">
@@ -17,10 +17,9 @@
       <div class="top-actions"><span id="connection-status" class="connection pending">連線準備中</span><a class="home-link" href="./">返回主城</a></div>
     </header>
     <nav class="tabs" aria-label="戰情室分頁">
-      <button type="button" data-tab="war-briefing">帝國晨報</button>
       <button type="button" data-tab="war-roster">部隊陣容</button>
     </nav>
-    <section class="toolbar"><div id="page-title">帝國晨報</div><div id="freshness">讀取中…</div><button id="refresh-button" type="button" aria-label="重新整理目前分頁" title="重新整理">↻</button></section>
+    <section class="toolbar"><div id="page-title">部隊陣容</div><div id="freshness">讀取中…</div><button id="refresh-button" type="button" aria-label="重新整理目前分頁" title="重新整理">↻</button></section>
     <section id="content" class="content" aria-live="polite"><div class="loading"><span class="spinner"></span> 正在整備戰情資料…</div></section>
   </main>
 </body>

@@ -565,6 +565,19 @@ function err(msg, callback) {
   return jsonOutput_({ ok: false, error: msg }, callback);
 }
 
+// 帝國晨報及全站共用市場／總經監控已退役。保留其他財務及資產快照 action。
+var RETIRED_MONITOR_ACTIONS_ = {
+  advisorWorldBriefSnapshotRefresh: true,
+  marketDashboard: true, marketDashboardRefresh: true, marketDashboardTriggerInstall: true,
+  macroOverview: true, macroWebhook: true, macroLongReport: true,
+  macroLongReportGenerate: true, macroLongReportTriggerInstall: true,
+  nasdaq100Valuation: true, warRoomYtdDrawdown: true, warRoomTaiwanValuation: true,
+  warRoomTwseAfterHoursOverview: true,
+  taiwanMacroOverview: true, taiwanMacroHistory: true, taiwanMacroUpdateStatus: true,
+  taiwanMacroUpdate: true, taiwanMacroTriggerInstall: true,
+  twseMarginSnapshotRecord: true, twseMarginSnapshotTriggerInstall: true
+};
+
 // ── GET 路由（讀取 + 寫入全部走 GET，避免 CORS preflight 問題）──
 // 讀取：?action=config / monthly / yearly / legacyMonthDetails / history / accounts / holdingsOverview / councilPantry / topStatusBar / tradeOptions / marketDashboard / macroOverview / battleBrief / transactions / accountChanges / dividendCenter / goldPrice
 // 寫入：?action=expense|income|transfer&token=xxx&date=...（其餘參數同下）
@@ -601,6 +614,11 @@ function doGet(e) {
     if (action === 'dividendBySymbol') {
       verifyWriteToken(p);
       return ok(getDividendBySymbol_(p.symbol), p.callback);
+    }
+
+    if (RETIRED_MONITOR_ACTIONS_[action]) {
+      verifyWriteToken(p);
+      return err('市場與總經監控已停用', p.callback);
     }
 
     if (action === 'advisorWorldBriefSnapshotRefresh') {
@@ -749,8 +767,7 @@ function doPost(e) {
 
     // ★ 所有其他寫入請求均需通過 token 驗證
     verifyWriteToken(body);
-
-
+    if (RETIRED_MONITOR_ACTIONS_[action]) return err('市場與總經監控已停用');
 
     var ss = SpreadsheetApp.getActiveSpreadsheet();
 
@@ -3732,29 +3749,7 @@ function postBattleBriefFinanceSnapshotToNas_(snapshotType, items, sourceDate, m
 }
 
 function recordAdvisorWorldBriefSnapshotScheduled() {
-  var triggerStatus = ensureAdvisorWorldBriefSnapshotTrigger_();
-  var db = getExternalDbSpreadsheet_();
-  var macroOverview = getMacroOverview(db);
-  var longReport = getMacroLongReport(db, { limit: 1 });
-  var sourceDate = String(macroOverview.sourceDate || '').trim();
-  var snapshot = {
-    macro: macroOverview,
-    longReport: longReport,
-    capturedAt: new Date().toISOString(),
-    sourceDate: sourceDate
-  };
-  var nas = postBattleBriefFinanceSnapshotToNas_(
-    'advisor-world-brief',
-    [{ code: 'advisor-world-brief', name: '帝國晨報', sourceDate: sourceDate, source: 'Google Sheets' }],
-    sourceDate,
-    {
-      macroOverview: macroOverview,
-      longReport: longReport,
-      generatedAt: snapshot.capturedAt,
-      source: 'Google Sheets'
-    }
-  );
-  return { snapshot: snapshot, nas: nas, trigger: triggerStatus };
+  return { enabled: false, status: '市場與總經監控已停用' };
 }
 
 var WAR_ROOM_TW_CLOSE_REPORT_PROPERTY_ = 'WAR_ROOM_TW_CLOSE_REPORT_V1';
@@ -4116,19 +4111,11 @@ function deleteWarRoomTaiwanCloseReportTriggers_() {
 }
 
 function ensureAdvisorWorldBriefSnapshotTrigger_() {
-  var existing = ScriptApp.getProjectTriggers().filter(function(trigger) {
-    return trigger.getHandlerFunction() === 'recordAdvisorWorldBriefSnapshotScheduled';
-  })[0];
-  if (existing) return { installed: true, alreadyInstalled: true, handler: existing.getHandlerFunction() };
-  var trigger = ScriptApp.newTrigger('recordAdvisorWorldBriefSnapshotScheduled').timeBased().everyHours(2).create();
-  return { installed: true, alreadyInstalled: false, handler: trigger.getHandlerFunction(), schedule: '每 2 小時更新帝國晨報 NAS 快照' };
+  return { enabled: false, status: '市場與總經監控已停用' };
 }
 
 function installAdvisorWorldBriefSnapshotTrigger() {
-  ScriptApp.getProjectTriggers().forEach(function(trigger) {
-    if (trigger.getHandlerFunction() === 'recordAdvisorWorldBriefSnapshotScheduled') ScriptApp.deleteTrigger(trigger);
-  });
-  return ensureAdvisorWorldBriefSnapshotTrigger_();
+  return { enabled: false, status: '市場與總經監控已停用' };
 }
 
 function dailyAssetSnapshotNasItem_(row) {
@@ -6605,72 +6592,15 @@ function stripTaifexHtml_(value) {
 }
 
 function twseMarginDailySnapshot() {
-  return recordDailyTWSEMarginSnapshot();
+  return { enabled: false, status: '市場與總經監控已停用' };
 }
 
 function recordDailyTWSEMarginSnapshot() {
-  var ss = getExternalDbSpreadsheet_();
-  var sheets = ensureMacroSheets_(ss);
-  var sheet = sheets.data;
-  var info = fetchTWSEMarginBalance_();
-  if (!info || !info.value) throw new Error('TWSE 融資餘額讀取失敗');
-  var taifexInfo = null;
-  try {
-    taifexInfo = fetchTaifexForeignTxNetShort_();
-  } catch (taifexError) {
-    Logger.log('fetchTaifexForeignTxNetShort_ error: ' + taifexError.message);
-  }
-
-  var tz = Session.getScriptTimeZone() || 'Asia/Taipei';
-  var now = new Date();
-  var dateText = Utilities.formatDate(now, tz, 'yyyy/MM/dd');
-  var timeText = Utilities.formatDate(now, tz, 'HH:mm');
-  var previous = getPreviousTWSEMarginRecord_(sheet, dateText);
-  var balanceChange = previous && previous.balance != null ? info.value - previous.balance : '';
-  var maintenanceChange = previous && previous.maintenanceRatio != null && info.maintenanceRatio
-    ? info.maintenanceRatio - previous.maintenanceRatio
-    : '';
-  var foreignTxNetShortChange = taifexInfo && previous && previous.foreignTxNetShort != null
-    ? taifexInfo.value - previous.foreignTxNetShort
-    : '';
-  var targetRow = upsertTWSEMarginRecord_(sheet, dateText, {
-    updatedAt: timeText,
-    dataDate: info.updatedAt || dateText,
-    balance: info.value,
-    balanceChange: balanceChange,
-    maintenanceRatio: info.maintenanceRatio || '',
-    maintenanceChange: maintenanceChange,
-    foreignTxNetShort: taifexInfo ? taifexInfo.value : '',
-    foreignTxNetShortChange: foreignTxNetShortChange
-  });
-  formatMacroDataSheet_(sheet);
-  SpreadsheetApp.flush();
-
-  return buildTWSEMarginSnapshotResult_(info, {
-    row: targetRow,
-    snapshotDate: dateText,
-    updatedAt: timeText,
-    previous: previous,
-    balanceChange: balanceChange,
-    maintenanceChange: maintenanceChange,
-    foreignTxNetShort: taifexInfo ? taifexInfo.value : '',
-    foreignTxNetShortChange: foreignTxNetShortChange
-  });
+  return { enabled: false, status: '市場與總經監控已停用' };
 }
 
 function installTWSEMarginDailySnapshotTrigger() {
-  var deleted = deleteTWSEMarginDailySnapshotTriggers_();
-  ScriptApp.newTrigger('twseMarginDailySnapshot')
-    .timeBased()
-    .everyDays(1)
-    .atHour(21)
-    .nearMinute(10)
-    .create();
-  return {
-    message: '已建立 twseMarginDailySnapshot 每日 21:10 左右觸發器',
-    deleted: deleted,
-    status: getTWSEMarginDailySnapshotTriggerStatus()
-  };
+  return { enabled: false, status: '市場與總經監控已停用' };
 }
 
 function getTWSEMarginDailySnapshotTriggerStatus() {
@@ -8348,33 +8278,15 @@ function ensureTaiwanMacroInitialRefresh_() {
 }
 
 function taiwanMacroScheduled() {
-  ensureTaiwanMacroMonthlyTrigger_();
-  var ss = getExternalDbSpreadsheet_();
-  var sync = updateTaiwanMacroData(ss);
-  var review;
-  try {
-    review = generateTaiwanStockMonthlyReviewIfNeeded_(ss);
-  } catch (error) {
-    review = { ok: false, message: error.message };
-  }
-  return { sync: sync, review: review };
+  return { enabled: false, status: '市場與總經監控已停用' };
 }
 
 function installTaiwanMacroTrigger() {
-  deleteTaiwanMacroTriggers_();
-  ScriptApp.newTrigger('taiwanMacroScheduled').timeBased().onMonthDay(1).atHour(8).create();
-  return getTaiwanMacroTriggerStatus();
+  return { enabled: false, status: '市場與總經監控已停用' };
 }
 
 function ensureTaiwanMacroMonthlyTrigger_() {
-  var properties = PropertiesService.getScriptProperties();
-  if (properties.getProperty(TAIWAN_MACRO_TRIGGER_MIGRATION_PROPERTY) === '1') return;
-  try {
-    installTaiwanMacroTrigger();
-    properties.setProperty(TAIWAN_MACRO_TRIGGER_MIGRATION_PROPERTY, '1');
-  } catch (error) {
-    Logger.log('Taiwan macro monthly trigger migration failed: ' + error.message);
-  }
+  return { enabled: false, status: '市場與總經監控已停用' };
 }
 
 function getTaiwanMacroTriggerStatus() {
@@ -9070,28 +8982,11 @@ function writeMacroWebhook(ss, body) {
 }
 
 function dailyMacroBriefing() {
-  var ss = getExternalDbSpreadsheet_();
-  var payload = fetchDailyMacroPayload_(ss);
-  var result = writeMacroWebhook(ss, payload);
-
-  try {
-    result.assetSnapshot = recordDailyAssetSnapshot();
-  } catch (ex) {
-    result.assetSnapshotError = ex && ex.message ? ex.message : String(ex);
-  }
-
-  try {
-    result.longReport = maybeGenerateMacroLongReport_(ss, 30);
-  } catch (reportEx) {
-    result.longReportError = reportEx && reportEx.message ? reportEx.message : String(reportEx);
-  }
-
-  return result;
+  return { enabled: false, status: '市場與總經監控已停用' };
 }
 
 function refreshMacroBriefingDataOnly_() {
-  var ss = getExternalDbSpreadsheet_();
-  return writeMacroWebhook(ss, fetchDailyMacroPayload_(ss));
+  return { enabled: false, status: '市場與總經監控已停用' };
 }
 
 function maybeGenerateMacroLongReport_(ss, days) {
@@ -9126,22 +9021,11 @@ function macroDateFromText_(text) {
 }
 
 function macroLongReportScheduled() {
-  return generateMacroLongReport(getExternalDbSpreadsheet_(), 30);
+  return { enabled: false, status: '市場與總經監控已停用' };
 }
 
 function installMacroLongReportTrigger() {
-  var deleted = deleteMacroLongReportTriggers_();
-  ScriptApp.newTrigger('macroLongReportScheduled')
-    .timeBased()
-    .everyDays(30)
-    .atHour(9)
-    .nearMinute(30)
-    .create();
-  return {
-    message: '已建立 macroLongReportScheduled 每 30 天 09:30 觸發器',
-    deleted: deleted,
-    status: getMacroLongReportTriggerStatus()
-  };
+  return { enabled: false, status: '市場與總經監控已停用' };
 }
 
 function getMacroLongReportTriggerStatus() {

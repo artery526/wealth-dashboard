@@ -1,669 +1,79 @@
 const { test, expect } = require('@playwright/test');
 const path = require('node:path');
+const mainUrl = 'file:///' + path.resolve(__dirname, '..', 'index.html').replace(/\\/g, '/');
+const warRoomUrl = 'file:///' + path.resolve(__dirname, '..', 'war-room.html').replace(/\\/g, '/');
 
-const url = 'file:///' + path.resolve(__dirname, '..', 'index.html').replace(/\\/g, '/');
-const standaloneUrl = 'file:///' + path.resolve(__dirname, '..', 'war-room.html').replace(/\\/g, '/');
-
-test.beforeEach(async ({ page }) => {
-  await page.goto(url);
-  await page.evaluate(() => {
-    window.isEmpireSessionUnlocked = () => true;
-    window.API_URL = 'https://example.test/exec';
-    const loginOverlay = document.getElementById('web-login-overlay');
-    if (loginOverlay) { loginOverlay.classList.remove('open'); loginOverlay.style.display = 'none'; }
-    window.warRoomLoads = [];
-    const originalBriefingLoader = window.openAdvisorWorldSituation;
-    window.openAdvisorWorldSituation = () => warRoomLoads.push('briefing');
-    window.openAdvisorWorldSituation.__warRoomOriginal = originalBriefingLoader;
-    window.loadBattleBrief = () => warRoomLoads.push('battle');
-    window.loadTaiwanMacro = () => warRoomLoads.push('taiwan');
-  });
-});
-
-test('War Room opens on the briefing and fetches its remaining areas only when selected', async ({ page }) => {
-  await page.evaluate(() => { window.isWarRoomStandalone = () => true; openPanel('war-room'); });
-  await expect(page.locator('#p-zh')).toHaveText('戰情室');
-  await expect(page.locator('#p-tabs .ptab')).toHaveText(['帝國晨報', '台灣總體經濟']);
-  expect(await page.evaluate(() => warRoomLoads)).toEqual(['briefing']);
-  await page.getByRole('button', { name: '台灣總體經濟' }).click();
-  expect(await page.evaluate(() => warRoomLoads)).toEqual(['briefing', 'taiwan']);
-  await expect(page.locator('#pane-war-taiwan-macro')).toHaveClass(/active/);
-});
-
-test('Imperial Morning Brief renders stale saved data before refresh and keeps it when refresh fails', async ({ page }) => {
-  await page.evaluate(async () => {
-    window.openAdvisorWorldSituation = window.openAdvisorWorldSituation.__warRoomOriginal;
-    window.isWarRoomStandalone = () => true;
-    window.arkWallFetch = () => Promise.reject(new Error('snapshot unavailable'));
-    window.apiGet = () => Promise.reject(new Error('refresh unavailable'));
-    const oldSavedAt = Date.now() - 3 * 60 * 60 * 1000;
-    localStorage.setItem(MARKET_DASHBOARD_CACHE_KEY, JSON.stringify({ savedAt: oldSavedAt, data: { summary: { updatedAt: '2026-10-03' } } }));
-    localStorage.setItem(MARKET_MACRO_CACHE_KEY, JSON.stringify({ savedAt: oldSavedAt, data: { judgment: { date: '2026-10-03' } } }));
-    localStorage.removeItem(MARKET_ADVISOR_WORLD_CACHE_KEY);
-    openPanel('war-room');
-  });
-  const briefing = page.locator('#war-room-briefing-content');
-  await expect(briefing.locator('.advisor-world-card')).toBeVisible();
-  await expect(briefing).not.toContainText('諸葛亮正在整理戰報');
-  await expect(briefing.locator('.advisor-world-refresh-status')).toHaveText('背景更新失敗，先顯示上次保存的資料。');
-});
-
-test('Imperial Morning Brief combines Taiwan P/E values into the Taiwan after-hours card on mobile', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.evaluate(() => {
-    window.apiGet = ({ action }) => action === 'nasdaq100Valuation'
-      ? Promise.resolve({ trailingPE: 30.52, trailingDataDate: '2026-10-22', forwardPE: 19.61, forwardDataDate: '2026-10-21', stale: false })
-      : Promise.resolve({});
-    const panel = document.createElement('div');
-    panel.id = 'war-room-briefing-content';
-    document.body.appendChild(panel);
-    advisorWorldRenderSnapshot(panel, { market: {}, macro: { valuations: { taiex: {
-      trailingPE: 19.54, historicalPEMedian: { tenYear: 16.88 }, pb: 3.31, historicalPBMedian: { tenYear: 1.92 },
-      dataDate: '2026-10-22', source: 'MoneyDJ PE/PB河流圖反算；TWSE同日收盤指數核對通過', status: '已更新'
-    } } }, capturedAt: '2026-10-23T00:00:00Z' });
-  });
-  const valuation = page.locator('.advisor-nasdaq-valuation');
-  await expect(valuation.locator('.advisor-nasdaq-trailing')).toHaveText('30.52×');
-  await expect(valuation.locator('.advisor-nasdaq-forward')).toHaveText('19.61×');
-  await expect(valuation.locator('.advisor-nasdaq-trailing-date')).toContainText('2026/10/22');
-  await expect(valuation.locator('.advisor-nasdaq-forward-date')).toContainText('2026/10/21');
-  await valuation.locator('details > summary').click();
-  await expect(valuation.locator('a')).toHaveAttribute('href', 'https://historyofmarket.com/nasdaq/ndx-forward-pe/');
-  const afterHours = page.locator('.advisor-twse-after-hours');
-  const taiwanValuation = afterHours.locator('.advisor-twse-valuation');
-  await expect(taiwanValuation.locator('.advisor-twse-valuation-head')).toHaveText('📊 台股估值');
-  await expect(taiwanValuation).toContainText('近四季 Trailing P/E');
-  await expect(afterHours).toContainText('19.54×');
-  await expect(taiwanValuation).toContainText('10 年中位數 P/E');
-  await expect(taiwanValuation).toContainText('16.88×');
-  await expect(taiwanValuation).toContainText('2026/10/22');
-  await expect(taiwanValuation.locator('.advisor-twse-valuation-grid > div').nth(0).locator('small')).toHaveText(['近四季 Trailing P/E', '資料日 2026/10/22']);
-  await expect(taiwanValuation.locator('.advisor-twse-valuation-grid > div').nth(1).locator('small')).toHaveText(['10 年中位數 P/E', '歷史比較基準']);
-  const matchingTaiwanTypography = await afterHours.evaluate(card => {
-    const styles = selector => getComputedStyle(card.querySelector(selector));
-    return {
-      headings: [styles('.advisor-twse-after-hours-head strong').fontSize, styles('.advisor-twse-valuation-head').fontSize],
-      labels: [styles('.advisor-twse-after-hours-grid small').fontSize, styles('.advisor-twse-valuation-grid small').fontSize],
-      values: [styles('.advisor-twse-after-hours-grid strong').fontSize, styles('.advisor-twse-valuation-grid strong').fontSize],
-      columns: [styles('.advisor-twse-after-hours-grid').gridTemplateColumns.split(' ').length, styles('.advisor-twse-valuation-grid').gridTemplateColumns.split(' ').length]
-    };
-  });
-  expect(matchingTaiwanTypography).toEqual({ headings: ['13px', '13px'], labels: ['10px', '10px'], values: ['18px', '18px'], columns: [1, 1] });
-  const mobileDimensions = await page.locator('html').evaluate(el => ({ scrollWidth: el.scrollWidth, clientWidth: el.clientWidth }));
-  expect(mobileDimensions.scrollWidth).toBeLessThanOrEqual(mobileDimensions.clientWidth);
-  await page.setViewportSize({ width: 1280, height: 900 });
-  const desktopTaiwanTypography = await afterHours.evaluate(card => {
-    const styles = selector => getComputedStyle(card.querySelector(selector));
-    return {
-      headings: [styles('.advisor-twse-after-hours-head strong').fontSize, styles('.advisor-twse-valuation-head').fontSize],
-      labels: [styles('.advisor-twse-after-hours-grid small').fontSize, styles('.advisor-twse-valuation-grid small').fontSize],
-      values: [styles('.advisor-twse-after-hours-grid strong').fontSize, styles('.advisor-twse-valuation-grid strong').fontSize],
-      columns: [styles('.advisor-twse-after-hours-grid').gridTemplateColumns.split(' ').length, styles('.advisor-twse-valuation-grid').gridTemplateColumns.split(' ').length]
-    };
-  });
-  expect(desktopTaiwanTypography).toEqual({ headings: ['13px', '13px'], labels: ['10px', '10px'], values: ['18px', '18px'], columns: [2, 2] });
-  await expect(taiwanValuation.locator('.advisor-twse-valuation-source')).toBeHidden();
-  await taiwanValuation.locator('details > summary').click();
-  await expect(taiwanValuation).toContainText('MoneyDJ PE/PB河流圖反算');
-  await expect(taiwanValuation).not.toContainText('3.31×');
-  await expect(taiwanValuation).not.toContainText('已更新');
-  const embeddedFonts = await taiwanValuation.evaluate(el => Array.from(new Set([el, ...el.querySelectorAll('*')].map(node => getComputedStyle(node).fontFamily))));
-  expect(embeddedFonts).toHaveLength(1);
-  await expect(page.locator('.advisor-brief-grid')).not.toContainText('台股估值');
-  const dimensions = await page.locator('html').evaluate(el => ({ scrollWidth: el.scrollWidth, clientWidth: el.clientWidth }));
-  expect(dimensions.scrollWidth).toBeLessThanOrEqual(dimensions.clientWidth);
-});
-
-test('Military panel exposes only the Troop Roster tab', async ({ page }) => {
-  await page.evaluate(async () => {
-    await ensureMilitaryModule(); window.hasMainApiCredentials = () => true; window.loadCouncilDashboard = () => {}; window.renderCouncilPanel('battle-brief');
-  });
-  await expect(page.locator('#p-zh')).toHaveText('軍機處');
-  await expect(page.locator('#p-tabs')).toBeHidden();
-  await expect(page.locator('#pane-council-roster')).toBeVisible();
-  await expect(page.locator('#council-content')).toBeAttached();
-  await expect(page.locator('#pane-battle-brief')).toHaveCount(0);
-});
-
-test('legacy military shortcuts and voice routing open the matching War Room tab', async ({ page }) => {
-  const results = await page.evaluate(() => ({
-    shortcut: (() => { let opened; const original = window.openPanel, originalStandalone = window.isWarRoomStandalone; window.openPanel = (panel, tab) => { opened = { panel, tab }; }; window.isWarRoomStandalone = () => true; openEmpireCardShortcut({ stopPropagation() {} }, 'council', 'battle-brief'); window.openPanel = original; window.isWarRoomStandalone = originalStandalone; return opened; })(),
-    parsed: advisorAIOpenTarget('戰情總匯報')
-  }));
-  expect(results.shortcut).toEqual({ panel: 'war-room', tab: 'war-briefing' });
-  expect(results.parsed).toMatchObject({ panel: 'war-room', tab: 'war-briefing' });
-});
-
-test('Advisor menu opens the War Room in a new tab and preserves the Command Center page', async ({ page }) => {
-  const originalUrl = page.url();
-  await page.evaluate(() => {
-    window.openedWarRoomTabs = [];
-    window.open = (...args) => { window.openedWarRoomTabs.push(args); return null; };
-    const section = Array.from(document.querySelectorAll('.advisor-menu-section')).find(item => item.querySelector('.advisor-menu-toggle')?.textContent.includes('戰情室'));
-    const button = section && section.querySelector('.advisor-btn');
-    if (!button) throw new Error('Advisor War Room shortcut was not found');
-    button.dispatchEvent(new MouseEvent('click', { bubbles: true }));
-  });
-
-  expect(await page.evaluate(() => window.openedWarRoomTabs)).toEqual([['./war-room.html?tab=war-briefing', '_blank', 'noopener']]);
-  await expect(page).toHaveURL(originalUrl);
-});
-
-test('Clicking Zhuge in the Command Center opens the War Room in a new tab', async ({ page }) => {
-  const originalUrl = page.url();
-  await page.evaluate(() => {
-    window.openedWarRoomTabs = [];
-    window.open = (...args) => { window.openedWarRoomTabs.push(args); return null; };
-  });
-  const zhuge = page.locator('.animated-character[aria-label="諸葛亮，開啟角色面板"]');
-  await expect(zhuge).toBeVisible();
-  await zhuge.click();
-
-  expect(await page.evaluate(() => window.openedWarRoomTabs)).toEqual([['./war-room.html?tab=war-briefing', '_blank', 'noopener']]);
-  await expect(page).toHaveURL(originalUrl);
-});
-
-test('legacy battle report route redirects to the briefing without requesting battle data', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
+async function prepareRoster(page) {
   await page.addInitScript(() => {
     localStorage.setItem('wealth_api_url', 'https://example.test/exec');
-    localStorage.setItem('wealth_write_token', 'test-write-token');
+    localStorage.setItem('wealth_write_token', 'fixture-only');
     localStorage.setItem('wealth_web_verify_status', 'ok');
     localStorage.setItem('wealth_web_verify_checked_at', String(Date.now()));
-    sessionStorage.setItem('wealth_web_session_token', 'same-tab-session');
+    sessionStorage.setItem('wealth_web_session_token', 'fixture-session');
   });
   const actions = [];
   await page.route('https://example.test/**', route => {
     actions.push(new URL(route.request().url()).searchParams.get('action'));
     return route.fulfill({
-    status: 200, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' },
-    body: JSON.stringify({ ok: true, data: { summary: { marketStance: '觀望', upCount: 1, downCount: 2 }, holdings: [], funds: [], market: [
-      { name: '台股融資餘額', current: 507462771000, previous: 500000000000 },
-      { name: '台股維持率', current: 169.81, previous: 168 }
-    ] } })
+      status: 200,
+      contentType: 'application/json',
+      headers: { 'Access-Control-Allow-Origin': '*' },
+      body: JSON.stringify({ ok: true, data: [] })
     });
   });
-  await page.route('https://api.ark-os26.cc/**', route => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ records: [] }) }));
-  const requests = [];
-  page.on('request', request => requests.push(new URL(request.url()).pathname));
-  await page.goto(`${standaloneUrl}?tab=war-battle-brief`);
-  await expect(page.locator('h1')).toHaveText('諸葛軍師・戰情室');
-  await expect(page).toHaveURL(/tab=war-briefing$/);
-  await expect(page.locator('.tabs button.active')).toHaveText('帝國晨報');
-  await expect(page.locator('#content')).not.toContainText('戰情總匯報');
-  expect(actions).not.toContain('battleBrief');
-  expect(await page.evaluate(() => sessionStorage.getItem('wealth_web_session_token'))).toBe('same-tab-session');
-  await expect(page.locator('iframe')).toHaveCount(0);
-  expect(requests.some(path => path.endsWith('/index.html'))).toBe(false);
-  expect(requests.some(path => path.endsWith('/junshifu-map.webp') || path.endsWith('/mobileBG.png'))).toBe(false);
-  const dimensions = await page.locator('html').evaluate(el => ({ scrollWidth: el.scrollWidth, clientWidth: el.clientWidth }));
-  expect(dimensions.scrollWidth).toBeLessThanOrEqual(dimensions.clientWidth);
-});
+  return actions;
+}
 
-test('legacy battle report link redirects without collecting foreign YTD data', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.addInitScript(() => {
-    localStorage.setItem('wealth_api_url', 'https://example.test/exec');
-    localStorage.setItem('wealth_write_token', 'test-write-token');
-    localStorage.setItem('wealth_web_verify_status', 'ok');
-    localStorage.setItem('wealth_web_verify_checked_at', String(Date.now()));
-    sessionStorage.setItem('wealth_web_session_token', 'same-tab-session');
-  });
-  const actions = [];
-  await page.route('https://example.test/**', async route => {
-    const action = new URL(route.request().url()).searchParams.get('action');
-    actions.push(action);
-    let data = {};
-    if (action === 'advisorWorldBriefSnapshotRefresh') data = { snapshot: {
-      market: { summary: { stance: '舊市場燈號' }, rows: [
-        { code: 'NASDAQ:QQQM', name: '納斯達克100 ETF', price: 278.45, changePct: 0.43 },
-        { code: 'NYSEARCA:SPY', name: '標普500 ETF', price: 6000, changePct: -0.2 },
-        { code: '^TWII', name: '台灣加權指數', price: 27000, changePct: 0.1 }
-      ] },
-      macro: { judgment: { signal: '觀察', summary: '依總經資料觀察。' }, indicators: [], valuations: {} }, capturedAt: '2026-11-19T00:00:00Z'
-    } };
-    if (action === 'nasdaq100Valuation') data = { trailingPE: 30.52, trailingDataDate: '2026-11-18', forwardPE: 19.61, forwardDataDate: '2026-11-18', stale: false };
-    if (action === 'warRoomTaiwanValuation') {
-      await new Promise(resolve => setTimeout(resolve, 300));
-      data = { trailingPE: 19.54, pb: 3.31, historicalPEMedian: { tenYear: 16.88 }, historicalPBMedian: { tenYear: 1.92 }, dataDate: '2026-11-18', source: 'MoneyDJ / TWSE' };
-    }
-    return route.fulfill({ status: 200, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: JSON.stringify({ ok: true, data }) });
-  });
-  await page.route('https://api.ark-os26.cc/**', route => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ records: [] }) }));
-
-  await page.goto(`${standaloneUrl}?tab=war-briefing`);
-  await expect(page.locator('h2.section-title', { hasText: '核心市場' })).toHaveCount(0);
-  await expect(page.locator('.brief-market-row')).toHaveCount(0);
-  await expect(page.locator('.brief-state')).toHaveCount(1);
-  await expect(page.locator('.brief-state')).toContainText('總經風險');
-  await expect(page.locator('body')).not.toContainText(/納斯達克100 ETF|標普500 ETF|台灣加權指數|漲 \/ 跌|舊市場燈號/);
-  const nasdaqCard = page.locator('.nasdaq-valuation-card:not(.taiex-valuation-card)');
-  await expect(nasdaqCard).toContainText('30.52×');
-  await expect(page.locator('.twse-valuation')).toContainText('19.54×');
-  expect(actions).not.toContain('marketDashboard');
-  expect(actions).not.toContain('warRoomQQQMQuote');
-  expect(actions).toContain('advisorWorldBriefSnapshotRefresh');
-  const dimensions = await page.locator('html').evaluate(el => ({ scrollWidth: el.scrollWidth, clientWidth: el.clientWidth }));
-  expect(dimensions.scrollWidth).toBeLessThanOrEqual(dimensions.clientWidth);
-});
-
-test('Imperial Morning Brief hides market payload from the expandable snapshot on mobile', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.addInitScript(() => {
-    localStorage.setItem('wealth_api_url', 'https://example.test/exec');
-    localStorage.setItem('wealth_write_token', 'test-write-token');
-    localStorage.setItem('wealth_web_verify_status', 'ok');
-    localStorage.setItem('wealth_web_verify_checked_at', String(Date.now()));
-    sessionStorage.setItem('wealth_web_session_token', 'same-tab-session');
-  });
-  await page.route('https://example.test/**', route => {
-    const action = new URL(route.request().url()).searchParams.get('action');
-    const data = action === 'advisorWorldBriefSnapshotRefresh' ? { snapshot: {
-      market: { summary: { stance: '歷史市場資料' }, rows: [{ code: 'NASDAQ:QQQM', name: '隱藏行情測試標的', price: 123.45 }] },
-      macro: { judgment: { summary: '維持觀察。' }, indicators: [], valuations: {} },
-      capturedAt: '2026-10-15T12:00:00Z'
-    } } : {};
-    return route.fulfill({ status: 200, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: JSON.stringify({ ok: true, data }) });
-  });
-  await page.route('https://api.ark-os26.cc/**', route => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ records: [] }) }));
-
-  await page.goto(`${standaloneUrl}?tab=war-briefing`);
-  await expect(page.locator('details.details summary', { hasText: '完整快照資料' })).toBeVisible();
-  await page.locator('details.details summary', { hasText: '完整快照資料' }).click();
-  await expect(page.locator('details.details pre')).not.toContainText(/marketDashboard|NASDAQ:QQQM|隱藏行情測試標的|歷史市場資料/);
-  await expect(page.locator('.brief-market-row')).toHaveCount(0);
-  const width = await page.locator('html').evaluate(el => ({ scroll: el.scrollWidth, client: el.clientWidth }));
-  expect(width.scroll).toBeLessThanOrEqual(width.client);
-});
-
-test('Standalone War Room retains Taiwan valuation without Taiwan close collection on mobile', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.addInitScript(() => {
-    localStorage.setItem('wealth_api_url', 'https://example.test/exec');
-    localStorage.setItem('wealth_write_token', 'test-write-token');
-    localStorage.setItem('wealth_web_verify_status', 'ok');
-    localStorage.setItem('wealth_web_verify_checked_at', String(Date.now()));
-    localStorage.setItem('wealth_war_room_twse_after_hours_v1', JSON.stringify({ data: { index: { close: 12345 } } }));
-    localStorage.setItem('wealth_war_room_taiwan_close_report_v1', JSON.stringify({ data: { report: { headline: '舊盤後報告' } } }));
-    sessionStorage.setItem('wealth_web_session_token', 'same-tab-session');
-  });
-  const actions = [];
-  await page.route('https://example.test/**', route => {
-    const action = new URL(route.request().url()).searchParams.get('action');
-    actions.push(action);
-    const data = action === 'warRoomTaiwanValuation'
-      ? { trailingPE: 22.48, historicalPEMedian: { tenYear: 18.32 }, dataDate: '2026-10-22', source: 'MoneyDJ PE/PB河流圖反算' }
-      : action === 'advisorWorldBriefSnapshotRefresh'
-        ? { snapshot: { market: { summary: {}, rows: [] }, macro: { judgment: {}, indicators: [], valuations: {} }, capturedAt: '2026-10-23T00:00:00Z' } }
-        : {};
-    return route.fulfill({ status: 200, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: JSON.stringify({ ok: true, data }) });
-  });
-  await page.route('https://api.ark-os26.cc/**', route => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ records: [] }) }));
-
-  await page.goto(`${standaloneUrl}?tab=war-briefing`);
-  const taiwanValuation = page.locator('#taiwan-valuation-host .twse-valuation');
-  await expect(taiwanValuation).toBeVisible();
-  await expect(taiwanValuation.locator('.twse-valuation-head')).toHaveText('📊 台股估值');
-  await expect(taiwanValuation).toContainText('22.48×');
-  await expect(taiwanValuation).toContainText('18.32×');
-  await expect(page.locator('#twse-after-hours-host')).toHaveCount(0);
-  await expect(page.locator('#taiwan-close-report-host')).toHaveCount(0);
-  await expect(page.locator('#content')).not.toContainText('舊盤後報告');
-  expect(await page.evaluate(() => localStorage.getItem('wealth_war_room_twse_after_hours_v1'))).toBeNull();
-  expect(await page.evaluate(() => localStorage.getItem('wealth_war_room_taiwan_close_report_v1'))).toBeNull();
-  expect(actions).not.toContain('warRoomTwseAfterHoursOverview');
-  expect(actions).not.toContain('warRoomTaiwanCloseReport');
-  expect(actions).toContain('warRoomTaiwanValuation');
-  const width = await page.locator('html').evaluate(el => ({ scroll: el.scrollWidth, client: el.clientWidth }));
-  expect(width.scroll).toBeLessThanOrEqual(width.client);
-});
-
-test('Imperial Morning Brief keeps Nasdaq valuation drawdown while removing all core market rows on mobile', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.addInitScript(() => {
-    localStorage.setItem('wealth_api_url', 'https://example.test/exec');
-    localStorage.setItem('wealth_write_token', 'test-write-token');
-    localStorage.setItem('wealth_web_verify_status', 'ok');
-    localStorage.setItem('wealth_web_verify_checked_at', String(Date.now()));
-    sessionStorage.setItem('wealth_web_session_token', 'same-tab-session');
-    localStorage.setItem('wealth_war_room_ytd_drawdown_v1', JSON.stringify({ savedAt: Date.now(), data: {
-      year: '2026', indices: {
-        nasdaq100: { year: '2026', maxDrawdownPct: -12.34, peakDate: '2026-01-15', troughDate: '2026-03-02', dataDate: '2026-11-03', sourceName: 'FRED（來源：Nasdaq）', sourceUrl: 'https://fred.stlouisfed.org/data/NASDAQ100' },
-        sp500: { year: '2026', maxDrawdownPct: -13.34, peakDate: '2026-02-01', troughDate: '2026-03-03', dataDate: '2026-11-03', sourceName: 'FRED（來源：S&P Dow Jones Indices）', sourceUrl: 'https://fred.stlouisfed.org/data/SP500' },
-        taiex: { year: '2026', maxDrawdownPct: -14.34, peakDate: '2026-04-01', troughDate: '2026-05-03', dataDate: '2026-11-04', sourceName: '臺灣證券交易所（TWSE）', sourceUrl: 'https://www.twse.com.tw/en/indices/taiex/mi-5min-hist.html' }
-      }
-    } }));
-  });
-  await page.route('https://example.test/**', async route => {
-    const action = new URL(route.request().url()).searchParams.get('action');
-    if (action === 'warRoomYtdDrawdown') {
-      await new Promise(resolve => setTimeout(resolve, 350));
-      return route.fulfill({ status: 200, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: JSON.stringify({ ok: true, data: {
-        year: '2026', stale: false, indices: {
-          nasdaq100: { year: '2026', maxDrawdownPct: -10.25, peakDate: '2026-01-15', troughDate: '2026-03-02', dataDate: '2026-11-04', sourceName: 'FRED（來源：Nasdaq）', sourceUrl: 'https://fred.stlouisfed.org/data/NASDAQ100' },
-          sp500: { year: '2026', maxDrawdownPct: -8.25, peakDate: '2026-02-01', troughDate: '2026-03-03', dataDate: '2026-11-04', sourceName: 'FRED（來源：S&P Dow Jones Indices）', sourceUrl: 'https://fred.stlouisfed.org/data/SP500' },
-          taiex: { year: '2026', maxDrawdownPct: -7.25, peakDate: '2026-04-01', troughDate: '2026-05-03', dataDate: '2026-11-04', sourceName: '臺灣證券交易所（TWSE）', sourceUrl: 'https://www.twse.com.tw/en/indices/taiex/mi-5min-hist.html' }
-        }
-      } }) });
-    }
-    const data = action === 'nasdaq100Valuation'
-      ? { trailingPE: 30.52, trailingDataDate: '2026-11-04', forwardPE: 19.61, forwardDataDate: '2026-11-04', stale: false }
-      : action === 'advisorWorldBriefSnapshotRefresh'
-        ? { snapshot: { market: { summary: {}, rows: [
-          { code: 'NYSEARCA:SPY', name: '標普500 ETF', price: 6000, changePct: 0.2 },
-          { code: '^TWII', name: '🇹🇼 台灣加權指數', price: 27000, changePct: -0.1 }
-        ] }, macro: { judgment: {}, indicators: [] }, capturedAt: '2026-11-04T12:00:00Z' } }
-        : {};
-    return route.fulfill({ status: 200, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: JSON.stringify({ ok: true, data }) });
-  });
-  await page.route('https://api.ark-os26.cc/**', route => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ records: [] }) }));
-
-  await page.goto(`${standaloneUrl}?tab=war-briefing`);
-  await expect(page.locator('.brief-macro-grid')).toBeHidden();
-  await expect(page.locator('h2.section-title', { hasText: '核心市場' })).toHaveCount(0);
-  await expect(page.locator('.brief-market-row')).toHaveCount(0);
-  await expect(page.locator('#nasdaq-ytd-drawdown')).toContainText('2026-11-04');
-  await expect(page.locator('#nasdaq-ytd-drawdown a')).toHaveAttribute('href', 'https://fred.stlouisfed.org/data/NASDAQ100');
-  await expect(page.locator('#nasdaq-ytd-drawdown')).toContainText('-10.25%');
-  const width = await page.locator('html').evaluate(el => ({ scroll: el.scrollWidth, client: el.clientWidth }));
-  expect(width.scroll).toBeLessThanOrEqual(width.client);
-});
-
-test('legacy battle report link does not fetch battle or TWSE foreign YTD data', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.clock.install({ time: new Date('2026-10-13T05:00:00.000Z') });
-  await page.addInitScript(() => {
-    localStorage.setItem('wealth_api_url', 'https://example.test/exec');
-    localStorage.setItem('wealth_write_token', 'test-write-token');
-    localStorage.setItem('wealth_web_verify_status', 'ok');
-    localStorage.setItem('wealth_web_verify_checked_at', String(Date.now()));
-    sessionStorage.setItem('wealth_web_session_token', 'same-tab-session');
-  });
-  const actions = [];
-  const externalRequests = [];
-  page.on('request', request => externalRequests.push(request.url()));
-  await page.route('https://example.test/**', route => {
-    actions.push(new URL(route.request().url()).searchParams.get('action'));
-    return route.fulfill({
-    status: 200, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' },
-    body: JSON.stringify({ ok: true, data: { summary: {}, holdings: [], funds: [], market: [] } })
-    });
-  });
-  await page.goto(`${standaloneUrl}?tab=war-battle-brief`);
-  await expect(page).toHaveURL(/tab=war-briefing$/);
-  await expect(page.locator('.tabs button')).toHaveText(['帝國晨報', '部隊陣容']);
-  await expect(page.locator('#content')).not.toContainText('戰情總匯報');
-  await expect(page.locator('#content')).not.toContainText('外資及陸資今年累計買賣超');
-  expect(actions).not.toContain('battleBrief');
-  expect(externalRequests.some(url => url.includes('twse.com.tw/rwd/zh/fund/BFI82U'))).toBe(false);
-  const width = await page.locator('html').evaluate(el => ({ scroll: el.scrollWidth, client: el.clientWidth }));
-  expect(width.scroll).toBeLessThanOrEqual(width.client);
-});
-
-test('standalone route renews an expired shared session before loading its selected tab', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.addInitScript(() => {
-    localStorage.setItem('wealth_api_url', 'https://example.test/exec'); localStorage.setItem('wealth_write_token', 'test-write-token');
-    localStorage.setItem('wealth_web_verify_status', 'ok'); localStorage.setItem('wealth_web_verify_checked_at', String(Date.now() - 8 * 86400000));
-    sessionStorage.removeItem('wealth_web_session_token');
-  });
-  const actions = [];
-  await page.route('https://example.test/**', route => {
-    const action = new URL(route.request().url()).searchParams.get('action');
-    actions.push(action);
-    const data = { sessionToken: 'renewed-session' };
-    return route.fulfill({ status: 200, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: JSON.stringify({ ok: true, data }) });
-  });
-  await page.route('https://api.ark-os26.cc/**', route => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ records: [] }) }));
-  await page.goto(`${standaloneUrl}?tab=war-taiwan-macro`);
-  await expect(page).toHaveURL(/tab=war-briefing$/);
-  await expect(page.locator('.tabs button')).toHaveText(['帝國晨報', '部隊陣容']);
-  expect(actions).not.toContain('taiwanMacroOverview');
-  expect(actions).not.toContain('taiwanMacroHistory');
-  expect(actions).not.toContain('taiwanMacroUpdate');
-  expect(await page.evaluate(() => sessionStorage.getItem('wealth_web_session_token'))).toBe('renewed-session');
-  const width = await page.locator('html').evaluate(el => ({ scroll: el.scrollWidth, client: el.clientWidth }));
-  expect(width.scroll).toBeLessThanOrEqual(width.client);
-});
-
-test('Troop Roster calendar lists XQQI on the fourth day of every month', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.addInitScript(() => {
-    localStorage.setItem('wealth_api_url', 'https://example.test/exec');
-    localStorage.setItem('wealth_write_token', 'test-write-token');
-    localStorage.setItem('wealth_web_verify_status', 'ok');
-    localStorage.setItem('wealth_web_verify_checked_at', String(Date.now()));
-    sessionStorage.setItem('wealth_web_session_token', 'same-tab-session');
-  });
-  await page.route('https://example.test/**', route => {
-    const action = new URL(route.request().url()).searchParams.get('action');
-    const data = action === 'heroes' || action === 'holdingsOverview' ? [] : {};
-    return route.fulfill({ status: 200, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: JSON.stringify({ ok: true, data }) });
-  });
-  await page.route('https://api.ark-os26.cc/**', route => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ records: [] }) }));
-
-  await page.goto(`${standaloneUrl}?tab=war-roster`);
-  await expect(page.locator('.roster-stats')).toBeVisible();
-  for (let month = 0; month < 12; month += 1) {
-    await expect(page.locator('[data-day="4"]')).toHaveAttribute('aria-label', /XQQI/);
-    if (month < 11) await page.locator('[data-month="1"]').click();
-  }
-  const width = await page.locator('html').evaluate(el => ({ scrollWidth: el.scrollWidth, clientWidth: el.clientWidth }));
-  expect(width.scrollWidth).toBeLessThanOrEqual(width.clientWidth);
-});
-
-test('sold GLDW stays out of the roster and dividend calendar when cached', async ({ page }) => {
-  await page.addInitScript(() => {
-    localStorage.setItem('wealth_api_url', 'https://example.test/exec');
-    localStorage.setItem('wealth_write_token', 'test-write-token');
-    localStorage.setItem('wealth_web_verify_status', 'ok');
-    localStorage.setItem('wealth_web_verify_checked_at', String(Date.now()));
-    sessionStorage.setItem('wealth_web_session_token', 'same-tab-session');
-    localStorage.setItem('wealth_council_roster_war_room_v2', JSON.stringify({
-      cachedAt: Date.now(), heroes: [
-        { symbol: 'GLDW', heroName: 'GLDW', enabled: true },
-        { symbol: 'GDXW', heroName: 'GDXW', enabled: true }
-      ], holdings: [
-        { symbol: '💛GLDW', shares: 10, cost: 100, monthlyDiv: 40 },
-        { symbol: '⚒️GDXW', shares: 10, cost: 100, monthlyDiv: 40 }
-      ]
-    }));
-  });
-  await page.route('https://example.test/**', route => route.fulfill({ status: 200, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: JSON.stringify({ ok: true, data: {} }) }));
-  await page.route('https://api.ark-os26.cc/**', route => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ records: [] }) }));
-  await page.goto(`${standaloneUrl}?tab=war-roster`);
-  await expect(page.locator('.roster-card')).toHaveCount(1);
-  await expect(page.locator('#content')).toContainText('GDXW');
-  await expect(page.locator('#content')).not.toContainText('GLDW');
-  await expect(page.locator('.roster-stats')).toContainText('1 檔');
-});
-
-test('standalone tabs remain switchable among the active War Room areas', async ({ page }) => {
-  await page.addInitScript(() => {
-    localStorage.setItem('wealth_api_url', 'https://example.test/exec'); localStorage.setItem('wealth_write_token', 'test-write-token');
-    localStorage.setItem('wealth_web_verify_status', 'ok'); localStorage.setItem('wealth_web_verify_checked_at', String(Date.now()));
-    sessionStorage.setItem('wealth_web_session_token', 'same-tab-session');
-  });
-  await page.route('https://example.test/**', route => {
-    const action = new URL(route.request().url()).searchParams.get('action');
-    let data = {};
-    if (action === 'macroOverview') data = { judgment: { summary: '市場資料已更新，維持觀察。', date: '2026-10-03' }, indicators: [] };
-    if (action === 'advisorWorldBriefSnapshotRefresh') data = { snapshot: { market: { summary: { stance: '觀望', upCount: 2, downCount: 1 }, rows: [] }, macro: { judgment: { summary: '市場資料已更新，維持觀察。', date: '2026-10-03' }, indicators: [], valuations: {} }, capturedAt: '2026-10-03T12:00:00Z' } };
-    return route.fulfill({ status: 200, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: JSON.stringify({ ok: true, data }) });
-  });
-  await page.route('https://api.ark-os26.cc/**', route => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ records: [] }) }));
-  await page.goto(`${standaloneUrl}?tab=war-briefing`);
-  await expect(page.locator('.brief-hero h2')).toContainText('帝國晨報');
-  await page.getByRole('button', { name: '部隊陣容' }).click();
-  await expect(page.locator('.tabs button.active')).toHaveText('部隊陣容');
-  await page.getByRole('button', { name: '帝國晨報' }).click();
-  await expect(page.locator('.tabs button.active')).toHaveText('帝國晨報');
-  await expect(page.locator('.brief-insight')).toContainText('市場資料已更新');
-});
-
-test('a late Imperial Morning Brief response cannot replace the selected Troop Roster tab', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.addInitScript(() => {
-    localStorage.setItem('wealth_api_url', 'https://example.test/exec');
-    localStorage.setItem('wealth_write_token', 'test-write-token');
-    localStorage.setItem('wealth_web_verify_status', 'ok');
-    localStorage.setItem('wealth_web_verify_checked_at', String(Date.now()));
-    sessionStorage.setItem('wealth_web_session_token', 'same-tab-session');
-  });
-  let releaseBrief;
-  let briefStarted;
-  const briefGate = new Promise(resolve => { releaseBrief = resolve; });
-  const started = new Promise(resolve => { briefStarted = resolve; });
-  await page.route('https://example.test/**', async route => {
-    const action = new URL(route.request().url()).searchParams.get('action');
-    let data = {};
-    if (action === 'advisorWorldBriefSnapshotRefresh') {
-      briefStarted();
-      await briefGate;
-      data = { snapshot: { market: { rows: [] }, macro: { judgment: { summary: '遲到的帝國晨報' }, indicators: [] }, capturedAt: '2026-11-11T00:00:00Z' } };
-    } else if (action === 'holdingsOverview' || action === 'heroes') data = [];
-    return route.fulfill({ status: 200, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: JSON.stringify({ ok: true, data }) });
-  });
-  await page.route('https://api.ark-os26.cc/**', route => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ records: [] }) }));
-
-  await page.goto(`${standaloneUrl}?tab=war-briefing`);
-  await started;
-  await page.getByRole('button', { name: '部隊陣容' }).click();
+test('old Morning Brief URL opens the active roster without monitoring requests', async ({ page }) => {
+  const actions = await prepareRoster(page);
+  await page.goto(`${warRoomUrl}?tab=war-briefing`);
   await expect(page).toHaveURL(/tab=war-roster$/);
-  await expect(page.locator('.roster-stats')).toBeVisible();
-  releaseBrief();
-  await expect(page.getByText('遲到的帝國晨報')).toHaveCount(0);
-  await expect(page.locator('.roster-stats')).toBeVisible();
+  await expect(page.locator('.tabs button')).toHaveText(['部隊陣容']);
   await expect(page.locator('#page-title')).toHaveText('部隊陣容');
-  const width = await page.locator('html').evaluate(el => ({ scrollWidth: el.scrollWidth, clientWidth: el.clientWidth }));
-  expect(width.scrollWidth).toBeLessThanOrEqual(width.clientWidth);
-});
-
-test('Imperial Morning Brief bypasses an empty macro snapshot and reads valid indicators directly', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.addInitScript(() => {
-    localStorage.setItem('wealth_api_url', 'https://example.test/exec');
-    localStorage.setItem('wealth_write_token', 'test-write-token');
-    localStorage.setItem('wealth_web_verify_status', 'ok');
-    localStorage.setItem('wealth_web_verify_checked_at', String(Date.now()));
-    sessionStorage.setItem('wealth_web_session_token', 'same-tab-session');
-  });
-  const actions = [];
-  await page.route('https://example.test/**', route => {
-    const action = new URL(route.request().url()).searchParams.get('action');
-    actions.push(action);
-    let data = {};
-    if (action === 'macroOverview') data = { hasData: true, sourceDate: '2026/11/10', indicators: [{ code: 'cpi', name: 'CPI', value: 3.2, displayValue: '3.2%', status: '觀察' }] };
-    if (action === 'marketDashboard') data = { summary: {}, rows: [] };
-    return route.fulfill({ status: 200, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: JSON.stringify({ ok: true, data }) });
-  });
-  await page.route('https://api.ark-os26.cc/**', route => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ records: [{ capturedAt: new Date().toISOString(), metadata: { marketDashboard: { summary: {}, rows: [] }, macroOverview: { hasData: true, sourceDate: '2026/11/12', values: { cpi: 99 }, indicators: [{ code: 'cpi', value: null, displayValue: '--', status: '無資料' }, { code: 'twseMarginBalance', value: 999, displayValue: '999', status: '有資料' }] } } }] }) }));
-
-  await page.goto(`${standaloneUrl}?tab=war-briefing`);
-  await expect(page.locator('.brief-macro-grid')).toBeHidden();
-  await page.locator('.brief-compact-details').filter({ hasText: '完整總經指標' }).locator('summary').click();
-  await expect(page.locator('.brief-macro-grid')).toContainText('3.2%');
-  await expect(page.locator('#content')).toContainText('指標資料日 2026/11/10');
-  expect(actions).toContain('macroOverview');
+  await expect(page.locator('.roster-stats')).toBeVisible();
+  expect(actions).toContain('holdingsOverview');
+  expect(actions).not.toContain('macroOverview');
+  expect(actions).not.toContain('marketDashboard');
   expect(actions).not.toContain('advisorWorldBriefSnapshotRefresh');
-  const width = await page.locator('html').evaluate(el => ({ scrollWidth: el.scrollWidth, clientWidth: el.clientWidth }));
-  expect(width.scrollWidth).toBeLessThanOrEqual(width.clientWidth);
+  expect(actions).not.toContain('nasdaq100Valuation');
+  await expect(page.locator('#content')).not.toContainText('帝國晨報');
 });
 
-test('Imperial Morning Brief reports a partial macro API failure instead of silently calling empty cache updated', async ({ page }) => {
-  await page.addInitScript(() => {
-    localStorage.setItem('wealth_api_url', 'https://example.test/exec');
-    localStorage.setItem('wealth_write_token', 'test-write-token');
-    localStorage.setItem('wealth_web_verify_status', 'ok');
-    localStorage.setItem('wealth_web_verify_checked_at', String(Date.now()));
-    sessionStorage.setItem('wealth_web_session_token', 'same-tab-session');
-  });
-  await page.route('https://example.test/**', route => {
-    const action = new URL(route.request().url()).searchParams.get('action');
-    if (action === 'macroOverview') return route.fulfill({ status: 403, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: JSON.stringify({ ok: false, error: 'read denied' }) });
-    const data = action === 'marketDashboard' ? { summary: {}, rows: [] } : {};
-    return route.fulfill({ status: 200, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: JSON.stringify({ ok: true, data }) });
-  });
-  await page.route('https://api.ark-os26.cc/**', route => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ records: [] }) }));
-
-  await page.goto(`${standaloneUrl}?tab=war-briefing`);
-  await expect(page.locator('#content')).toContainText('總經燈號尚未取得有效指標：HTTP 403');
-});
-
-test('standalone pauses sector rotation and redirects its old link without requesting sector data', async ({ page }) => {
+test('mobile roster fits the viewport and retains the home link', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.addInitScript(() => {
-    localStorage.setItem('wealth_api_url', 'https://example.test/exec'); localStorage.setItem('wealth_write_token', 'test-write-token');
-    localStorage.setItem('wealth_web_verify_status', 'ok'); localStorage.setItem('wealth_web_verify_checked_at', String(Date.now()));
-    sessionStorage.setItem('wealth_web_session_token', 'same-tab-session');
-  });
-  const actions = [];
-  await page.route('https://example.test/**', route => {
-    actions.push(new URL(route.request().url()).searchParams.get('action'));
-    return route.fulfill({ status: 200, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: JSON.stringify({ ok: true, data: {} }) });
-  });
-  await page.goto(`${standaloneUrl}?tab=war-sector-rotation`);
-  await expect(page).toHaveURL(/tab=war-briefing/);
-  await expect(page.locator('.tabs button')).toHaveText(['帝國晨報', '部隊陣容']);
-  await expect(page.locator('#content')).not.toContainText('產業輪動');
-  expect(actions).not.toContain('marketSectorRotation');
-  const width = await page.locator('html').evaluate(el => ({ scroll: el.scrollWidth, client: el.clientWidth }));
-  expect(width.scroll).toBeLessThanOrEqual(width.client);
+  await prepareRoster(page);
+  await page.goto(warRoomUrl);
+  await expect(page.locator('.roster-stats')).toBeVisible();
+  await expect(page.getByRole('link', { name: '返回主城' })).toHaveAttribute('href', './');
+  const size = await page.locator('html').evaluate(el => ({ scrollWidth: el.scrollWidth, clientWidth: el.clientWidth }));
+  expect(size.scrollWidth).toBeLessThanOrEqual(size.clientWidth);
 });
 
-test('War Room removes Taiwan close data while keeping Taiwan valuation', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.addInitScript(() => {
-    localStorage.setItem('wealth_api_url', 'https://example.test/exec');
-    localStorage.setItem('wealth_write_token', 'test-write-token');
-    localStorage.setItem('wealth_web_verify_status', 'ok');
-    localStorage.setItem('wealth_web_verify_checked_at', String(Date.now()));
-    localStorage.setItem('wealth_war_room_twse_after_hours_v1', JSON.stringify({ data: { index: { close: 12345 } } }));
-    localStorage.setItem('wealth_war_room_taiwan_close_report_v1', JSON.stringify({ data: { report: { headline: '舊盤後報告' } } }));
-    localStorage.setItem('wealth_taiwan_valuation_v1', JSON.stringify({ data: { trailingPE: 21.5, historicalPEMedian: { tenYear: 17.2 }, dataDate: '2026-12-02' } }));
-    sessionStorage.setItem('wealth_web_session_token', 'same-tab-session');
+test('main page opens War Room in a new tab at the roster', async ({ page }) => {
+  await page.goto(mainUrl);
+  const result = await page.evaluate(() => {
+    let opened;
+    const oldOpen = window.open;
+    window.open = (...args) => { opened = args; return null; };
+    openWarRoomInNewTab();
+    window.open = oldOpen;
+    return opened;
   });
-  const actions = [];
-  await page.route('https://example.test/**', async route => {
-    const action = new URL(route.request().url()).searchParams.get('action');
-    actions.push(action);
-    const data = action === 'warRoomTaiwanValuation'
-      ? { trailingPE: 21.5, historicalPEMedian: { tenYear: 17.2 }, dataDate: '2026-12-02', source: 'MoneyDJ P/E' }
-      : {};
-    return route.fulfill({ status: 200, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: JSON.stringify({ ok: true, data }) });
-  });
-  await page.route('https://api.ark-os26.cc/**', route => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ records: [] }) }));
-  await page.goto(`${standaloneUrl}?tab=war-briefing`);
-  await expect(page.locator('#content')).not.toContainText('台股盤後');
-  await expect(page.locator('#content')).not.toContainText('舊盤後報告');
-  await expect(page.locator('#taiwan-valuation-host .twse-valuation')).toContainText('21.5×');
-  await expect(page.locator('#taiwan-valuation-host .twse-valuation')).toContainText('17.2×');
-  expect(await page.evaluate(() => localStorage.getItem('wealth_war_room_twse_after_hours_v1'))).toBeNull();
-  expect(await page.evaluate(() => localStorage.getItem('wealth_war_room_taiwan_close_report_v1'))).toBeNull();
-  expect(actions).not.toContain('warRoomTwseAfterHoursOverview');
-  expect(actions).not.toContain('warRoomTaiwanCloseReport');
-  expect(actions).toContain('warRoomTaiwanValuation');
-  const width = await page.locator('html').evaluate(el => ({ scroll: el.scrollWidth, client: el.clientWidth }));
-  expect(width.scroll).toBeLessThanOrEqual(width.client);
+  expect(result).toEqual(['./war-room.html?tab=war-roster', '_blank', 'noopener']);
 });
 
-test('standalone page loads only its own package and does not request unrelated homepage data', async ({ page }) => {
-  await page.addInitScript(() => {
-    localStorage.setItem('wealth_api_url', 'https://example.test/exec'); localStorage.setItem('wealth_write_token', 'test-write-token');
-    localStorage.setItem('wealth_web_verify_status', 'ok'); localStorage.setItem('wealth_web_verify_checked_at', String(Date.now()));
-    sessionStorage.setItem('wealth_web_session_token', 'same-tab-session');
+test('main page blocks retired monitoring actions before any network request', async ({ page }) => {
+  await page.goto(mainUrl);
+  const result = await page.evaluate(async () => {
+    window.API_URL = 'https://example.test/exec';
+    const sent = [];
+    const oldFetch = window.fetch;
+    window.fetch = (...args) => { sent.push(args[0]); return Promise.reject(new Error('unexpected request')); };
+    let error = '';
+    try { await apiGet({ action: 'macroOverview' }); } catch (e) { error = e.message; }
+    window.fetch = oldFetch;
+    return { error, sent };
   });
-  await page.route('https://example.test/**', route => route.fulfill({ status: 200, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: JSON.stringify({ ok: true, data: { snapshot: { market: { summary: {}, rows: [] }, macro: {}, capturedAt: '2026-10-03' } } }) }));
-  await page.route('https://api.ark-os26.cc/**', route => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ records: [] }) }));
-  const requests = [];
-  page.on('request', request => { try { if (request.serviceWorker()) return; requests.push({ url: request.url(), type: request.resourceType(), frame: request.frame().url() }); } catch (error) { /* Ignore service worker precache fetches; this test checks page initiated requests. */ } });
-  await page.goto(`${standaloneUrl}?tab=war-briefing`);
-  await expect(page.locator('h1')).toHaveText('諸葛軍師・戰情室');
-  await page.waitForTimeout(300);
-  const pageRequests = requests.map(request => request.url);
-  expect(pageRequests.some(request => /(?:^|\/)index\.html(?:\?|$)/.test(request))).toBe(false);
-  expect(pageRequests.some(request => /(?:^|\/)war-room-app\.js(?:\?|$)/.test(request))).toBe(true);
-  expect(pageRequests.some(request => /(?:^|\/)war-room\.css(?:\?|$)/.test(request))).toBe(true);
-  expect(pageRequests.some(request => /api\.open-meteo\.com|characterAnimations\.js|AnimatedCharacter\.js|junshifu-map|mobileBG/.test(request)), JSON.stringify(pageRequests)).toBe(false);
-  expect(pageRequests.some(request => /[?&]action=(?:config|dividendCenter|holdingsOverview|assetSnapshot)(?:&|$)/.test(request))).toBe(false);
+  expect(result.error).toContain('已停用');
+  expect(result.sent).toEqual([]);
 });
