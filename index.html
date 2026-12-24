@@ -1095,14 +1095,6 @@ body::after{
   z-index:8;
 }
 /* ── 軍師問候對話框 ──────────────────────────────────────────── */
-.advisor-overlay{position:fixed;inset:0;z-index:3000;display:flex;align-items:flex-start;justify-content:center;padding:26px 20px 20px;background:rgba(0,0,0,0);pointer-events:none;transition:background .3s}
-.advisor-overlay.open{background:rgba(0,0,0,.55);pointer-events:auto}
-.advisor-wrap{display:flex;flex-direction:column;align-items:center;gap:0;transform:translateY(-140%);transition:transform .45s cubic-bezier(.22,1,.36,1)}
-.advisor-overlay.open .advisor-wrap{transform:translateY(0)}
-.advisor-img{width:clamp(96px,14vw,142px);max-height:150px;flex-shrink:0;display:block;object-fit:contain;object-position:center bottom;background:transparent;filter:drop-shadow(0 0 24px rgba(232,192,80,.25));cursor:pointer;margin:0 auto -10px;position:relative;z-index:2}
-.advisor-dialog{margin:0;background:linear-gradient(145deg,#1a1005,#0f0a03);border:1.5px solid rgba(232,192,80,.55);border-radius:16px;box-shadow:0 8px 40px rgba(0,0,0,.7),inset 0 1px 0 rgba(232,192,80,.15);padding:18px 20px 14px;width:min(640px,calc(100vw - 40px));max-height:calc(100vh - 190px);overflow-y:auto;position:relative}
-.advisor-dialog::before{content:'';position:absolute;left:50%;top:-10px;transform:translateX(-50%);border:5px solid transparent;border-bottom-color:rgba(232,192,80,.55)}
-.advisor-dialog::after{content:'';position:absolute;left:50%;top:-8px;transform:translateX(-50%);border:4px solid transparent;border-bottom-color:#1a1005}
 .advisor-reminder-slot{margin-bottom:11px}
 .advisor-reminder-card{position:relative;overflow:hidden;border:1px solid rgba(232,192,80,.44);border-radius:8px;background:linear-gradient(135deg,rgba(45,30,10,.92),rgba(15,10,4,.92) 62%,rgba(37,21,8,.9));box-shadow:0 9px 24px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,238,190,.12);padding:12px 13px 13px}
 .advisor-reminder-card::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 12% 0,rgba(232,192,80,.2),transparent 34%),linear-gradient(90deg,transparent,rgba(255,238,190,.05),transparent);pointer-events:none}
@@ -1286,47 +1278,16 @@ body::after{
 .foodhouse-bills-wrap{margin-top:12px}
 @media(max-width:540px){.foodhouse-warroom-grid{grid-template-columns:1fr}.foodhouse-advisor-reminder .advisor-summary-grid{grid-template-columns:1fr}.foodhouse-advisor-reminder .advisor-summary-line{font-size:18px}.foodhouse-monthly-viz{grid-template-columns:104px minmax(0,1fr);gap:9px}.foodhouse-savings-gauge,.foodhouse-savings-gauge svg{width:104px}}
 .finance-reminder-wrap{margin:0 0 12px}
-.advisor-dialog-top-actions{position:absolute;top:8px;right:50px;z-index:2;display:flex;align-items:center;gap:6px;max-width:calc(100% - 96px)}
-.advisor-dialog-tool{width:32px;height:32px;border:1px solid rgba(232,192,80,.48);border-radius:8px;background:linear-gradient(145deg,rgba(79,54,17,.9),rgba(22,13,5,.96));color:#f7e6b2;font-family:var(--sans);font-size:17px;line-height:1;cursor:pointer;box-shadow:0 0 14px rgba(232,192,80,.12),inset 0 1px 0 rgba(255,246,216,.18);transition:transform .16s,filter .16s,border-color .16s}
-.advisor-dialog-tool:hover,.advisor-dialog-tool:focus-visible{border-color:rgba(255,218,105,.95);filter:brightness(1.1);transform:translateY(-1px);outline:none}
-.advisor-dialog-tool:active{transform:translateY(0)}
-.advisor-dialog-tool-status{position:absolute;top:39px;right:0;width:220px;font-family:var(--sans);font-size:11px;line-height:1.45;color:#9f8248;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .advisor-sheet-link{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border:1px solid rgba(255,226,138,.72);border-radius:50%;background:radial-gradient(circle at 34% 28%,#fff7c7 0 12%,#f2c94c 28%,#b98724 64%,#56360d 100%);box-shadow:0 0 16px rgba(232,192,80,.38),inset 0 1px 0 rgba(255,255,255,.36);font-size:16px;line-height:1;text-decoration:none;flex-shrink:0;transition:transform .16s,filter .16s,box-shadow .16s}
 .advisor-sheet-link:hover{filter:brightness(1.08);box-shadow:0 0 22px rgba(232,192,80,.54),inset 0 1px 0 rgba(255,255,255,.42);transform:translateY(-1px)}
 .advisor-sheet-link:focus-visible{outline:2px solid rgba(255,238,190,.85);outline-offset:3px}
-.advisor-date-slot{margin:0 0 12px}
-.advisor-date-slot:empty{display:none}
-.advisor-date-slot .top-nav-logo{gap:6px;padding:10px 12px;border:1px solid rgba(232,192,80,.26);border-radius:12px;background:radial-gradient(circle at 50% 0,rgba(232,192,80,.12),transparent 58%),rgba(0,0,0,.24);box-shadow:inset 0 1px 0 rgba(255,246,216,.08),0 8px 18px rgba(0,0,0,.22)}
-.advisor-date-slot .nav-date-row{cursor:default;border-color:rgba(232,192,80,.22);background:rgba(232,192,80,.05);padding:4px 10px}
-.advisor-date-slot .nav-date-row:hover{box-shadow:none}
-.advisor-date-slot .nav-date-day{font-size:25px}
-.advisor-date-slot .nav-date-ym,.advisor-date-slot .nav-date-week{font-size:14px}
-.advisor-date-slot .nav-date-lunar{font-size:12px}
-.advisor-date-slot .nav-weather-row{padding-top:2px}
 .advisor-ai-orb{flex-shrink:0;width:28px;height:28px;border-radius:50%;border:1px solid rgba(255,226,138,.82);background:radial-gradient(circle at 35% 28%,#fff4b8 0 10%,#f3cb55 24%,#b8892e 58%,#5d3b0e 100%);box-shadow:0 0 18px rgba(232,192,80,.42),inset 0 1px 0 rgba(255,255,255,.35);color:#241604;font-family:var(--sans);font-size:11px;font-weight:950;line-height:1;cursor:pointer}
 .advisor-ai-orb:hover{box-shadow:0 0 24px rgba(232,192,80,.58),inset 0 1px 0 rgba(255,255,255,.42);filter:brightness(1.07)}
 .lord-advisor-ai-orb{position:absolute;left:-18px;top:42%;transform:translate(-50%,-50%);z-index:4;width:38px;height:38px;font-family:'Noto Serif TC',serif;font-size:17px;letter-spacing:0}
 .lord-advisor-ai-orb:hover{transform:translate(-50%,-50%) scale(1.06)}
-.advisor-btn-grid{display:flex;flex-direction:column;gap:9px}
-.advisor-btn-grid.advisor-card-shortcuts-moved{gap:0}
-.advisor-btn-grid.advisor-card-shortcuts-moved .advisor-menu-section{display:none}
-.advisor-menu-section{position:relative}
-.advisor-menu-toggle{width:100%;min-height:46px;display:flex;align-items:center;justify-content:center;gap:10px;border:1px solid rgba(210,188,138,.42);border-radius:4px;background:radial-gradient(circle at 9% 50%,rgba(34,24,13,.88) 0 5px,transparent 6px),radial-gradient(circle at 91% 50%,rgba(34,24,13,.86) 0 5px,transparent 6px),linear-gradient(90deg,rgba(28,24,17,.78),rgba(216,198,154,.82) 18%,rgba(234,224,194,.74) 50%,rgba(172,145,92,.76) 82%,rgba(28,24,17,.8));color:#21180d;font-family:'Noto Serif TC',serif;font-size:18px;font-weight:900;letter-spacing:3px;cursor:pointer;box-shadow:0 9px 20px rgba(0,0,0,.34),inset 0 1px 0 rgba(255,246,216,.24);text-shadow:0 1px 0 rgba(244,235,207,.34);transition:filter .18s,box-shadow .18s}
-.advisor-menu-toggle:hover{filter:brightness(1.05);box-shadow:0 12px 24px rgba(0,0,0,.4),0 0 20px rgba(216,198,154,.12),inset 0 1px 0 rgba(255,246,216,.3)}
 .advisor-menu-mark{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:rgba(34,24,13,.28);border:1px solid rgba(67,42,15,.22);font-family:'Noto Sans TC',sans-serif;font-size:12px;font-weight:900;letter-spacing:0;color:#4c3412}
-.advisor-menu-caret{font-family:'Noto Sans TC',sans-serif;font-size:12px;letter-spacing:0;color:#5a4930;transition:transform .18s}
-.advisor-menu-section.is-open .advisor-menu-caret{transform:rotate(180deg)}
-.advisor-btn-group{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:9px;border:1px solid rgba(247,218,146,.34);border-radius:8px;background:rgba(255,248,220,.04);box-shadow:inset 0 1px 0 rgba(255,255,255,.05);max-height:0;margin-top:0;padding-top:0;padding-bottom:0;overflow:hidden;opacity:0;pointer-events:none;transform:translateY(-4px);transition:opacity .2s ease,transform .2s ease,max-height .24s ease,margin-top .24s ease,padding-top .24s ease,padding-bottom .24s ease}
-.advisor-menu-section.is-open .advisor-btn-group{max-height:240px;margin-top:7px;padding-top:9px;padding-bottom:9px;opacity:1;pointer-events:auto;transform:translateY(0)}
-.advisor-btn-spacer{min-height:38px}
-.advisor-btn{font-family:'Noto Serif TC',serif;font-size:13px;font-weight:700;color:#fff;letter-spacing:1px;background:linear-gradient(145deg,#8b6914,#6b4f0e);border:1px solid rgba(232,192,80,.45);border-radius:6px;padding:10px 8px;cursor:pointer;text-align:center;transition:background .18s,box-shadow .18s,transform .12s;box-shadow:0 2px 8px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.08);white-space:nowrap;display:flex;align-items:center;justify-content:center;gap:5px}
-.advisor-btn-tag{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:50%;background:rgba(12,8,3,.42);border:1px solid rgba(232,192,80,.42);font-family:'Noto Sans TC',sans-serif;font-size:10px;font-weight:900;line-height:1;color:var(--gold);letter-spacing:0;box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
 .advisor-travel-card-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .advisor-travel-card{min-height:56px;flex-direction:column;gap:6px;white-space:normal;line-height:1.25}
-.advisor-btn:hover{background:linear-gradient(145deg,#a07a1a,#7d5e10);box-shadow:0 4px 16px rgba(184,137,46,.35);transform:translateY(-1px)}
-.advisor-btn:active{transform:translateY(0)}
-.advisor-shortcut-panel{border:1px solid rgba(232,192,80,.32);border-radius:9px;background:rgba(10,8,4,.68);padding:12px;margin-top:10px}
-.advisor-shortcut-panel:empty{display:none}
 .advisor-shortcut-title{font-family:'Noto Serif TC',serif;font-size:15px;font-weight:900;color:var(--gold);letter-spacing:1px;margin-bottom:8px}
 .advisor-shortcut-hint{font-family:var(--sans);font-size:12px;line-height:1.6;color:#9a7430;margin-bottom:10px}
 .advisor-shortcut-field{margin-bottom:10px}
@@ -1504,10 +1465,7 @@ html[data-theme="deep-blue"] .advisor-ai-year-progress-remaining{color:#ff8585!i
 .advisor-ai-fund-pill strong{font-family:var(--mono);font-size:12px;color:#fff0b0;margin:0 1px}
 .advisor-ai-close{position:absolute;top:8px;right:10px;width:24px;height:24px;border:1px solid rgba(232,192,80,.34);border-radius:999px;background:rgba(232,192,80,.08);color:#e8c050;font-size:16px;font-weight:900;line-height:20px;cursor:pointer;box-shadow:0 0 12px rgba(232,192,80,.12);transition:background .16s,border-color .16s,transform .16s}
 .advisor-ai-close:hover{background:rgba(232,192,80,.18);border-color:rgba(232,192,80,.7);transform:scale(1.05)}
-.advisor-close{position:absolute;top:6px;right:8px;z-index:5;width:32px;height:32px;display:flex;align-items:center;justify-content:center;background:rgba(10,7,3,.72);border:1px solid rgba(232,192,80,.38);border-radius:8px;color:#c49b47;font-size:15px;cursor:pointer;transition:color .2s,background .2s,border-color .2s;line-height:1;padding:0}
-.advisor-close:hover{color:var(--gold)}
- @media(max-width:480px){.advisor-overlay{padding:0;background:rgba(0,0,0,0);transition:background .18s}.advisor-overlay.open{background:rgba(0,0,0,.52)}.advisor-wrap{position:fixed;left:6px;top:108px;display:flex;align-items:flex-start;transform:translateY(-8px);opacity:0;pointer-events:none;transition:opacity .18s,transform .18s}.advisor-overlay.open .advisor-wrap{transform:translateY(0);opacity:1;pointer-events:auto}.advisor-img{width:124px;margin-top:-31px}.advisor-dialog{margin-top:0;margin-left:-14px;width:calc(100vw - 122px);max-height:calc(100vh - 128px);padding:12px 12px 10px;border-radius:0 14px 14px 14px}.advisor-dialog::before{top:42px}.advisor-dialog::after{top:43px}.advisor-reminder-card{padding:10px 11px 11px}.advisor-reminder-title{font-size:12px}.advisor-reminder-text{font-size:12px;line-height:1.68}.advisor-btn-grid{gap:8px}.advisor-menu-toggle{min-height:42px;font-size:16px;letter-spacing:2px}.advisor-menu-mark{width:20px;height:20px;font-size:11px}.advisor-btn-group{gap:6px;border-radius:7px}.advisor-menu-section.is-open .advisor-btn-group{padding:7px;max-height:220px}.advisor-btn{font-size:12px;padding:8px 4px;letter-spacing:0;gap:3px}.advisor-btn-tag{width:14px;height:14px;font-size:9px}.advisor-btn-spacer{min-height:32px}}
-  @media(max-width:480px){.advisor-overlay{padding:10px 8px;justify-content:center}.advisor-wrap{left:8px;right:8px;top:54px;width:auto;align-items:center}.advisor-img{width:90px;max-height:102px;margin:0 auto -14px}.advisor-dialog{margin:0;width:100%;max-height:calc(100vh - 146px);border-radius:14px}.advisor-dialog::before{top:-9px}.advisor-dialog::after{top:-7px}.advisor-dialog-top-actions{top:8px;right:48px;gap:4px;max-width:calc(100% - 88px)}.advisor-dialog-tool{width:28px;height:28px;font-size:15px}.advisor-dialog-tool-status{top:35px;font-size:10px}.advisor-close{top:6px;right:7px;width:30px;height:30px;font-size:14px}}
+ @media(max-width:480px){.advisor-reminder-card{padding:10px 11px 11px}.advisor-reminder-title{font-size:12px}.advisor-reminder-text{font-size:12px;line-height:1.68}}
 @media(max-width:480px){.advisor-ai-dividend-select{width:112px;flex:0 1 112px}.advisor-ai-dividend-quick-input{width:88px;flex:1 1 88px}.advisor-ai-dividend-quick-estimate{width:94px;flex:1 1 94px}.advisor-ai-dividend-quick-btn{width:42px;min-width:42px}}
 @media(max-width:480px){.advisor-ai-income-select{width:112px;flex-basis:112px;font-size:12px;padding:8px 5px}.advisor-ai-income-select option{font-size:12px}}
 @media(max-width:480px){.advisor-ai-expense-quick-row{gap:5px}.advisor-ai-expense-quick-select{font-size:11px;padding:6px}.advisor-ai-expense-quick-amount{width:78px;flex-basis:78px;font-size:12px}.advisor-ai-expense-quick-btn{width:40px;min-width:40px}}
@@ -2022,7 +1980,6 @@ html.war-room-standalone .particles,
 html.war-room-standalone #bg-video,
 html.war-room-standalone .wrap,
 html.war-room-standalone .npc-web-scene,
-html.war-room-standalone #advisor-overlay,
 html.war-room-standalone #advisor-ai-standalone,
 html.war-room-standalone #daily-briefing-overlay{display:none!important}
 html.war-room-standalone .overlay{position:fixed;inset:0;z-index:100;display:flex;align-items:stretch;background:#06131d;opacity:1;pointer-events:auto;transition:none}
@@ -4175,21 +4132,12 @@ html[data-theme="deep-blue"] .overlay .booking-interface-tab,
 html[data-theme="deep-blue"] .overlay .btab,
 html[data-theme="deep-blue"] .overlay .form-label{color:#78aec0}
 
-/* 深藍內政主題：兩位軍師開啟後的內容面板 */
-html[data-theme="deep-blue"] .advisor-dialog,
+/* 深藍內政主題：龐統軍師內容面板 */
 html[data-theme="deep-blue"] .advisor-ai-standalone{
   background:linear-gradient(145deg,#0d2c40,#06131d 78%,#030b13);
   border-color:rgba(79,181,220,.72);
   box-shadow:0 18px 48px rgba(0,7,15,.78),0 0 28px rgba(35,158,205,.18),inset 0 1px 0 rgba(220,250,255,.08);
 }
-html[data-theme="deep-blue"] .advisor-dialog::before{border-bottom-color:rgba(79,181,220,.72)}
-html[data-theme="deep-blue"] .advisor-dialog::after{border-bottom-color:#0d2c40}
-html[data-theme="deep-blue"] .advisor-btn-group,
-html[data-theme="deep-blue"] .advisor-shortcut-panel{
-  background:rgba(6,28,44,.78);border-color:rgba(65,157,194,.34);
-}
-html[data-theme="deep-blue"] .advisor-menu-toggle,
-html[data-theme="deep-blue"] .advisor-shortcut-title,
 html[data-theme="deep-blue"] .advisor-ai-standalone .advisor-shortcut-title{color:#bcefff;text-shadow:0 0 12px rgba(63,190,232,.22)}
 html[data-theme="deep-blue"] .advisor-btn{
   background:linear-gradient(145deg,#15506a,#08283b);
@@ -4230,12 +4178,9 @@ html[data-theme="deep-blue"] .advisor-ai-battle-pill{background:rgba(54,174,218,
 html[data-theme="deep-blue"] .advisor-ai-fund-pill strong{color:#dff7ff}
 html[data-theme="deep-blue"] .advisor-ai-config-btn,
 html[data-theme="deep-blue"] .advisor-ai-close,
-html[data-theme="deep-blue"] .advisor-close,
-html[data-theme="deep-blue"] .advisor-dialog-tool{background:linear-gradient(145deg,#15506a,#08283b);border-color:rgba(79,181,220,.58);color:#bcefff}
 html[data-theme="deep-blue"] .advisor-ai-config-btn:hover,
 html[data-theme="deep-blue"] .advisor-ai-close:hover,
 html[data-theme="deep-blue"] .advisor-close:hover,
-html[data-theme="deep-blue"] .advisor-dialog-tool:hover{background:#1d6b89;border-color:#8fe4ff;color:#effbff}
 html[data-theme="deep-blue"] .advisor-dividend-row,
 html[data-theme="deep-blue"] .advisor-ai-result,
 html[data-theme="deep-blue"] .advisor-ai-granary-brief,
@@ -4500,68 +4445,6 @@ html[data-theme="deep-blue"] #ark-wall-moment-modal .ark-wall-moment-form select
   border-color:#71d8f7;box-shadow:0 0 0 2px rgba(53,184,228,.14);outline:none;
 }
 html[data-theme="deep-blue"] #ark-wall-moment-modal .ark-wall-moment-status{color:#8fe4ff}
-
-/* 諸葛軍師：帝國晨報／台股軍師月評的長文閱讀配色 */
-html[data-theme="deep-blue"] .advisor-dialog .advisor-world-card{
-  border-color:rgba(79,181,220,.54);
-  background:linear-gradient(145deg,#0d3045,#061a2a 78%,#04101b);
-  box-shadow:inset 0 1px 0 rgba(220,250,255,.08),0 0 18px rgba(35,158,205,.1);
-}
-html[data-theme="deep-blue"] .advisor-dialog .advisor-world-card::before{
-  background:radial-gradient(circle at 12% 0,rgba(63,190,232,.14),transparent 34%);
-}
-html[data-theme="deep-blue"] .advisor-dialog .advisor-world-title,
-html[data-theme="deep-blue"] .advisor-dialog .advisor-world-heading,
-html[data-theme="deep-blue"] .advisor-dialog .advisor-tw-review-monthly{
-  color:#d8f7ff;text-shadow:0 0 10px rgba(63,190,232,.18);
-}
-html[data-theme="deep-blue"] .advisor-dialog .advisor-world-title{font-size:17px}
-html[data-theme="deep-blue"] .advisor-dialog .advisor-world-text,
-html[data-theme="deep-blue"] .advisor-dialog .advisor-tw-review-text,
-html[data-theme="deep-blue"] .advisor-dialog .advisor-tw-review-list,
-html[data-theme="deep-blue"] .advisor-dialog .advisor-brief-one,
-html[data-theme="deep-blue"] .advisor-dialog .advisor-long-report-summary,
-html[data-theme="deep-blue"] .advisor-dialog .advisor-long-report-list{
-  color:#e7f6fb;line-height:1.85;
-}
-html[data-theme="deep-blue"] .advisor-dialog .advisor-world-label,
-html[data-theme="deep-blue"] .advisor-dialog .advisor-tw-review-kicker,
-html[data-theme="deep-blue"] .advisor-dialog .advisor-tw-review-label,
-html[data-theme="deep-blue"] .advisor-dialog .advisor-long-report-label,
-html[data-theme="deep-blue"] .advisor-dialog .advisor-brief-heading{
-  color:#9fd5e5;
-}
-html[data-theme="deep-blue"] .advisor-dialog .advisor-world-stance,
-html[data-theme="deep-blue"] .advisor-dialog .advisor-world-pill,
-html[data-theme="deep-blue"] .advisor-dialog .advisor-tw-review-status{
-  border-color:rgba(65,157,194,.3);background:rgba(3,17,28,.48);color:#a9d2de;
-}
-html[data-theme="deep-blue"] .advisor-dialog .advisor-world-stance strong,
-html[data-theme="deep-blue"] .advisor-dialog .advisor-world-pill strong,
-html[data-theme="deep-blue"] .advisor-dialog .advisor-tw-review-status strong,
-html[data-theme="deep-blue"] .advisor-dialog .advisor-brief-status{
-  color:#f1fbff;
-}
-html[data-theme="deep-blue"] .advisor-dialog .advisor-world-quote{
-  border-top-color:rgba(65,157,194,.34);color:#effbff;text-shadow:0 0 10px rgba(63,190,232,.14);
-}
-html[data-theme="deep-blue"] .advisor-dialog .advisor-world-tab-btn{
-  border-color:rgba(185,149,255,.62);background:linear-gradient(180deg,#4f3275,#24143b);color:#eadbff;
-}
-html[data-theme="deep-blue"] .advisor-dialog .advisor-world-tab-btn:hover,
-html[data-theme="deep-blue"] .advisor-dialog .advisor-world-tab-btn:focus-visible{
-  border-color:#d1b7ff;background:linear-gradient(180deg,#70489d,#352052);filter:none;
-}
-html[data-theme="deep-blue"] .advisor-dialog .advisor-tw-review-meta,
-html[data-theme="deep-blue"] .advisor-dialog .advisor-brief-date,
-html[data-theme="deep-blue"] .advisor-dialog .advisor-long-report-date{color:#8bb9c8}
-html[data-theme="deep-blue"] .advisor-dialog .advisor-tw-review-section,
-html[data-theme="deep-blue"] .advisor-dialog .advisor-long-report-box,
-html[data-theme="deep-blue"] .advisor-dialog .advisor-brief-divider{border-color:rgba(65,157,194,.3)}
-html[data-theme="deep-blue"] .advisor-dialog .advisor-long-report{
-  border-color:rgba(65,157,194,.38);background:rgba(3,18,29,.58);
-}
-html[data-theme="deep-blue"] .advisor-dialog .advisor-long-report-title{color:#d8f7ff}
 
 /* 軍機處 > 戰情總匯報：與目前深藍網頁風格一致 */
 html[data-theme="deep-blue"] .overlay .panel.council-wide .battle-report-head,
@@ -6736,7 +6619,7 @@ function overlayClick(e){if(e.target===document.getElementById('overlay'))closeP
 function openWarRoomPanel(event,tab){
   if(event&&event.stopPropagation)event.stopPropagation();
   closeAdvisorAIStandalone();
-  closeAdvisorDialog();
+
   openPanel('finance','finance-roster');
 }
 
@@ -6798,7 +6681,7 @@ function openEmpireCardShortcut(event,panel,tab){
     return;
   }
   closeAdvisorAIStandalone();
-  closeAdvisorDialog();
+
   if(panel==='domestic')panel='finance';
   var openedNewPanel=currentPanel!==panel;
   if(openedNewPanel){
@@ -15765,7 +15648,7 @@ function renderWarRoomPanel(initialTab){
 
 function advisorWorldContentTarget(){
   if(currentPanel==='war-room')return document.getElementById('war-room-briefing-content');
-  return document.getElementById('advisor-world-slot')||document.getElementById('advisor-shortcut-panel');
+  return null;
 }
 function loadCouncilDashboard(){
   var args=arguments;
@@ -17108,71 +16991,12 @@ initAdvisorDuoVideoPlayback();
   </div>
 </div>
 
-<!-- ── 軍師問候對話框 ────────────────────────────────────────── -->
-<div class="advisor-overlay" id="advisor-overlay" onclick="advisorOverlayClick(event)">
-  <div class="advisor-wrap" id="advisor-wrap">
-    <img class="advisor-img" src="advisor-zhuge.png?v=20260906-advisor1" alt="諸葛亮軍師" loading="lazy" decoding="async" onclick="closeAdvisorDialog()">
-    <div class="advisor-dialog">
-      <button class="advisor-close" onclick="closeAdvisorDialog()">✕</button>
-       <div class="advisor-dialog-top-actions" aria-label="諸葛軍師工具">
-         <button class="advisor-dialog-tool" type="button" onclick="advisorAIOpenDatabaseSheet()" title="進入資料庫" aria-label="進入資料庫">📂</button>
-         <span class="advisor-dialog-tool-status" id="advisor-dialog-tool-status" aria-live="polite"></span>
-       </div>
-       <div class="advisor-date-slot" id="advisor-date-slot"></div>
-       <div class="advisor-world-slot" id="advisor-world-slot"></div>
-      <div class="advisor-btn-grid advisor-card-shortcuts-moved">
-        <section class="advisor-menu-section">
-          <button class="advisor-menu-toggle" type="button" onclick="toggleAdvisorMenuGroup(this)" aria-expanded="false"><span class="advisor-menu-mark">糧</span>糧倉<span class="advisor-menu-caret">▼</span></button>
-          <div class="advisor-btn-group">
-            <button class="advisor-btn" type="button" onclick="openEmpireCardShortcut(event,'finance','finance-accs')"><span class="advisor-btn-tag">庫</span>國庫現況</button>
-            <div class="advisor-btn-spacer" aria-hidden="true"></div>
-          </div>
-        </section>
-        <section class="advisor-menu-section">
-          <button class="advisor-menu-toggle" type="button" onclick="toggleAdvisorMenuGroup(this)" aria-expanded="false"><span class="advisor-menu-mark">財</span>財政<span class="advisor-menu-caret">▼</span></button>
-          <div class="advisor-btn-group">
-            <button class="advisor-btn" type="button" onclick="openEmpireCardShortcut(event,'finance','finance-accs')"><span class="advisor-btn-tag">庫</span>國庫現況</button>
-            <button class="advisor-btn" type="button" onclick="openEmpireCardShortcut(event,'finance','booking-form')"><span class="advisor-btn-tag">記</span>快速記帳</button>
-            <button class="advisor-btn" type="button" onclick="openEmpireCardShortcut(event,'finance','domestic-yearly')"><span class="advisor-btn-tag">年</span>年度財報</button>
-            <button class="advisor-btn" type="button" onclick="openEmpireCardShortcut(event,'finance','dividend-center')"><span class="advisor-btn-tag">股</span>持股與配息</button>
-          </div>
-        </section>
-        <section class="advisor-menu-section">
-          <button class="advisor-menu-toggle" type="button" onclick="toggleAdvisorMenuGroup(this)" aria-expanded="false"><span class="advisor-menu-mark">戰</span>戰情室<span class="advisor-menu-caret">▼</span></button>
-          <div class="advisor-btn-group">
-            <button class="advisor-btn" type="button" onclick="openWarRoomInNewTab(event)"><span class="advisor-btn-tag">戰</span>戰情室</button>
-          </div>
-        </section>
-        <section class="advisor-menu-section">
-          <button class="advisor-menu-toggle" type="button" onclick="toggleAdvisorMenuGroup(this)" aria-expanded="false"><span class="advisor-menu-mark">倉</span>太倉<span class="advisor-menu-caret">▼</span></button>
-          <div class="advisor-btn-group">
-            <button class="advisor-btn" type="button" onclick="openEmpireCardShortcut(event,'store','store-list')"><span class="advisor-btn-tag">物</span>物品總覽</button>
-            <button class="advisor-btn" type="button" onclick="openEmpireCardShortcut(event,'store','store-chronicle')"><span class="advisor-btn-tag">史</span>事件編年</button>
-            <button class="advisor-btn" type="button" onclick="openEmpireCardShortcut(event,'store','store-add')"><span class="advisor-btn-tag">記</span>新增記錄</button>
-          </div>
-        </section>
-        <section class="advisor-menu-section">
-          <button class="advisor-menu-toggle" type="button" onclick="toggleAdvisorMenuGroup(this)" aria-expanded="false"><span class="advisor-menu-mark">王</span>王府<span class="advisor-menu-caret">▼</span></button>
-          <div class="advisor-btn-group">
-            <button class="advisor-btn" type="button" onclick="openEmpireCardShortcut(event,'wall')"><span class="advisor-btn-tag">王</span>打開王府</button>
-            <div class="advisor-btn-spacer" aria-hidden="true"></div>
-          </div>
-        </section>
-        <div class="advisor-shortcut-panel" id="advisor-shortcut-panel"></div>
-      </div>
-    </div>
-  </div>
-</div>
-
 <script>
-// ══ Advisor Dialog ══════════════════════════════════════════
 function advisorAIStandalonePanel(){
   return document.getElementById('advisor-ai-standalone');
 }
 function advisorAIActivePanel(){
-  var standalone=advisorAIStandalonePanel();
-  if(standalone&&standalone.classList.contains('open'))return standalone;
-  return document.getElementById('advisor-shortcut-panel');
+  return advisorAIStandalonePanel();
 }
 function closeAdvisorAIStandalone(){
   var panel=advisorAIStandalonePanel();
@@ -17188,19 +17012,6 @@ function closeAdvisorAIStandalone(){
 function closeAdvisorAIActivePanel(){
   var standalone=advisorAIStandalonePanel();
   if(standalone&&standalone.classList.contains('open'))closeAdvisorAIStandalone();
-  else closeAdvisorShortcutPanel();
-}
-function mountAdvisorDateStatus(){
-  var slot=document.getElementById('advisor-date-slot');
-  var dateBox=document.getElementById('nav-date-display');
-  if(slot&&dateBox&&dateBox.parentNode!==slot)slot.appendChild(dateBox);
-}
-function openAdvisorDialog(){
-  closeAdvisorAIStandalone();
-  mountAdvisorDateStatus();
-  document.getElementById('advisor-overlay').classList.add('open');
-  advisorAIUpdateWebVerifyStatus();
-  openAdvisorWorldSituation(null,true);
 }
 function openAdvisorAIFromOrb(event){
   if(event&&event.stopPropagation)event.stopPropagation();
@@ -17210,39 +17021,10 @@ function openAdvisorAIFromOrb(event){
     closeAdvisorAIStandalone();
     return;
   }
-  closeAdvisorDialog();
+
   panel.classList.add('open');
   openAdvisorAI(panel);
 }
-function closeAdvisorDialog(){
-  document.getElementById('advisor-overlay').classList.remove('open');
-  toggleTodayAgenda(false);
-  closeAdvisorMenuGroups();
-  var world=document.getElementById('advisor-world-slot');
-  if(world)world.innerHTML='';
-  closeAdvisorShortcutPanel();
-}
-function advisorOverlayClick(e){
-  if(e.target===document.getElementById('advisor-overlay'))closeAdvisorDialog();
-}
-function closeAdvisorMenuGroups(){
-  document.querySelectorAll('.advisor-menu-section.is-open').forEach(function(section){
-    section.classList.remove('is-open');
-    var btn=section.querySelector('.advisor-menu-toggle');
-    if(btn)btn.setAttribute('aria-expanded','false');
-  });
-}
-function toggleAdvisorMenuGroup(btn){
-  var section=btn&&btn.closest('.advisor-menu-section');
-  if(!section)return;
-  var willOpen=!section.classList.contains('is-open');
-  closeAdvisorMenuGroups();
-  if(willOpen){
-    section.classList.add('is-open');
-    btn.setAttribute('aria-expanded','true');
-  }
-}
-
 function advisorWorldMarketRequest(){
   if(marketDashboardPromise)return marketDashboardPromise;
   marketDashboardPromise=apiGet({action:'marketDashboard'}).then(function(data){
@@ -18785,8 +18567,8 @@ function advisorAICommand(raw){
 }
 
 function advisorAISetMessage(text,type){
-  var msg=document.getElementById('advisor-ai-msg')||document.getElementById('advisor-shortcut-msg')||document.getElementById('advisor-dialog-tool-status');
-  if(msg){msg.textContent=text;msg.className=(msg.id==='advisor-dialog-tool-status'?'advisor-dialog-tool-status ':'advisor-shortcut-msg ')+(type||'');}
+  var msg=document.getElementById('advisor-ai-msg')||document.getElementById('advisor-shortcut-msg');
+  if(msg){msg.textContent=text;msg.className='advisor-shortcut-msg '+(type||'');}
 }
 
 function advisorAIResultHtml(title,lines){
@@ -19790,7 +19572,7 @@ async function submitAdvisorShortcut(kind,btn){
 }
 
 function advisorGo(panel, tab){
-  closeAdvisorDialog();
+
   // 開啟面板
   openPanel(panel);
   // 若需要切換到特定 tab，等面板渲染完再切換

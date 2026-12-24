@@ -23,7 +23,6 @@ const PRECACHE_URLS = [
   './command-center-mobile-20261220.avif?v=20261220-three-characters1',
   './characterAnimations.js?v=20261204-red-box3',
   './AnimatedCharacter.js?v=20261007-auto-loop-test1',
-  './advisor-zhuge.png',
   './pangtong.png',
   './bg-inkwash.png'
 ];

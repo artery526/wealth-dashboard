@@ -1,0 +1,9 @@
+{
+  "id": "2026-12-24-remove-zhuge-dialog-window",
+  "status": "in_progress",
+  "date": null,
+  "area": "帝國指揮所人物介面",
+  "summary": "移除舊諸葛軍師對話視窗及失效入口",
+  "details": "移除未再使用的諸葛軍師對話視窗、肖像預載與關聯入口；保留財政持股戰報仍使用的角色頭像資料。",
+  "platforms": ["website"]
+}

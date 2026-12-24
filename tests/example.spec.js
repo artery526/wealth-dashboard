@@ -1062,13 +1062,26 @@ test('battle brief panel renders with stable formatting', async ({ page }) => {
 
 test('main scene omits Zhuge while preserving the other NPC controls', async ({ page }) => {
   const zhugeRequests = [];
-  page.on('request', request => { if (request.url().includes('/諸葛亮/')) zhugeRequests.push(request.url()); });
+  page.on('request', request => {
+    if (request.url().includes('/諸葛亮/') || request.url().includes('advisor-zhuge.png')) zhugeRequests.push(request.url());
+  });
+  await page.addInitScript(() => {
+    localStorage.setItem('wealth_api_url', 'https://example.test/exec');
+    localStorage.setItem('wealth_write_token', 'fixture-only');
+    localStorage.setItem('wealth_web_verify_status', 'ok');
+    localStorage.setItem('wealth_web_verify_checked_at', String(Date.now()));
+    sessionStorage.setItem('wealth_web_session_token', 'fixture-session');
+  });
   await page.goto(dashboardUrl);
 
+  await expect(page.locator('#advisor-overlay')).toHaveCount(0);
   await expect(page.getByRole('button', { name: '諸葛亮，開啟角色面板' })).toHaveCount(0);
-  await expect(page.getByRole('button', { name: '龐統，開啟角色面板' })).toBeVisible();
+  const pangtong = page.getByRole('button', { name: '龐統，開啟角色面板' });
+  await expect(pangtong).toBeVisible();
   await expect(page.getByRole('button', { name: '陳群，開啟角色面板' })).toBeVisible();
   await expect(page.getByRole('button', { name: '滿寵，開啟角色面板' })).toBeVisible();
+  await pangtong.click();
+  await expect(page.locator('#advisor-ai-standalone')).toHaveClass(/open/);
   expect(zhugeRequests).toEqual([]);
 });
 test('standalone calendar interfaces are removed and agenda data is not prefetched', async ({ page }) => {
