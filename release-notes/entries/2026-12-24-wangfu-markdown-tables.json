@@ -1,0 +1,9 @@
+{
+  "id": "2026-12-24-wangfu-markdown-tables",
+  "status": "released",
+  "date": "2026-12-24",
+  "area": "王府",
+  "summary": "讓 GPT 管線表格貼入王府後呈現為表格",
+  "details": "文章檢視辨識標準 Markdown 管線表格與對齊分隔列，轉成可閱讀表格；修正頁面腳本跳脫，確保王府文章、月曆與時光長廊正常載入。儲存內容仍保留原始文字格式。",
+  "platforms": ["website", "nas"]
+}
