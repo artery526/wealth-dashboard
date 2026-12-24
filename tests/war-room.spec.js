@@ -24,32 +24,31 @@ async function prepareRoster(page) {
   return actions;
 }
 
-test('old Morning Brief URL opens the active roster without monitoring requests', async ({ page }) => {
+test('legacy War Room URL redirects to the Finance roster tab', async ({ page }) => {
   const actions = await prepareRoster(page);
-  await page.goto(`${warRoomUrl}?tab=war-briefing`);
-  await expect(page).toHaveURL(/tab=war-roster$/);
-  await expect(page.locator('.tabs button')).toHaveText(['部隊陣容']);
-  await expect(page.locator('#page-title')).toHaveText('部隊陣容');
-  await expect(page.locator('.roster-stats')).toBeVisible();
+  await page.goto(`${warRoomUrl}?tab=war-roster`);
+  await expect(page).toHaveURL(/index\.html\?panel=finance&tab=finance-roster$/);
+  await expect(page.locator('.finance-panel-tabs .ptab.active')).toHaveText('部隊陣容');
+  await expect(page.locator('#finance-roster-content .roster-stats')).toBeVisible();
   expect(actions).toContain('holdingsOverview');
   expect(actions).not.toContain('macroOverview');
   expect(actions).not.toContain('marketDashboard');
   expect(actions).not.toContain('advisorWorldBriefSnapshotRefresh');
   expect(actions).not.toContain('nasdaq100Valuation');
-  await expect(page.locator('#content')).not.toContainText('帝國晨報');
+  await expect(page.locator('#finance-roster-content')).not.toContainText('帝國晨報');
 });
 
-test('mobile roster fits the viewport and retains the home link', async ({ page }) => {
+test('mobile Finance menu includes roster and roster fits the viewport', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await prepareRoster(page);
-  await page.goto(warRoomUrl);
-  await expect(page.locator('.roster-stats')).toBeVisible();
-  await expect(page.getByRole('link', { name: '返回主城' })).toHaveAttribute('href', './');
+  await page.goto(`${mainUrl}?panel=finance&tab=finance-roster`);
+  await expect(page.locator('#finance-roster-content .roster-stats')).toBeVisible();
+  await expect(page.locator('.finance-tab-menu [data-panel-tab="finance-roster"]')).toHaveText('部隊陣容');
   const size = await page.locator('html').evaluate(el => ({ scrollWidth: el.scrollWidth, clientWidth: el.clientWidth }));
   expect(size.scrollWidth).toBeLessThanOrEqual(size.clientWidth);
 });
 
-test('main page opens War Room in a new tab at the roster', async ({ page }) => {
+test('main page opens the Finance roster in a new tab', async ({ page }) => {
   await page.goto(mainUrl);
   const result = await page.evaluate(() => {
     let opened;
@@ -59,7 +58,7 @@ test('main page opens War Room in a new tab at the roster', async ({ page }) => 
     window.open = oldOpen;
     return opened;
   });
-  expect(result).toEqual(['./war-room.html?tab=war-roster', '_blank', 'noopener']);
+  expect(result).toEqual(['./?panel=finance&tab=finance-roster', '_blank', 'noopener']);
 });
 
 test('main page blocks retired monitoring actions before any network request', async ({ page }) => {

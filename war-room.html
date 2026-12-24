@@ -1,26 +1,14 @@
 <!doctype html>
-<html lang="zh-TW" data-theme="deep-blue">
+<html lang="zh-TW">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#06131d">
-  <meta name="description" content="帝國指揮所獨立戰情室">
-  <title>戰情室｜帝國指揮所</title>
-  <link rel="stylesheet" href="./war-room.css?v=20261203.2">
-  <script defer src="./war-roster-module.js?v=20261218-retire-gldw1"></script>
-  <script defer src="./war-room-app.js?v=20261224.1"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="refresh" content="0;url=./index.html?panel=finance&amp;tab=finance-roster">
+  <title>部隊陣容已移至財政</title>
+  <script>location.replace('./index.html?panel=finance&tab=finance-roster');</script>
 </head>
 <body>
-  <main class="war-room" id="war-room">
-    <header class="topbar">
-      <div class="brand"><span class="brand-mark">諸</span><div><div class="eyebrow">EMPIRE · INTELLIGENCE</div><h1>諸葛軍師・戰情室</h1></div></div>
-      <div class="top-actions"><span id="connection-status" class="connection pending">連線準備中</span><a class="home-link" href="./">返回主城</a></div>
-    </header>
-    <nav class="tabs" aria-label="戰情室分頁">
-      <button type="button" data-tab="war-roster">部隊陣容</button>
-    </nav>
-    <section class="toolbar"><div id="page-title">部隊陣容</div><div id="freshness">讀取中…</div><button id="refresh-button" type="button" aria-label="重新整理目前分頁" title="重新整理">↻</button></section>
-    <section id="content" class="content" aria-live="polite"><div class="loading"><span class="spinner"></span> 正在整備戰情資料…</div></section>
-  </main>
+  <p>部隊陣容已移至財政分頁。</p>
+  <a href="./index.html?panel=finance&amp;tab=finance-roster">前往財政・部隊陣容</a>
 </body>
 </html>

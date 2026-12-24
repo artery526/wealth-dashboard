@@ -1,0 +1,9 @@
+{
+  "id": "2026-12-24-finance-move-war-roster",
+  "status": "in_progress",
+  "date": null,
+  "area": "財政",
+  "summary": "將戰情室部隊陣容移至財政分頁",
+  "details": "在財政加入延遲載入的部隊陣容分頁，沿用現有資料模組與快取；舊戰情室入口導向財政新位置。",
+  "platforms": ["website"]
+}

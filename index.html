@@ -6439,9 +6439,13 @@ function restoreRememberedWebAccess(){
 }
 function openWarRoomFromStandaloneRoute(){
   if(!isWarRoomStandalone()||!webVerifyIsAuthorized())return;
-  var requestedTab='war-roster';
-  try{requestedTab=new URLSearchParams(location.search).get('tab')||requestedTab;}catch(e){}
-  openPanel('war-room',requestedTab);
+  openPanel('finance','finance-roster');
+}
+function openFinanceRosterFromRoute(){
+  if(!webVerifyIsAuthorized())return;
+  var params;
+  try{params=new URLSearchParams(location.search);}catch(e){return;}
+  if(params.get('panel')==='finance'&&params.get('tab')==='finance-roster')openPanel('finance','finance-roster');
 }
 function setEmpireUnlockState(unlocked){
   try{
@@ -6450,6 +6454,7 @@ function setEmpireUnlockState(unlocked){
   }catch(e){}
   var cards=document.getElementById('empire-cards');
   if(cards){cards.classList.toggle('empire-unlocked',!!unlocked);cards.classList.toggle('empire-locked',!unlocked);}
+  if(unlocked&&typeof openFinanceRosterFromRoute==='function')window.setTimeout(openFinanceRosterFromRoute,0);
 }
 function isEmpireSessionUnlocked(){
   try{
@@ -6661,11 +6666,11 @@ async function saveCfg(){
 // ══════════════════════════════════════════
 function openPanel(key,initialTab){
   if(key==='council'){
-    key='war-room';
-    initialTab='war-roster';
+    key='finance';
+    initialTab='finance-roster';
   }
   if(key==='war-room'&&!isWarRoomStandalone()){
-    window.location.href='./war-room.html?tab='+encodeURIComponent(initialTab||'war-roster');
+    window.location.href='./?panel=finance&tab=finance-roster';
     return;
   }
   if(key==='wall'){
@@ -6730,13 +6735,9 @@ function overlayClick(e){if(e.target===document.getElementById('overlay'))closeP
 
 function openWarRoomPanel(event,tab){
   if(event&&event.stopPropagation)event.stopPropagation();
-  if(!isWarRoomStandalone()){
-    window.location.href='./war-room.html?tab='+encodeURIComponent(tab||'war-roster');
-    return;
-  }
   closeAdvisorAIStandalone();
   closeAdvisorDialog();
-  openPanel('war-room',tab||'war-roster');
+  openPanel('finance','finance-roster');
 }
 
 function openWarRoomInNewTab(event,tab){
@@ -6745,7 +6746,7 @@ function openWarRoomInNewTab(event,tab){
     openWarRoomPanel(null,tab);
     return;
   }
-  window.open('./war-room.html?tab='+encodeURIComponent(tab||'war-roster'),'_blank','noopener');
+  window.open('./?panel=finance&tab=finance-roster','_blank','noopener');
 }
 
 function isWarRoomStandalone(){
@@ -6991,6 +6992,7 @@ function switchTab(btn,key){
   }
   else if(key==='booking-form')initBookingForm();
   else if(key==='dividend-center')loadDividendCenterPanel();
+  else if(key==='finance-roster')loadFinanceRoster();
   else if(key==='domestic-yearly'){loadFinanceYearlyCategorySummary();loadDomesticYearly();}
   else if(key==='battle-brief')loadBattleBrief();
   else if(key==='war-roster')loadCouncilDashboard();
@@ -10138,19 +10140,66 @@ async function submitMedicalTarotRecord(e){
     setTarotStatus(err.message||'同步失敗','err');
   }
 }
+var financeRosterModulePromise=null;
+function ensureFinanceRosterModule(){
+  if(window.warRosterModule)return Promise.resolve(window.warRosterModule);
+  if(!financeRosterModulePromise){
+    if(!document.querySelector('link[data-finance-roster-styles]')){
+      var style=document.createElement('link');
+      style.rel='stylesheet';
+      style.href='./war-roster.css?v=20261224-finance-roster1';
+      style.setAttribute('data-finance-roster-styles','true');
+      document.head.appendChild(style);
+    }
+    financeRosterModulePromise=new Promise(function(resolve,reject){
+      var script=document.createElement('script');
+      script.src='./war-roster-module.js?v=20261224-finance-roster1';
+      script.async=true;
+      script.onload=function(){
+        if(!window.warRosterModule){reject(new Error('部隊陣容模組載入後未完成初始化'));return;}
+        resolve(window.warRosterModule);
+      };
+      script.onerror=function(){reject(new Error('部隊陣容模組載入失敗'));};
+      document.head.appendChild(script);
+    });
+  }
+  return financeRosterModulePromise;
+}
+function loadFinanceRoster(force){
+  var host=document.getElementById('finance-roster-content');
+  var freshness=document.getElementById('finance-roster-freshness');
+  if(!host)return Promise.resolve(null);
+  if(!API_URL){host.innerHTML=setupNotice();setFinanceCardStatus('err','尚未設定 API');return Promise.resolve(null);}
+  setFinanceCardStatus('pending','部隊陣容讀取中');
+  return ensureFinanceRosterModule().then(function(module){
+    return module.load(apiGet,!!force,function(value){
+      if(currentPanel==='finance'&&currentTab==='finance-roster'&&freshness){
+        freshness.textContent=value||'';
+        freshness.setAttribute('aria-label','部隊陣容資料新鮮度');
+      }
+    },function(message,status){
+      if(currentPanel==='finance'&&currentTab==='finance-roster')setFinanceCardStatus(status==='ok'?'ok':(status==='pending'?'pending':'err'),message);
+    },function(){return currentPanel==='finance'&&currentTab==='finance-roster'&&host.isConnected;},host);
+  }).catch(function(error){
+    if(currentPanel==='finance'&&currentTab==='finance-roster')setFinanceCardStatus('err',error.message||'部隊陣容讀取失敗');
+    return null;
+  });
+}
+
 function renderFinancePanel(initialTab){
   setPanelHead('⚱️','Finance · Treasury','財政');
   var panelExtra=document.getElementById('p-extra');
   if(panelExtra)panelExtra.innerHTML='';
   setEmpireCardApiPendingStatus('finance');
-  var financeTabs=['booking-form','finance-accs','domestic-yearly','dividend-center'];
+  var financeTabs=['booking-form','finance-accs','domestic-yearly','dividend-center','finance-roster'];
   var targetTab=financeTabs.indexOf(initialTab)>=0?initialTab:'booking-form';
   currentTab=targetTab;
   setFinancePanelTabs([
     {key:'booking-form',label:'快速記帳'},
     {key:'finance-accs',label:'國庫現況'},
     {key:'domestic-yearly',label:'年度財報'},
-    {key:'dividend-center',label:'持股與配息'}
+    {key:'dividend-center',label:'持股與配息'},
+    {key:'finance-roster',label:'部隊陣容'}
   ],targetTab);
   document.getElementById('p-body').innerHTML=`
     <div class="pane ${targetTab==='finance-accs'?'active':''}" id="pane-finance-accs">
@@ -10169,6 +10218,10 @@ function renderFinancePanel(initialTab){
       <div id="finance-dividend-freshness">${dataFreshnessHtml()}</div>
       <div id="dividend-center-content"><div class="skel-line skel"></div><div class="skel-line skel" style="width:80%"></div></div>
     </div>
+    <div class="pane ${targetTab==='finance-roster'?'active':''}" id="pane-finance-roster">
+      <div id="finance-roster-freshness" class="finance-roster-freshness" aria-label="部隊陣容資料新鮮度">尚未載入</div>
+      <div id="finance-roster-content"><div class="skel-line skel"></div><div class="skel-line skel" style="width:80%"></div></div>
+    </div>
     <div class="pane ${targetTab==='domestic-yearly'?'active':''}" id="pane-domestic-yearly">
       <div id="annual-month-category-summary"></div>
       <div class="api-bar">
@@ -10185,6 +10238,8 @@ function renderFinancePanel(initialTab){
     initBookingForm();
   }else if(targetTab==='dividend-center'){
     loadDividendCenterPanel();
+  }else if(targetTab==='finance-roster'){
+    loadFinanceRoster();
   }else if(targetTab==='domestic-yearly'){
     loadFinanceYearlyCategorySummary();
     loadDomesticYearly();
@@ -15705,7 +15760,7 @@ function renderCouncilPanel(initialTab){
 function renderWarRoomPanel(initialTab){
   setPanelHead('📜','STRATEGY · WAR ROOM','戰情室');
   setTabs([]);
-  document.getElementById('p-body').innerHTML='<div class="empty">戰情室已移至獨立頁面。<a href="./war-room.html?tab=war-roster">開啟部隊陣容</a></div>';
+  document.getElementById('p-body').innerHTML='<div class="empty">部隊陣容已移至財政分頁。<button type="button" onclick="openPanel(\'finance\',\'finance-roster\')">前往部隊陣容</button></div>';
 }
 
 function advisorWorldContentTarget(){
@@ -18511,7 +18566,7 @@ function advisorAIOpenTarget(text){
   if(key.indexOf('國庫')>=0)return {intent:'open',panel:'finance',tab:'finance-accs',label:'國庫現況'};
   if(key.indexOf('糧')>=0)return {intent:'open',panel:'finance',tab:'finance-accs',label:'國庫現況'};
   if(key.indexOf('年度財報')>=0||key.indexOf('財報')>=0)return {intent:'open',panel:'finance',tab:'domestic-yearly',label:'年度財報'};
-  if(key.indexOf('部隊陣容')>=0||key.indexOf('陣容')>=0)return {intent:'open',panel:'war-room',tab:'war-roster',label:'部隊陣容'};
+  if(key.indexOf('部隊陣容')>=0||key.indexOf('陣容')>=0)return {intent:'open',panel:'finance',tab:'finance-roster',label:'部隊陣容'};
   if(key.indexOf('戰情總匯報')>=0||key.indexOf('總匯報')>=0)return {intent:'open',panel:'war-room',tab:'war-roster',label:'部隊陣容'};
   if(key.indexOf('台灣總體經濟')>=0||key.indexOf('台灣總經')>=0)return {intent:'open',panel:'war-room',tab:'war-roster',label:'部隊陣容'};
   if(key.indexOf('市集')>=0||key.indexOf('市場')>=0)return {intent:'open',panel:'war-room',tab:'war-roster',label:'部隊陣容'};
@@ -18707,7 +18762,7 @@ function advisorAICommand(raw){
   if(compact.indexOf('提款')>=0&&amount>0)return {intent:'withdraw',amount:amount};
   if(compact.indexOf('年度財報')>=0)return {intent:'open',panel:'finance',tab:'domestic-yearly',label:'年度財報'};
   if(compact==='糧'||compact.indexOf('糧倉')>=0)return {intent:'open',panel:'finance',tab:'finance-accs',label:'國庫現況'};
-  if(compact.indexOf('部隊陣容')>=0||compact.indexOf('陣容')>=0)return {intent:'open',panel:'war-room',tab:'war-roster',label:'部隊陣容'};
+  if(compact.indexOf('部隊陣容')>=0||compact.indexOf('陣容')>=0)return {intent:'open',panel:'finance',tab:'finance-roster',label:'部隊陣容'};
   if(compact.indexOf('戰情總匯報')>=0||compact.indexOf('總匯報')>=0)return {intent:'open',panel:'war-room',tab:'war-roster',label:'部隊陣容'};
   if(compact.indexOf('台灣總體經濟')>=0||compact.indexOf('台灣總經')>=0)return {intent:'open',panel:'war-room',tab:'war-roster',label:'部隊陣容'};
   if(compact.indexOf('維持率')>=0)return {intent:'maintenance'};
