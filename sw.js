@@ -1,4 +1,4 @@
-const CACHE_NAME = 'empire-shell-v138';
+const CACHE_NAME = 'empire-shell-v139';
 
 // Keep the first offline-capable version deliberately small. The dashboard
 // already owns API caching in index.html; this cache is for the page shell.
@@ -16,11 +16,11 @@ const PRECACHE_URLS = [
   './public-tax-lookup.js',
   './war-room.html',
   './manifest.json',
-  './command-center-desktop-20261204.jpg?v=20261204-individual-stairs1',
-  './command-center-desktop-20261204.webp?v=20261204-individual-stairs1',
-  './command-center-mobile-20261204.jpg?v=20261204-mobile-garden1',
-  './command-center-mobile-20261204.webp?v=20261204-mobile-garden1',
-  './command-center-mobile-20261204.avif?v=20261204-mobile-garden1',
+  './command-center-desktop-20261220.jpg?v=20261220-three-characters1',
+  './command-center-desktop-20261220.webp?v=20261220-three-characters1',
+  './command-center-mobile-20261220.jpg?v=20261220-three-characters1',
+  './command-center-mobile-20261220.webp?v=20261220-three-characters1',
+  './command-center-mobile-20261220.avif?v=20261220-three-characters1',
   './characterAnimations.js?v=20261204-red-box3',
   './AnimatedCharacter.js?v=20261007-auto-loop-test1',
   './advisor-zhuge.png',
