@@ -69,14 +69,12 @@ test('QQQ missing or stale values never become valuation signals', () => {
     assert.equal(calculateQqq(data).premium, false);
   }
 });
-test('brief integrates valuation without making premium a systemic crisis', () => {
+test('valuation does not turn existing signals into systemic crisis', () => {
   const current = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Taipei' });
   const indicators = [ ['liquidityScore', 4], ['nfpPayrollChange', 162], ['adpEmploymentChange', 38], ['joltsOpenings', 7079], ['vix', 16] ].map(([code, value]) => ({ code, value }));
   const view = context.advisorWorldBuild({}, { indicators, valuations: { taiex: { ...baseline, dataDate: current } } });
-  assert.equal(view.sections.length, 6);
+  assert.equal(view.sections.length, 5);
   assert.equal(view.empireTone, 'watch');
-  assert.match(view.todayLine, /QQQ估值/);
-  assert.match(view.todayLine, /雙指標溢價/);
   const defense = context.advisorWorldBuild({}, { indicators: [...indicators.filter(row => row.code !== 'vix'), { code: 'vix', value: 35 }], valuations: { taiex: { ...baseline, dataDate: current } } });
   assert.equal(defense.empireTone, 'defense');
 });

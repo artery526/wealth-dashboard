@@ -59,7 +59,7 @@ test('link pocket is the first Store tab and the default Store page', async ({ p
   await page.evaluate(() => openPanel('store'));
   await expect(page.locator('#pane-store-link-pocket')).toHaveClass(/active/);
   await expect(page.locator('#panel-title-menu .panel-menu-item').first()).toContainText('連結便貼');
-  await expect(page.locator('#panel-title-menu .panel-menu-item')).toHaveText(['連結便貼', '事件編年', '物品總覽', '命盤總覽']);
+  await expect(page.locator('#panel-title-menu .panel-menu-item')).toHaveText(['連結便貼', '截圖分類', '事件編年', '物品總覽', '命盤總覽']);
 });
 
 test('link pocket form saves tags and summary and remains usable on a phone viewport', async ({ page }) => {

@@ -42,6 +42,6 @@ test('pledge cache and service worker shell versions are advanced', async () => 
   const html = fs.readFileSync(path.resolve(__dirname, '..', 'index.html'), 'utf8');
   const serviceWorker = fs.readFileSync(path.resolve(__dirname, '..', 'sw.js'), 'utf8');
   expect(html).toContain("var FINANCE_PLEDGE_CACHE_KEY='wealth_finance_pledge_v4'");
-  expect(html).toContain('sw.js?v=20261025-pledge-cache-refresh1');
-  expect(serviceWorker).toContain("const CACHE_NAME = 'empire-shell-v50'");
+  expect(html).toContain('sw.js?v=20261220-three-characters1');
+  expect(serviceWorker).toContain("const CACHE_NAME = 'empire-shell-v139'");
 });

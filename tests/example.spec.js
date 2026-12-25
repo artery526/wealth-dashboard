@@ -374,7 +374,7 @@ test('Pangtong holding settlement honors records whose estimated amount excludes
 test('Pangtong financial commands show a confirmation card before writing', async ({ page }) => {
   await page.goto(dashboardUrl);
   await page.evaluate(() => {
-    const panel = document.getElementById('advisor-shortcut-panel');
+    const panel = document.getElementById('advisor-ai-standalone');
     panel.innerHTML = '';
     advisorAIShowWriteConfirmation({
       intent: 'income',
@@ -384,10 +384,10 @@ test('Pangtong financial commands show a confirmation card before writing', asyn
       note: '龐統口令：兼職'
     });
   });
-  await expect(page.locator('#advisor-shortcut-panel')).toContainText('請確認財務操作');
-  await expect(page.locator('#advisor-shortcut-panel')).toContainText('收入來源：🪙副業兼職');
-  await expect(page.locator('#advisor-shortcut-panel').getByRole('button', { name: '取消' })).toBeVisible();
-  await expect(page.locator('#advisor-shortcut-panel').getByRole('button', { name: '確認記錄' })).toBeVisible();
+  await expect(page.locator('#advisor-ai-standalone')).toContainText('請確認財務操作');
+  await expect(page.locator('#advisor-ai-standalone')).toContainText('收入來源：🪙副業兼職');
+  await expect(page.locator('#advisor-ai-standalone').getByRole('button', { name: '取消' })).toBeVisible();
+  await expect(page.locator('#advisor-ai-standalone').getByRole('button', { name: '確認記錄' })).toBeVisible();
 });
 
 test('Pangtong quick transfer entry and transfer commands are removed', async ({ page }) => {
@@ -398,193 +398,6 @@ test('Pangtong quick transfer entry and transfer commands are removed', async ({
   }));
   expect(result.quickCommands).not.toContain('快速轉帳');
   expect(result.transferCommand.intent).toBe('unknown');
-});
-
-test('dividend calculator is the second holdings center tab and Pangtong routes there', async ({ page }) => {
-  await page.goto(dashboardUrl);
-  const result = await page.evaluate(() => {
-    const content = document.createElement('div');
-    content.id = 'dividend-center-content';
-    document.body.appendChild(content);
-    document.querySelectorAll('#web-login-overlay,.web-login-scroll').forEach(element => element.remove());
-    dividendCenterCache = { pending: [], holdingTradePending: [] };
-    dividendCenterView = 'pending';
-    content.innerHTML = renderDividendCenter(dividendCenterCache, true);
-    const pendingView = {
-      tabs: Array.from(content.querySelectorAll('.dividend-center-tab')).map(button => button.textContent.trim()),
-      hasHoldingEntry: !!content.querySelector('form[onsubmit="submitHoldingTradeEntry(event)"]'),
-      hasCalculator: !!content.querySelector('#advisor-div-calc-investment')
-    };
-    content.querySelector('.dividend-center-tab:nth-child(2)').click();
-    const calculatorView = {
-      hasCalculator: !!content.querySelector('#advisor-div-calc-investment'),
-      hasHoldingEntry: !!content.querySelector('form[onsubmit="submitHoldingTradeEntry(event)"]'),
-      title: content.querySelector('.advisor-shortcut-title')?.textContent.trim()
-    };
-    let route;
-    const originalOpenEmpireCardShortcut = openEmpireCardShortcut;
-    openEmpireCardShortcut = (...args) => { route = args; };
-    advisorAIOpenDividendCalculator();
-    openEmpireCardShortcut = originalOpenEmpireCardShortcut;
-    return { pendingView, calculatorView, route };
-  });
-  expect(result.pendingView).toEqual({
-    tabs: ['待入帳持股記錄', '🧮 配息試算', '📈 報酬試算'],
-    hasHoldingEntry: true,
-    hasCalculator: false
-  });
-  expect(result.calculatorView).toEqual({
-    hasCalculator: true,
-    hasHoldingEntry: false,
-    title: '🧮 配息試算'
-  });
-  expect(result.route).toEqual([null, 'finance', 'dividend-center']);
-});
-
-test('manual total return comparison calculates five entries without API or storage writes', async ({ page }) => {
-  await page.setViewportSize({ width: 360, height: 820 });
-  await page.goto(dashboardUrl);
-  await page.evaluate(() => {
-    const content = document.createElement('div');
-    content.id = 'dividend-center-content';
-    document.body.appendChild(content);
-    document.querySelectorAll('#web-login-overlay,.web-login-scroll').forEach(element => element.remove());
-    dividendCenterCache = { pending: [], holdingTradePending: [] };
-    dividendCenterView = 'pending';
-    manualReturnComparisonState = Array.from({ length: 5 }, () => ({ name: '', initialPrice: '', periodDividend: '', latestPrice: '', dividendFactor: '100' }));
-    content.innerHTML = renderDividendCenter(dividendCenterCache, true);
-    window.__manualReturnApiCalls = 0;
-    window.__manualReturnApiPosts = 0;
-    window.__manualReturnStorageWrites = 0;
-    apiGet = (...args) => { window.__manualReturnApiCalls++; return Promise.resolve({}); };
-    apiPost = (...args) => { window.__manualReturnApiPosts++; return Promise.resolve({}); };
-    const originalSetItem = Storage.prototype.setItem;
-    Storage.prototype.setItem = function (...args) {
-      window.__manualReturnStorageWrites++;
-      return originalSetItem.apply(this, args);
-    };
-  });
-  await page.waitForTimeout(1200);
-  await page.evaluate(() => { window.__manualReturnStorageWrites = 0; });
-  await page.locator('#dividend-center-content .dividend-center-tab').nth(2).click();
-  await expect(page.locator('.manual-return-card')).toHaveCount(5);
-  await page.locator('#manual-return-0-name').fill('QQQI');
-  await page.locator('#manual-return-0-initialPrice').fill('36.61');
-  await page.locator('#manual-return-0-periodDividend').fill('11.3836');
-  await page.locator('#manual-return-0-latestPrice').fill('53.62');
-  await page.locator('#manual-return-0-dividendFactor').fill('96.3');
-  await expect(page.locator('#manual-return-0-result')).toHaveText('+76.41%');
-  await page.locator('#manual-return-1-initialPrice').fill('100');
-  await page.locator('#manual-return-1-periodDividend').fill('10');
-  await page.locator('#manual-return-1-latestPrice').fill('105');
-  await page.locator('#manual-return-1-dividendFactor').fill('0');
-  await expect(page.locator('#manual-return-1-result')).toHaveText('+5.00%');
-  await page.evaluate(() => {
-    setDividendCenterView('calculator');
-    setDividendCenterView('return-comparison');
-  });
-  await expect(page.locator('#manual-return-0-result')).toHaveText('+76.41%');
-  const layoutAndSideEffects = await page.evaluate(() => ({
-    viewport: window.innerWidth,
-    documentWidth: document.documentElement.scrollWidth,
-    apiCalls: window.__manualReturnApiCalls,
-    apiPosts: window.__manualReturnApiPosts,
-    storageWrites: window.__manualReturnStorageWrites
-  }));
-  expect(layoutAndSideEffects.documentWidth).toBeLessThanOrEqual(layoutAndSideEffects.viewport);
-  expect(layoutAndSideEffects.apiCalls).toBe(0);
-  expect(layoutAndSideEffects.apiPosts).toBe(0);
-  expect(layoutAndSideEffects.storageWrites).toBe(0);
-  await page.getByRole('button', { name: '清空五組' }).click();
-  await expect(page.locator('#manual-return-0-result')).toHaveText('—');
-  await expect(page.locator('#manual-return-4-dividendFactor')).toHaveValue('100');
-});
-
-test('manual return comparison uses aligned desktop columns and keeps mobile cards', async ({ page }) => {
-  await page.setViewportSize({ width: 1280, height: 900 });
-  await page.goto(dashboardUrl);
-  await page.evaluate(() => {
-    document.querySelectorAll('#web-login-overlay,.web-login-scroll').forEach(element => element.remove());
-    const host = document.createElement('div');
-    host.id = 'dividend-center-content';
-    host.style.width = '100%';
-    document.body.appendChild(host);
-    manualReturnComparisonState = Array.from({ length: 5 }, () => ({ name: '', initialPrice: '', periodDividend: '', latestPrice: '', dividendFactor: '100' }));
-    host.innerHTML = renderManualReturnComparisonPanel();
-  });
-  await expect(page.locator('.manual-return-table-head [role="columnheader"]')).toHaveText([
-    '標的名稱', '初始股價', '期間總配息', '最新股價', '退稅實拿比例%', '總報酬率'
-  ]);
-  await expect(page.locator('.manual-return-card')).toHaveCount(5);
-  const desktop = await page.locator('.manual-return-card').first().evaluate(element => ({
-    columns: getComputedStyle(element).gridTemplateColumns.split(' ').length,
-    horizontalScroll: element.closest('.manual-return-table-wrap').scrollWidth > element.closest('.manual-return-table-wrap').clientWidth
-  }));
-  expect(desktop.columns).toBe(6);
-  expect(desktop.horizontalScroll).toBe(false);
-
-  await page.setViewportSize({ width: 390, height: 844 });
-  const mobile = await page.evaluate(() => ({
-    headerDisplay: getComputedStyle(document.querySelector('.manual-return-table-head')).display,
-    cardColumns: getComputedStyle(document.querySelector('.manual-return-card')).gridTemplateColumns.split(' ').length,
-    labelVisible: getComputedStyle(document.querySelector('.manual-return-field label')).position === 'static',
-    documentWidth: document.documentElement.scrollWidth,
-    viewport: window.innerWidth
-  }));
-  expect(mobile.headerDisplay).toBe('none');
-  expect(mobile.cardColumns).toBe(2);
-  expect(mobile.labelVisible).toBe(true);
-  expect(mobile.documentWidth).toBeLessThanOrEqual(mobile.viewport);
-});
-
-test('manual return comparison stores and restores only on explicit user action', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto(dashboardUrl);
-  await page.evaluate(() => {
-    document.querySelectorAll('#web-login-overlay,.web-login-scroll').forEach(element => element.remove());
-    const host = document.createElement('div'); host.id = 'dividend-center-content'; document.body.appendChild(host);
-    dividendCenterCache = { pending: [], holdingTradePending: [] };
-    dividendCenterView = 'return-comparison';
-    manualReturnComparisonState = Array.from({ length: 5 }, () => ({ name: '', initialPrice: '', periodDividend: '', latestPrice: '', dividendFactor: '100' }));
-    manualReturnPeriodState = { startDate: '', endDate: '2026-10-19' };
-    manualReturnActiveSetId = '';
-    manualReturnSavedSets = [];
-    host.innerHTML = renderDividendCenter(dividendCenterCache, true);
-    let requests = [];
-    apiPostJson = async body => {
-      requests.push(body);
-      if (body.action === 'returnComparisonSets') return { sets: [{ id: 'existing-group', name: 'QQQI', startDate: '2026-04-22', endDate: '2026-10-19', rows: [{ name: 'QQQI', initialPrice: '36.61', periodDividend: '11.3836', latestPrice: '53.62', dividendFactor: '96.3' }] }] };
-      if (body.action === 'returnComparisonDelete') return { deleted: true };
-      return { id: body.setId || 'new-group', name: 'saved', startDate: body.startDate, endDate: body.endDate, savedAt: '2026-10-19T00:00:00.000Z' };
-    };
-    window.__returnRequests = () => requests;
-  });
-  await expect(page.locator('#manual-return-end-date')).toHaveValue('2026-10-19');
-  expect(await page.evaluate(() => window.__returnRequests().length)).toBe(0);
-  await page.getByRole('button', { name: '載入已存比較' }).click();
-  await expect(page.locator('.manual-return-saved-row')).toHaveCount(1);
-  await page.getByRole('button', { name: '收起比較組（1）' }).click();
-  await expect(page.locator('#manual-return-saved-list')).toBeHidden();
-  await expect(page.locator('.manual-return-table-wrap')).toBeVisible();
-  await page.getByRole('button', { name: '展開比較組（1）' }).click();
-  await expect(page.locator('#manual-return-saved-list')).toBeVisible();
-  await page.getByRole('button', { name: '還原' }).click();
-  await expect(page.locator('#manual-return-start-date')).toHaveValue('2026-04-22');
-  await expect(page.locator('#manual-return-0-name')).toHaveValue('QQQI');
-  await expect(page.locator('#manual-return-0-result')).toHaveText('+76.41%');
-  await expect(page.getByRole('button', { name: '更新比較組' })).toBeVisible();
-  await page.getByRole('button', { name: '更新比較組' }).click();
-  await expect.poll(async () => page.evaluate(() => window.__returnRequests().length)).toBe(2);
-  expect(await page.evaluate(() => window.__returnRequests()[1].setId)).toBe('existing-group');
-  await page.getByRole('button', { name: '另存新組' }).click();
-  await expect.poll(async () => page.evaluate(() => window.__returnRequests().length)).toBe(3);
-  expect(await page.evaluate(() => window.__returnRequests()[2].setId || '')).toBe('');
-  page.once('dialog', dialog => dialog.accept());
-  await page.locator('.manual-return-saved-row').nth(1).getByRole('button', { name: '刪除' }).click();
-  await expect.poll(async () => page.evaluate(() => window.__returnRequests().length)).toBe(4);
-  expect(await page.evaluate(() => window.__returnRequests()[3].setId)).toBe('existing-group');
-  const actions = await page.evaluate(() => window.__returnRequests().map(request => request.action));
-  expect(actions).toEqual(['returnComparisonSets', 'returnComparisonSave', 'returnComparisonSave', 'returnComparisonDelete']);
 });
 
 test('Pangtong income dropdown builds a fixed Stock income command', async ({ page }) => {
@@ -616,25 +429,6 @@ test('00998A is available in finance stock booking options', async ({ page }) =>
   expect(result.stockDefault).toBe(true);
   expect(result.dividendDefault).toBe(true);
   expect(result.apiList).toEqual([{ value: '🪙00998A', label: '🪙00998A' }]);
-});
-
-test('dividend calculator fills shares from investment and price', async ({ page }) => {
-  await page.goto(dashboardUrl);
-  const result = await page.evaluate(() => {
-    const content = document.createElement('div');
-    content.innerHTML = renderDividendCalculatorPanel();
-    document.body.appendChild(content);
-    document.getElementById('advisor-div-calc-investment').value = '400000';
-    document.getElementById('advisor-div-calc-price').value = '56.02';
-    document.getElementById('advisor-div-calc-rate').value = '0.48';
-    advisorDividendCalcUpdate();
-    return {
-      inputShares: document.getElementById('advisor-div-calc-shares').value,
-      resultShares: document.getElementById('advisor-div-calc-shares-result').textContent
-    };
-  });
-  expect(result.inputShares).toBe('7140');
-  expect(result.resultShares).toBe('7,140 股');
 });
 
 test('mobile dividend picker stays inside the viewport and scrolls internally', async ({ page }) => {
@@ -703,7 +497,7 @@ test('treasury renders fresh cache immediately and revalidates in the background
   expect(result.cacheVisibleBeforeRefresh).toBe(true);
   expect(result.freshVisibleAfterRefresh).toBe(true);
   expect(result.fullMonthVisible).toBe(true);
-  expect(result.calls.sort()).toEqual(['accounts', 'assetSnapshot', 'bills', 'monthly']);
+  expect(result.calls.sort()).toEqual(['accounts', 'assetSnapshot', 'bills', 'holdingsOverview', 'monthly']);
 });
 
 test('treasury keeps the last valid monthly totals when monthly API refresh fails', async ({ page }) => {
@@ -862,7 +656,7 @@ test('a new ledger entry is allowed after a different previous entry was confirm
 test('Pangtong quick expense shares the finance booking queue', async ({ page }) => {
   await page.goto(dashboardUrl);
   const result = await page.evaluate(() => {
-    const panel = document.getElementById('advisor-shortcut-panel');
+    const panel = document.getElementById('advisor-ai-standalone');
     bookingWriteQueue.length = 0;
     openAdvisorAI(panel);
     const queue = panel.querySelector('[data-booking-queue-content]');
@@ -871,7 +665,7 @@ test('Pangtong quick expense shares the finance booking queue', async ({ page })
     bookingQueueUpdate(id, 'success', '');
     return { pending, recorded: queue.textContent };
   });
-  expect(result.pending).toContain('待同步');
+  expect(result.pending).toContain('寫入中');
   expect(result.pending).toContain('🍽️外食餐飲');
   expect(result.recorded).toContain('已記錄');
 });
@@ -1128,30 +922,7 @@ test('remembered Pangtong verification restores the empire without blocking re-v
     };
   });
 
-  expect(result).toEqual({ authorizedDuringRestore: true, authorized: true, unlocked: true, status: 'ok', verifyCalls: 0 });
-});
-
-test('battle brief no longer renders the retired army allocation snapshot', async ({ page }) => {
-  await page.goto(dashboardUrl);
-
-  const result = await page.evaluate(() => {
-    const cache = {
-      heroes: [{ symbol: 'QQQI', assetName: 'QQQI', heroName: 'QQQI', enabled: true, sortOrder: 1 }],
-      holdings: [{ symbol: 'QQQI', name: 'QQQI', cost: 100, marketValue: 110 }],
-      cachedAt: Date.now()
-    };
-    localStorage.setItem('wealth_council_roster_v1', JSON.stringify(cache));
-    councilDashboardCache = null;
-    const battle = document.createElement('div');
-    document.body.appendChild(battle);
-    renderBattleBrief({ summary: {}, funds: [], market: [], holdings: [], etfHoldingChange: {} }, battle);
-    return {
-      title: battle.querySelector('.foodhouse-roster-title')?.textContent || '',
-      hasArmyAllocation: !!battle.querySelector('.battle-council-roster-section')
-    };
-  });
-
-  expect(result).toEqual({ title: '', hasArmyAllocation: false });
+  expect(result).toEqual({ authorizedDuringRestore: true, authorized: true, unlocked: true, status: 'ok', verifyCalls: 1 });
 });
 
 test('council roster shows the cached roster before refreshing', async ({ page }) => {
@@ -1287,35 +1058,6 @@ test('council roster falls back to NAS when Google Sheet holdings cannot be read
   expect(result).toEqual({ source: 'NAS', holdingsLoaded: true, symbol: 'QQQI' });
 });
 
-test('council holding avatars render static first and lazy-load video on click', async ({ page }) => {
-  await page.goto(dashboardUrl);
-
-  const result = await page.evaluate(() => {
-    const host = document.createElement('div');
-    document.body.appendChild(host);
-    const row = {
-      symbol: 'MLPI',
-      heroName: 'MLPI',
-      holding: { symbol: 'MLPI', name: 'MLPI', cost: 100, marketValue: 110, price: 10, avgCost: 9, totalReturn: 10 }
-    };
-    host.innerHTML = renderHeroCard(row, 100);
-    const visual = host.querySelector('.hero-visual');
-    const before = { image: !!visual.querySelector('img'), video: !!visual.querySelector('video'), loop: visual.querySelector('video')?.loop || false, videoSrc: visual.querySelector('video')?.getAttribute('src') || '', source: visual.querySelector('img')?.getAttribute('src') || '' };
-    visual.click();
-    const after = { image: !!visual.querySelector('img'), video: !!visual.querySelector('video'), videoSrc: visual.querySelector('video')?.getAttribute('src') || '', active: visual.classList.contains('video-active') };
-    return { before, after };
-  });
-
-  expect(result.before.image).toBeTruthy();
-  expect(result.before.video).toBeTruthy();
-  expect(result.before.loop).toBeFalsy();
-  expect(result.before.videoSrc).toBe('');
-  expect(result.before.source).toContain('武將資料/MLPI.webp?v=20260919-roster-webp1');
-  expect(result.after.video).toBeTruthy();
-  expect(result.after.videoSrc).toContain('部隊陣容/MLPI.mp4?v=20260920-roster-video1');
-  expect(result.after.active).toBeTruthy();
-});
-
 test('home scene characters begin looping actions without being clicked', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto(dashboardUrl);
@@ -1332,6 +1074,7 @@ test('home scene characters begin looping actions without being clicked', async 
 
 test('council holding static portraits follow the filenames in 武將資料', async ({ page }) => {
   await page.goto(dashboardUrl);
+  await page.evaluate(() => ensureMilitaryModule());
 
   const result = await page.evaluate(() => {
     const host = document.createElement('div');
@@ -1345,19 +1088,20 @@ test('council holding static portraits follow the filenames in 武將資料', as
     return [...host.querySelectorAll('.hero-visual')].map(el => ({
       hasStatic: !!el.querySelector('img'),
       staticSource: el.querySelector('img')?.getAttribute('src') || '',
-      videoSource: el.querySelector('video')?.dataset.src || ''
+      hasVideo: !!el.querySelector('video')
     }));
   });
 
   expect(result).toEqual([
-    { hasStatic: true, staticSource: './武將資料/QQQI.webp?v=20260919-roster-webp1', videoSource: './部隊陣容/QQQI.mp4?v=20260920-roster-video1' },
-    { hasStatic: true, staticSource: './武將資料/%E5%9C%8B%E6%B3%B0%E9%AB%98%E8%82%A1%E6%81%AFB.webp?v=20260919-roster-webp1', videoSource: './部隊陣容/%E5%9C%8B%E6%B3%B0%E9%AB%98%E8%82%A1%E6%81%AFB.mp4?v=20260920-roster-video1' },
-    { hasStatic: true, staticSource: './武將資料/00997A.webp?v=20260919-roster-webp1', videoSource: './部隊陣容/997A.mp4?v=20260920-roster-video1' }
+    { hasStatic: true, staticSource: './武將資料/QQQI.webp?v=20260919-roster-webp1', hasVideo: false },
+    { hasStatic: true, staticSource: './武將資料/%E5%9C%8B%E6%B3%B0%E9%AB%98%E8%82%A1%E6%81%AFB.webp?v=20260919-roster-webp1', hasVideo: false },
+    { hasStatic: true, staticSource: './武將資料/00997A.webp?v=20260919-roster-webp1', hasVideo: false }
   ]);
 });
 
-test('council cards move market value and cost into the former skill area', async ({ page }) => {
+test('council cards show market value and cost in troop resources', async ({ page }) => {
   await page.goto(dashboardUrl);
+  await page.evaluate(() => ensureMilitaryModule());
 
   const result = await page.evaluate(() => {
     const host = document.createElement('div');
@@ -1368,24 +1112,25 @@ test('council cards move market value and cost into the former skill area', asyn
       holding: { symbol: '00997A', name: '00997A', cost: 100, marketValue: 120, price: 12, avgCost: 10, totalReturn: 20 }
     }, 100);
     const card = host.querySelector('.hero-card');
-    const formerSkillArea = card.querySelector('.hero-effect');
-    const metrics = card.querySelector('.hero-metrics-panel');
+    const market = card.querySelector('.troop-resource.market');
+    const cost = [...card.querySelectorAll('.troop-resource')].find(item => item.textContent.includes('軍團總糧草'));
     return {
-      hasSkillText: card.textContent.includes('武將技能') || card.textContent.includes('尚未設定 UI 特效'),
-      capitalArea: formerSkillArea?.textContent || '',
-      lowerMetrics: metrics?.textContent || ''
+      hasRetiredSkillArea: !!card.querySelector('.hero-effect'),
+      marketText: market?.textContent || '',
+      costText: cost?.textContent || ''
     };
   });
 
-  expect(result.hasSkillText).toBeFalsy();
-  expect(result.capitalArea).toContain('市值');
-  expect(result.capitalArea).toContain('成本');
-  expect(result.lowerMetrics).not.toContain('市值');
-  expect(result.lowerMetrics).not.toContain('成本');
+  expect(result.hasRetiredSkillArea).toBeFalsy();
+  expect(result.marketText).toContain('軍團總戰力');
+  expect(result.marketText).toContain('120');
+  expect(result.costText).toContain('軍團總糧草');
+  expect(result.costText).toContain('100');
 });
 
-test('council card keeps symbol, yield and return on the first line without duplicate unassigned name', async ({ page }) => {
+test('council card shows symbol and return without a fallback name', async ({ page }) => {
   await page.goto(dashboardUrl);
+  await page.evaluate(() => ensureMilitaryModule());
 
   const result = await page.evaluate(() => {
     const host = document.createElement('div');
@@ -1397,16 +1142,14 @@ test('council card keeps symbol, yield and return on the first line without dupl
     }, 100);
     const card = host.querySelector('.hero-card');
     return {
-      symbolLine: card.querySelector('.hero-symbol')?.textContent || '',
-      hasDuplicateNameLine: !!card.querySelector('.hero-name'),
+      symbolLine: card.querySelector('.troop-number')?.textContent || '',
+      returnText: card.querySelector('.troop-health-value')?.textContent || '',
       hasUnassignedText: card.textContent.includes('未編制')
     };
   });
 
   expect(result.symbolLine).toContain('QQQI');
-  expect(result.symbolLine).toContain('🟡');
-  expect(result.symbolLine).toContain('+$20');
-  expect(result.hasDuplicateNameLine).toBeFalsy();
+  expect(result.returnText).toContain('+$20');
   expect(result.hasUnassignedText).toBeFalsy();
 });
 
