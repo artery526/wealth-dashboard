@@ -4592,6 +4592,7 @@ html[data-theme="deep-blue"] .overlay .panel.council-wide .taiwan-macro-empty{bo
 .quick-notes-trigger{display:grid;place-items:center;width:clamp(38px,4vw,48px);height:clamp(38px,4vw,48px);padding:0;border:1px solid rgba(255,226,151,.9);border-radius:50%;background:linear-gradient(145deg,rgba(88,56,17,.98),rgba(35,23,9,.98));color:#fff0bd;font-size:22px;line-height:1;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.58),0 0 13px rgba(232,192,80,.28);text-decoration:none}
 .quick-notes-trigger:hover,.quick-notes-trigger:focus-visible{transform:scale(1.08);border-color:#fff1bf;outline:2px solid rgba(255,233,166,.72);outline-offset:2px}
 .quick-notes-overlay{position:fixed;z-index:10050;inset:0;display:grid;place-items:center;padding:16px;background:rgba(0,0,0,.72)}
+.quick-notes-overlay[hidden]{display:none}
 .quick-notes-dialog{width:min(620px,100%);max-height:min(82vh,760px);display:flex;flex-direction:column;overflow:hidden;border:1px solid rgba(232,192,80,.72);border-radius:14px;background:linear-gradient(155deg,#172433,#09121d);color:#f7ecc9;box-shadow:0 22px 70px rgba(0,0,0,.65)}
 .quick-notes-head,.quick-notes-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border-bottom:1px solid rgba(232,192,80,.2)}
 .quick-notes-head h2{margin:0;color:#ffe6a2;font:900 19px/1.3 var(--serif)}
@@ -4617,6 +4618,14 @@ html[data-theme="deep-blue"] .overlay .panel.council-wide .taiwan-macro-empty{bo
 .quick-notes-button:hover,.quick-notes-button:focus-visible{border-color:#ffe6a2;outline:none;filter:brightness(1.15)}
 .quick-notes-button.danger{border-color:rgba(255,122,122,.48);color:#ffc6bd}
 .quick-notes-error{color:#ffb7a9!important}
+.pangtong-download-form{display:grid;gap:10px;padding:16px}
+.pangtong-download-form label{font:800 13px/1.4 var(--sans);color:#ffe6a2}
+.pangtong-download-input{width:100%;box-sizing:border-box;padding:11px 12px;border:1px solid rgba(232,192,80,.42);border-radius:8px;background:#0b1521;color:#fff5d8;font:600 14px/1.5 var(--sans)}
+.pangtong-download-input:focus{outline:2px solid rgba(232,192,80,.48);border-color:#e8c050}
+.pangtong-download-help,.pangtong-download-state{margin:0;color:#c7d2df;font:600 12px/1.55 var(--sans)}
+.pangtong-download-state:empty{display:none}
+.pangtong-download-state.is-error{color:#ffb7a9}
+.pangtong-download-submit{justify-self:end;padding:8px 13px;border:1px solid rgba(232,192,80,.62);border-radius:7px;background:linear-gradient(145deg,#4b3718,#251a0b);color:#ffe6a2;font:800 13px/1.3 var(--sans);cursor:pointer}
 @media(max-width:520px){.quick-notes-overlay{padding:8px}.quick-notes-dialog{max-height:90vh}.quick-notes-head,.quick-notes-foot{padding:11px 12px}.quick-notes-list{padding:10px}}
 .scene-widget-dock{position:absolute;z-index:7;top:18px;left:18px;right:18px;width:auto;display:grid;grid-template-columns:repeat(2,minmax(0,216px));justify-content:space-between;gap:8px;align-items:start;transition:top .2s ease,left .2s ease,right .2s ease,width .2s ease}
 .scene-widget-dock.calendar-expanded{left:18px;right:auto;width:min(440px,calc(100% - 36px))}
@@ -20404,6 +20413,19 @@ function mpmRender(records){
   var status=document.getElementById('npc-web-scene-status');
   if(!mount)return;
   var scriptPromises=window.__empireNpcScriptPromises||(window.__empireNpcScriptPromises={});
+  window.pangtongMediaDownloadInfo=function(raw){
+    var url;
+    try{url=new URL(String(raw||'').trim());}catch(e){return null;}
+    if(url.protocol!=='https:'&&url.protocol!=='http:')return null;
+    var host=url.hostname.toLowerCase().replace(/^www\./,'');
+    function isDomain(domain){return host===domain||host.endsWith('.'+domain);}
+    if(isDomain('tiktok.com'))return {platform:'抖音',url:'https://tiksave.io/zh-tw'};
+    if(isDomain('facebook.com')||isDomain('fb.watch'))return {platform:'Facebook',url:'https://fdownloader.net/zh-tw'};
+    if(isDomain('threads.com')||isDomain('threads.net'))return {platform:'Threads',url:'https://www.threadsdownloader.com/zh'};
+    if(isDomain('youtube.com')||isDomain('youtu.be'))return {platform:'YouTube',url:'https://vd6s.net/zh-tw4/'};
+    if(isDomain('x.com')||isDomain('twitter.com'))return {platform:'Twitter (X)',url:'https://snapany.com/zh-Hant/twitter'};
+    return null;
+  };
   function loadScript(src){
     if(scriptPromises[src])return scriptPromises[src];
     scriptPromises[src]=new Promise(function(resolve,reject){
@@ -20472,7 +20494,27 @@ function mpmRender(records){
     var linkPocketTrigger=document.createElement('button');linkPocketTrigger.type='button';linkPocketTrigger.className='quick-notes-trigger';linkPocketTrigger.textContent='🔗';
     linkPocketTrigger.setAttribute('aria-label','開啟太倉連結便貼');linkPocketTrigger.title='太倉連結便貼';
     linkPocketTrigger.addEventListener('click',function(){openPanel('store','store-link-pocket');});
-    dock.append(trigger,linkPocketTrigger);mount.append(wallTrigger,pinnedTrigger,dock);
+    var downloadTrigger=document.createElement('button');downloadTrigger.type='button';downloadTrigger.className='quick-notes-trigger pangtong-download-trigger';downloadTrigger.textContent='⤓';
+    downloadTrigger.setAttribute('aria-label','開啟影音下載站');downloadTrigger.title='影音下載站';downloadTrigger.setAttribute('aria-haspopup','dialog');
+    var downloadOverlay=document.createElement('div');downloadOverlay.className='quick-notes-overlay pangtong-download-overlay';downloadOverlay.hidden=true;
+    downloadOverlay.innerHTML='<section class="quick-notes-dialog pangtong-download-dialog" role="dialog" aria-modal="true" aria-labelledby="pangtong-download-title"><header class="quick-notes-head"><h2 id="pangtong-download-title">影音下載站</h2><button class="quick-notes-button icon" type="button" data-download-close aria-label="關閉">×</button></header><form class="pangtong-download-form"><label for="pangtong-download-url">貼上影音連結</label><input class="pangtong-download-input" id="pangtong-download-url" type="url" inputmode="url" autocomplete="url" placeholder="TikTok、Facebook、Threads、YouTube 或 X" required><p class="pangtong-download-help">會自動辨識平台、複製連結並開啟對應下載站。</p><p class="pangtong-download-state" role="status" aria-live="polite"></p><button class="pangtong-download-submit" type="submit">開啟下載站</button></form></section>';
+    var downloadInput=downloadOverlay.querySelector('.pangtong-download-input');
+    var downloadState=downloadOverlay.querySelector('.pangtong-download-state');
+    function closeDownloadDialog(){downloadOverlay.hidden=true;downloadState.textContent='';downloadState.classList.remove('is-error');downloadTrigger.focus();}
+    function setDownloadState(message,isError){downloadState.textContent=message;downloadState.classList.toggle('is-error',!!isError);}
+    downloadTrigger.addEventListener('click',function(){downloadOverlay.hidden=false;setDownloadState('');downloadInput.focus();});
+    downloadOverlay.querySelector('[data-download-close]').addEventListener('click',closeDownloadDialog);
+    downloadOverlay.addEventListener('click',function(event){if(event.target===downloadOverlay)closeDownloadDialog();});
+    downloadOverlay.querySelector('form').addEventListener('submit',function(event){
+      event.preventDefault();
+      var source=downloadInput.value.trim(),info=window.pangtongMediaDownloadInfo(source);
+      if(!info){setDownloadState('這不是支援的平台連結，請貼上 TikTok、Facebook、Threads、YouTube 或 X 網址。',true);downloadInput.focus();return;}
+      window.open(info.url,'_blank','noopener,noreferrer');
+      var copied=navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(source):Promise.reject(new Error('clipboard unavailable'));
+      copied.then(function(){setDownloadState('已開啟 '+info.platform+' 下載站，來源連結也已複製，請在新分頁貼上。',false);}).catch(function(){downloadInput.select();setDownloadState('已開啟 '+info.platform+' 下載站；來源連結已選取，請複製後貼上。',false);});
+    });
+    downloadOverlay.addEventListener('keydown',function(event){if(event.key==='Escape'){event.preventDefault();closeDownloadDialog();}});
+    dock.append(trigger,linkPocketTrigger,downloadTrigger);mount.append(wallTrigger,pinnedTrigger,dock,downloadOverlay);
     function position(){
       var stage=mount.getBoundingClientRect(),rect=pangtong.button.getBoundingClientRect();
       var width=dock.offsetWidth||98,height=dock.offsetHeight||44,gap=6;
