@@ -20497,11 +20497,18 @@ function mpmRender(records){
     var downloadTrigger=document.createElement('button');downloadTrigger.type='button';downloadTrigger.className='quick-notes-trigger pangtong-download-trigger';downloadTrigger.textContent='⤓';
     downloadTrigger.setAttribute('aria-label','開啟影音下載站');downloadTrigger.title='影音下載站';downloadTrigger.setAttribute('aria-haspopup','dialog');
     var downloadOverlay=document.createElement('div');downloadOverlay.className='quick-notes-overlay pangtong-download-overlay';downloadOverlay.hidden=true;
-    downloadOverlay.innerHTML='<section class="quick-notes-dialog pangtong-download-dialog" role="dialog" aria-modal="true" aria-labelledby="pangtong-download-title"><header class="quick-notes-head"><h2 id="pangtong-download-title">影音下載站</h2><button class="quick-notes-button icon" type="button" data-download-close aria-label="關閉">×</button></header><form class="pangtong-download-form"><label for="pangtong-download-url">貼上影音連結</label><input class="pangtong-download-input" id="pangtong-download-url" type="url" inputmode="url" autocomplete="url" placeholder="TikTok、Facebook、Threads、YouTube 或 X" required><p class="pangtong-download-help">會自動辨識平台、複製連結並開啟對應下載站。</p><p class="pangtong-download-state" role="status" aria-live="polite"></p><button class="pangtong-download-submit" type="submit">開啟下載站</button></form></section>';
+    downloadOverlay.innerHTML='<section class="quick-notes-dialog pangtong-download-dialog" role="dialog" aria-modal="true" aria-labelledby="pangtong-download-title"><header class="quick-notes-head"><h2 id="pangtong-download-title">影音下載站</h2><button class="quick-notes-button icon" type="button" data-download-close aria-label="關閉">×</button></header><form class="pangtong-download-form"><label for="pangtong-download-url">貼上影音連結</label><input class="pangtong-download-input" id="pangtong-download-url" type="url" inputmode="url" autocomplete="url" placeholder="TikTok、Facebook、Threads、YouTube 或 X" required><p class="pangtong-download-help">會自動辨識平台、複製連結並開啟對應下載站。</p><p class="pangtong-download-state" role="status" aria-live="polite"></p><button class="pangtong-download-submit" type="submit">下載跳轉</button></form></section>';
     var downloadInput=downloadOverlay.querySelector('.pangtong-download-input');
     var downloadState=downloadOverlay.querySelector('.pangtong-download-state');
     function closeDownloadDialog(){downloadOverlay.hidden=true;downloadState.textContent='';downloadState.classList.remove('is-error');downloadTrigger.focus();}
     function setDownloadState(message,isError){downloadState.textContent=message;downloadState.classList.toggle('is-error',!!isError);}
+    function copyDownloadSourceFallback(source){
+      var fallback=document.createElement('textarea');fallback.value=source;fallback.setAttribute('readonly','');
+      fallback.style.position='fixed';fallback.style.left='-9999px';fallback.style.top='0';document.body.appendChild(fallback);
+      fallback.focus();fallback.select();
+      var copied=false;try{copied=document.execCommand('copy');}catch(error){}
+      fallback.remove();return copied;
+    }
     downloadTrigger.addEventListener('click',function(){downloadOverlay.hidden=false;setDownloadState('');downloadInput.focus();});
     downloadOverlay.querySelector('[data-download-close]').addEventListener('click',closeDownloadDialog);
     downloadOverlay.addEventListener('click',function(event){if(event.target===downloadOverlay)closeDownloadDialog();});
@@ -20510,8 +20517,17 @@ function mpmRender(records){
       var source=downloadInput.value.trim(),info=window.pangtongMediaDownloadInfo(source);
       if(!info){setDownloadState('這不是支援的平台連結，請貼上 TikTok、Facebook、Threads、YouTube 或 X 網址。',true);downloadInput.focus();return;}
       window.open(info.url,'_blank','noopener,noreferrer');
-      var copied=navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(source):Promise.reject(new Error('clipboard unavailable'));
-      copied.then(function(){setDownloadState('已開啟 '+info.platform+' 下載站，來源連結也已複製，請在新分頁貼上。',false);}).catch(function(){downloadInput.select();setDownloadState('已開啟 '+info.platform+' 下載站；來源連結已選取，請複製後貼上。',false);});
+      var copied;
+      try{copied=navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(source):Promise.resolve(copyDownloadSourceFallback(source));}
+      catch(error){copied=Promise.reject(error);}
+      downloadInput.value='';
+      Promise.resolve(copied).then(function(fallbackCopied){
+        if(fallbackCopied===false){setDownloadState('已開啟 '+info.platform+' 下載站；瀏覽器未允許複製來源網址。',false);return;}
+        setDownloadState('已開啟 '+info.platform+' 下載站，來源連結也已複製，請在新分頁貼上。',false);
+      }).catch(function(){
+        var fallbackCopied=copyDownloadSourceFallback(source);
+        setDownloadState(fallbackCopied?'已開啟 '+info.platform+' 下載站，來源連結也已複製，請在新分頁貼上。':'已開啟 '+info.platform+' 下載站；瀏覽器未允許複製來源網址。',false);
+      });
     });
     downloadOverlay.addEventListener('keydown',function(event){if(event.key==='Escape'){event.preventDefault();closeDownloadDialog();}});
     dock.append(trigger,linkPocketTrigger,downloadTrigger);mount.append(wallTrigger,pinnedTrigger,dock,downloadOverlay);

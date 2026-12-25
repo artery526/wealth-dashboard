@@ -1,0 +1,9 @@
+{
+  "id": "2026-12-25-pangtong-download-clear-input",
+  "status": "in_progress",
+  "date": null,
+  "area": "龐統軍師",
+  "summary": "清空影音下載網址並調整跳轉按鈕名稱",
+  "details": "送出有效影音連結後清空輸入框，並將送出按鈕改名為「下載跳轉」。",
+  "platforms": ["website"]
+}
