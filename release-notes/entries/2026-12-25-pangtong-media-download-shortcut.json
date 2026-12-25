@@ -1,9 +1,11 @@
 {
   "id": "2026-12-25-pangtong-media-download-shortcut",
-  "status": "in_progress",
-  "date": null,
+  "status": "released",
+  "date": "2026-12-25",
   "area": "龐統軍師",
   "summary": "新增影音連結下載站快捷入口",
-  "details": "在龐統軍師旁加入影音下載快捷入口，辨識支援平台並開啟對應下載網站。",
-  "platforms": ["website"]
+  "details": "在龐統軍師旁加入影音下載快捷入口，辨識五個支援平台並開啟對應下載網站；來源連結會複製到剪貼簿，方便貼到下載站。GitHub Pages 與自訂網域已確認上線。",
+  "platforms": [
+    "website"
+  ]
 }
