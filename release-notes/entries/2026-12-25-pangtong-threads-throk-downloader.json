@@ -1,9 +1,9 @@
 {
   "id": "2026-12-25-pangtong-threads-throk-downloader",
-  "status": "in_progress",
-  "date": null,
+  "status": "released",
+  "date": "2026-12-25",
   "area": "龐統軍師",
   "summary": "更換 Threads 影音下載跳轉網址",
-  "details": "將 Threads 來源連結改為跳轉至 throk.ai 的 Threads Downloader。",
+  "details": "Threads 來源連結改為跳轉至 https://www.throk.ai/tools/threads-downloader；GitHub Pages 與自訂網域均已確認新網址上線。",
   "platforms": ["website"]
 }
