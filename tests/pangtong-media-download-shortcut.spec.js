@@ -9,7 +9,7 @@ test('龐統影音下載入口辨識五個平台並對應下載站', async ({ pa
   const results = await page.evaluate(() => [
     ['https://vt.tiktok.com/ZSteJr6WW/', 'https://tiksave.io/zh-tw'],
     ['https://www.facebook.com/share/r/19whMXmgqx/?mibextid=wwXIfr', 'https://fdownloader.net/zh-tw'],
-    ['https://www.threads.com/share/GD6a4FWYu', 'https://www.threadsdownloader.com/zh'],
+    ['https://www.threads.com/share/GD6a4FWYu', 'https://www.throk.ai/tools/threads-downloader'],
     ['https://youtu.be/WkQZI2jqDaA?si=xt53GWvyLy-FTB7U', 'https://vd6s.net/zh-tw4/'],
     ['https://x.com/Mr0xGoodman/status/2136313210781519878?s=20', 'https://snapany.com/zh-Hant/twitter']
   ].map(([source, expected]) => ({ source, expected, actual: pangtongMediaDownloadInfo(source) })));
