@@ -59,6 +59,19 @@ function validEntry(value) {
   return note.length <= 200 && !/^[=+\-@]/.test(note);
 }
 
+function validTransfer(value) {
+  const accounts = ['cash', 'cathay_stock', 'ctbc_bank', 'line_bank', 'esun_bank'];
+  if (value.type !== 'transfer' || !accounts.includes(value.from_account_id) ||
+      !accounts.includes(value.to_account_id) || value.from_account_id === value.to_account_id ||
+      value.currency !== 'TWD' || typeof value.amount !== 'string' ||
+      !/^[1-9]\d{0,8}$/.test(value.amount)) return false;
+  const date = String(value.occurred_on || '');
+  const parts = /^(\d{4})-(\d{2})-(\d{2})$/.exec(date);
+  if (!parts || Number(parts[1]) < 2000 || new Date(Date.UTC(+parts[1], +parts[2] - 1, +parts[3])).toISOString().slice(0, 10) !== date) return false;
+  const note = String(value.note || '');
+  return note.length <= 200 && !/^[=+\-@]/.test(note);
+}
+
 function toResponse(data, method) {
   const status = data.status;
   if (status === 'conflict') return json(409, { status, error: 'idempotency_conflict' });
@@ -86,7 +99,8 @@ export default {
       if (!UUID_V4.test(requestId)) return json(400, { error: 'invalid_request_id' });
       action = 'museBookkeepingStatus';
       payload = { request_id: requestId };
-    } else if (request.method === 'POST' && url.pathname === '/v1/bookkeeping/entries') {
+    } else if (request.method === 'POST' &&
+        (url.pathname === '/v1/bookkeeping/entries' || url.pathname === '/v1/bookkeeping/transfers')) {
       if (!/^application\/json(?:;|$)/i.test(request.headers.get('Content-Type') || '')) {
         return json(415, { error: 'json_required' });
       }
@@ -101,13 +115,23 @@ export default {
       if (!UUID_V4.test(requestId) || request.headers.get('Idempotency-Key')?.toLowerCase() !== requestId) {
         return json(400, { error: 'request_id_mismatch' });
       }
-      if (!validEntry(payload)) return json(422, { error: 'invalid_entry' });
-      payload = {
-        request_id: requestId, occurred_on: payload.occurred_on, type: payload.type,
-        category_id: payload.category_id, account_id: payload.account_id,
-        amount: String(payload.amount), currency: payload.currency, note: String(payload.note || ''),
-      };
-      action = 'museBookkeepingEntry';
+      if (url.pathname === '/v1/bookkeeping/entries') {
+        if (!validEntry(payload)) return json(422, { error: 'invalid_entry' });
+        payload = {
+          request_id: requestId, occurred_on: payload.occurred_on, type: payload.type,
+          category_id: payload.category_id, account_id: payload.account_id,
+          amount: String(payload.amount), currency: payload.currency, note: String(payload.note || ''),
+        };
+        action = 'museBookkeepingEntry';
+      } else {
+        if (!validTransfer(payload)) return json(422, { error: 'invalid_transfer' });
+        payload = {
+          request_id: requestId, occurred_on: payload.occurred_on, type: payload.type,
+          from_account_id: payload.from_account_id, to_account_id: payload.to_account_id,
+          amount: String(payload.amount), currency: payload.currency, note: String(payload.note || ''),
+        };
+        action = 'museBookkeepingTransfer';
+      }
     } else {
       return json(404, { error: 'not_found' });
     }

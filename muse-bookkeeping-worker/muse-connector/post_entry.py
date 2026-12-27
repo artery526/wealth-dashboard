@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Prepare and submit one Muse expense with a durable, reusable request ID.
+"""Prepare and submit one Muse expense or internal transfer with a durable request ID.
 
 The existing Muse dynamic credential surrogate supplies the Bearer header.
 This script never accepts or prints the API key. It never creates a second ID
@@ -25,15 +25,28 @@ from get_request_status import (
 )
 
 STATE_DIR = Path.home() / "workspace/custom-connectors/custom.muse-bookkeeping-gateway/pending"
-FIELDS = {"occurred_on", "type", "category_id", "account_id", "amount", "currency", "note"}
+COMMON_FIELDS = {"occurred_on", "type", "amount", "currency", "note"}
+EXPENSE_FIELDS = COMMON_FIELDS | {"category_id", "account_id"}
+TRANSFER_FIELDS = COMMON_FIELDS | {"from_account_id", "to_account_id"}
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 AMOUNT_RE = re.compile(r"^[1-9]\d{0,8}$")
 
 
 def validate_draft(value: Any) -> dict[str, str]:
-    if not isinstance(value, dict) or set(value) - FIELDS:
+    if not isinstance(value, dict):
+        raise ValueError("draft must be an object")
+    kind = value.get("type")
+    if kind == "expense":
+        allowed = EXPENSE_FIELDS
+        required = {"occurred_on", "type", "category_id", "account_id", "amount", "currency"}
+    elif kind == "transfer":
+        allowed = TRANSFER_FIELDS
+        required = {"occurred_on", "type", "from_account_id", "to_account_id", "amount", "currency"}
+    else:
+        raise ValueError("type must be expense or transfer")
+    if set(value) - allowed:
         raise ValueError("draft has unsupported fields")
-    if not {"occurred_on", "type", "category_id", "account_id", "amount", "currency"} <= set(value):
+    if not required <= set(value):
         raise ValueError("draft is missing required fields")
     if any(not isinstance(item, str) for item in value.values()):
         raise ValueError("all draft values must be strings")
@@ -44,22 +57,27 @@ def validate_draft(value: Any) -> dict[str, str]:
         dt.date.fromisoformat(date)
     except ValueError as exc:
         raise ValueError("occurred_on is not a real date") from exc
-    if value["type"] != "expense" or value["category_id"] not in (
-        "pxmart_groceries", "food_dining", "home_goods", "scooter_transport",
-        "electronics_3c", "utilities", "tax_insurance", "clothing_appearance",
-        "home_repair", "medical_care", "telecom_internet", "app_subscriptions",
-        "books_materials", "sis_loan_expense", "loan_repayment", "travel_lodging",
-        "entertainment", "charitable_donation", "parents_paid"
-    ) or value["currency"] != "TWD" or value["account_id"] not in (
-        "cash", "cathay_stock", "ctbc_bank", "line_bank", "esun_bank"
-    ):
-        raise ValueError("unsupported expense category, account, or currency")
+    accounts = ("cash", "cathay_stock", "ctbc_bank", "line_bank", "esun_bank")
+    if value["currency"] != "TWD":
+        raise ValueError("unsupported currency")
+    if kind == "expense":
+        if value["category_id"] not in (
+            "pxmart_groceries", "food_dining", "home_goods", "scooter_transport",
+            "electronics_3c", "utilities", "tax_insurance", "clothing_appearance",
+            "home_repair", "medical_care", "telecom_internet", "app_subscriptions",
+            "books_materials", "sis_loan_expense", "loan_repayment", "travel_lodging",
+            "entertainment", "charitable_donation", "parents_paid"
+        ) or value["account_id"] not in accounts:
+            raise ValueError("unsupported expense category or account")
+    elif (value["from_account_id"] not in accounts or value["to_account_id"] not in accounts or
+          value["from_account_id"] == value["to_account_id"]):
+        raise ValueError("unsupported or identical transfer accounts")
     if not AMOUNT_RE.fullmatch(value["amount"]):
         raise ValueError("amount must be a positive whole TWD amount")
     note = value.get("note", "").strip()
     if len(note.encode("utf-16-le")) // 2 > 200 or (note and note[0] in "=+-@"):
         raise ValueError("note is too long or starts with a spreadsheet formula prefix")
-    return {key: value[key] for key in FIELDS if key in value} | {"note": note}
+    return {key: value[key] for key in allowed if key in value} | {"note": note}
 
 
 def request_path(request_id: str, state_dir: Path = STATE_DIR) -> Path:
@@ -105,7 +123,7 @@ def _response_summary(method: str, request_id: str, status: int, body: Any) -> d
 def _post(entry: dict[str, str], timeout: float) -> tuple[int, Any]:
     body = json.dumps(entry, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")
     request = urllib.request.Request(
-        BASE_URL + "/v1/bookkeeping/entries",
+        BASE_URL + ("/v1/bookkeeping/transfers" if entry["type"] == "transfer" else "/v1/bookkeeping/entries"),
         data=body,
         method="POST",
         headers={
@@ -162,7 +180,7 @@ def send(request_id: str, timeout: float = 40.0, state_dir: Path = STATE_DIR) ->
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Prepare or send one saved Muse expense without changing its request ID.")
+    parser = argparse.ArgumentParser(description="Prepare or send one saved Muse entry or transfer without changing its request ID.")
     commands = parser.add_subparsers(dest="command", required=True)
     prepare_cmd = commands.add_parser("prepare", help="Save a new draft and generate its permanent UUIDv4 before POST.")
     prepare_cmd.add_argument("--draft-file", type=Path, required=True)

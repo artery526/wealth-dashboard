@@ -1,6 +1,7 @@
 // Muse's private adapter calls these POST actions with MUSE_BACKEND_TOKEN.
 // These actions do not use the website's WRITE_TOKEN.
 var MUSE_REQUEST_SHEET_ = 'Muse記帳請求';
+var MUSE_TRANSFER_REQUEST_SHEET_ = 'Muse轉帳請求';
 var MUSE_REQUEST_HEADERS_ = [
   'request_id', 'payload_hash', 'status', 'entry_id', 'occurred_on', 'type',
   'category_id', 'account_id', 'amount', 'currency', 'note', 'updated_at'
@@ -21,6 +22,10 @@ var MUSE_ACCOUNT_NAMES_ = {
   cash: '💰Cash', cathay_stock: '💵國泰Stock', ctbc_bank: '🔖中國信託',
   line_bank: '🟩連線商業銀行', esun_bank: '🏔️玉山銀行'
 };
+var MUSE_TRANSFER_REQUEST_HEADERS_ = [
+  'request_id', 'payload_hash', 'status', 'entry_id', 'occurred_on', 'type',
+  'from_account_id', 'to_account_id', 'amount', 'currency', 'note', 'updated_at'
+];
 
 function verifyMuseBackendToken_(body) {
   var expected = normalizeToken_(PropertiesService.getScriptProperties().getProperty('MUSE_BACKEND_TOKEN'));
@@ -72,6 +77,32 @@ function museEntry_(p) {
   };
 }
 
+function museTransfer_(p) {
+  var id = museRequestId_(p.request_id);
+  var date = String(p.occurred_on || '').trim();
+  var parts = /^(\d{4})-(\d{2})-(\d{2})$/.exec(date);
+  if (!parts || +parts[1] < 2000 || new Date(Date.UTC(+parts[1], +parts[2] - 1, +parts[3])).toISOString().slice(0, 10) !== date) {
+    throw new Error('occurred_on 必須是有效的 YYYY-MM-DD 日期');
+  }
+  if (String(p.type || '').trim() !== 'transfer') throw new Error('type 必須是 transfer');
+  var fromAccount = String(p.from_account_id || '').trim();
+  var toAccount = String(p.to_account_id || '').trim();
+  if (!Object.prototype.hasOwnProperty.call(MUSE_ACCOUNT_NAMES_, fromAccount) ||
+      !Object.prototype.hasOwnProperty.call(MUSE_ACCOUNT_NAMES_, toAccount)) {
+    throw new Error('不支援的轉出或轉入帳戶代碼');
+  }
+  if (fromAccount === toAccount) throw new Error('轉出與轉入帳戶不可相同');
+  var amount = String(p.amount || '').trim();
+  if (!/^[1-9]\d{0,8}$/.test(amount)) throw new Error('amount 必須是正整數 TWD 金額');
+  if (String(p.currency || '').trim() !== 'TWD') throw new Error('目前僅支援 TWD');
+  var note = String(p.note || '').trim();
+  if (note.length > 200 || /^[=+\-@]/.test(note)) throw new Error('note 超過 200 字或含試算表公式前綴');
+  return {
+    request_id: id, occurred_on: date, type: 'transfer', from_account_id: fromAccount,
+    to_account_id: toAccount, amount: amount, currency: 'TWD', note: note
+  };
+}
+
 function musePayloadHash_(entry) {
   return museTokenDigest_(JSON.stringify(entry));
 }
@@ -87,6 +118,22 @@ function museRequestSheet_(ss, create) {
     var headers = sheet.getRange(1, 1, 1, MUSE_REQUEST_HEADERS_.length).getDisplayValues()[0];
     if (headers.some(function(value, index) { return value !== MUSE_REQUEST_HEADERS_[index]; })) {
       throw new Error('Muse 記帳請求欄位不符，已停止操作');
+    }
+  }
+  return sheet;
+}
+
+function museTransferRequestSheet_(ss, create) {
+  var sheet = ss.getSheetByName(MUSE_TRANSFER_REQUEST_SHEET_);
+  if (!sheet && create) {
+    sheet = ss.insertSheet(MUSE_TRANSFER_REQUEST_SHEET_);
+    sheet.getRange(1, 1, 1, MUSE_TRANSFER_REQUEST_HEADERS_.length).setValues([MUSE_TRANSFER_REQUEST_HEADERS_]);
+    sheet.getRange(1, 1, sheet.getMaxRows(), 2).setNumberFormat('@');
+  }
+  if (sheet) {
+    var headers = sheet.getRange(1, 1, 1, MUSE_TRANSFER_REQUEST_HEADERS_.length).getDisplayValues()[0];
+    if (headers.some(function(value, index) { return value !== MUSE_TRANSFER_REQUEST_HEADERS_[index]; })) {
+      throw new Error('Muse 轉帳請求欄位不符，已停止操作');
     }
   }
   return sheet;
@@ -115,11 +162,31 @@ function museSavedEntry_(values) {
   };
 }
 
+function museSavedTransfer_(values) {
+  return {
+    request_id: String(values[0]), occurred_on: String(values[4]), type: 'transfer',
+    from_account_id: String(values[6]), to_account_id: String(values[7]), amount: String(values[8]),
+    currency: String(values[9]), note: String(values[10] || '')
+  };
+}
+
 function museBookkeepingStatus_(ss, requestId) {
   var id = museRequestId_(requestId);
+  var transferSheet = museTransferRequestSheet_(ss, false);
+  var transferRow = museRequestRow_(transferSheet, id);
   var sheet = museRequestSheet_(ss, false);
   var requestRow = museRequestRow_(sheet, id);
   var ledgerRow = museLedgerRow_(ss, id);
+  if (transferRow && requestRow) return { request_id: id, status: 'conflict', error: 'idempotency_conflict' };
+  if (transferRow) {
+    var transferValues = transferSheet.getRange(transferRow, 1, 1, MUSE_TRANSFER_REQUEST_HEADERS_.length).getDisplayValues()[0];
+    var transferStatus = transferValues[2] === 'posted' && ledgerRow && transferValues[3] === 'sheet-row-' + ledgerRow ? 'posted' :
+      ledgerRow ? 'recorded_unverified' : 'processing';
+    return {
+      request_id: id, status: transferStatus, entry_id: ledgerRow ? 'sheet-row-' + ledgerRow : null,
+      entry: museSavedTransfer_(transferValues), completed_at: transferStatus === 'posted' ? transferValues[11] : null
+    };
+  }
   if (!requestRow) {
     return { request_id: id, status: ledgerRow ? 'recorded_unverified' : 'not_found',
       entry_id: ledgerRow ? 'sheet-row-' + ledgerRow : null };
@@ -143,6 +210,9 @@ function museBookkeepingEntry_(ss, p) {
   lock.waitLock(15000);
   var shouldWrite = false;
   try {
+    if (museRequestRow_(museTransferRequestSheet_(ss, false), id)) {
+      return { request_id: id, status: 'conflict', error: 'idempotency_conflict' };
+    }
     var sheet = museRequestSheet_(ss, false);
     var requestRow = museRequestRow_(sheet, id);
     if (requestRow) {
@@ -192,6 +262,74 @@ function museBookkeepingEntry_(ss, p) {
     SpreadsheetApp.flush();
     if (requestSheet.getRange(statusRow, 3).getDisplayValue() !== 'posted') {
       throw new Error('Muse 入帳完成標記未落盤，請查詢原請求狀態');
+    }
+  } finally {
+    lock.releaseLock();
+  }
+  return museBookkeepingStatus_(ss, id);
+}
+
+function museBookkeepingTransfer_(ss, p) {
+  var transfer = museTransfer_(p);
+  var id = transfer.request_id;
+  var hash = musePayloadHash_(transfer);
+  var from = MUSE_ACCOUNT_NAMES_[transfer.from_account_id];
+  var to = MUSE_ACCOUNT_NAMES_[transfer.to_account_id];
+  var lock = LockService.getScriptLock();
+  lock.waitLock(15000);
+  var shouldWrite = false;
+  try {
+    if (museRequestRow_(museRequestSheet_(ss, false), id)) {
+      return { request_id: id, status: 'conflict', error: 'idempotency_conflict' };
+    }
+    var sheet = museTransferRequestSheet_(ss, false);
+    var requestRow = museRequestRow_(sheet, id);
+    if (requestRow) {
+      var savedHash = String(sheet.getRange(requestRow, 2).getDisplayValue() || '');
+      if (savedHash !== hash) return { request_id: id, status: 'conflict', error: 'idempotency_conflict' };
+      var existing = museBookkeepingStatus_(ss, id);
+      existing.duplicate = existing.status === 'posted';
+      return existing;
+    }
+    if (museLedgerRow_(ss, id)) return { request_id: id, status: 'recorded_unverified' };
+    var config = getConfig(ss);
+    if (config.accounts.indexOf(from) < 0 || config.accounts.indexOf(to) < 0) {
+      throw new Error('轉出或轉入帳戶目前不在正式設定中；請先核對映射');
+    }
+    sheet = museTransferRequestSheet_(ss, true);
+    var row = [id, hash, 'processing', '', transfer.occurred_on, 'transfer',
+      transfer.from_account_id, transfer.to_account_id, transfer.amount, transfer.currency, transfer.note, new Date().toISOString()];
+    var rowNumber = sheet.getLastRow() + 1;
+    sheet.getRange(rowNumber, 1, 1, row.length).setValues([row]);
+    SpreadsheetApp.flush();
+    var persisted = sheet.getRange(rowNumber, 1, 1, 2).getDisplayValues()[0];
+    if (persisted[0] !== id || persisted[1] !== hash) throw new Error('Muse 轉帳請求狀態寫入驗證失敗');
+    shouldWrite = true;
+  } finally {
+    lock.releaseLock();
+  }
+  if (!shouldWrite) throw new Error('Muse 轉帳請求狀態未建立');
+
+  var writeResult = writeTransfer(ss, {
+    date: transfer.occurred_on.replace(/-/g, '/'), from: from, to: to,
+    amount: transfer.amount, note: transfer.note, requestId: id
+  });
+  if (writeResult.duplicate) return museBookkeepingStatus_(ss, id);
+
+  lock.waitLock(15000);
+  try {
+    var postedRow = museLedgerRow_(ss, id);
+    if (!postedRow) throw new Error('正式帳本尚未確認轉帳寫入，請查詢原請求狀態');
+    var requestSheet = museTransferRequestSheet_(ss, false);
+    var statusRow = museRequestRow_(requestSheet, id);
+    if (!statusRow || requestSheet.getRange(statusRow, 2).getDisplayValue() !== hash) {
+      throw new Error('Muse 轉帳請求狀態不一致，請人工核對');
+    }
+    requestSheet.getRange(statusRow, 3, 1, 2).setValues([['posted', 'sheet-row-' + postedRow]]);
+    requestSheet.getRange(statusRow, 12).setValue(new Date().toISOString());
+    SpreadsheetApp.flush();
+    if (requestSheet.getRange(statusRow, 3).getDisplayValue() !== 'posted') {
+      throw new Error('Muse 轉帳完成標記未落盤，請查詢原請求狀態');
     }
   } finally {
     lock.releaseLock();

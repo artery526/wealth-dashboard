@@ -1,0 +1,9 @@
+{
+  "id": "2026-12-27-muse-bookkeeping-transfer",
+  "status": "in_progress",
+  "date": null,
+  "area": "財政記帳",
+  "summary": "新增 Muse 固定帳戶間轉帳指令",
+  "details": "擴充 Muse 專用記帳流程，支援固定帳戶間的 TWD 轉帳，並沿用請求編號查詢與防重送機制。",
+  "platforms": ["website"]
+}
