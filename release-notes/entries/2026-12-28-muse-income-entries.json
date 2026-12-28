@@ -1,0 +1,9 @@
+{
+  "id": "2026-12-28-muse-income-entries",
+  "status": "in_progress",
+  "date": null,
+  "area": "財政記帳",
+  "summary": "Muse 記帳新增固定收入來源簡稱",
+  "details": "新增工作、兼職、交易、爸媽與退稅收入的固定分類對照，沿用既有收入帳本與請求編號防重送流程。",
+  "platforms": ["website"]
+}

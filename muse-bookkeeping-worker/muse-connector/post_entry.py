@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Prepare and submit one Muse expense or internal transfer with a durable request ID.
+"""Prepare and submit one Muse expense, income, or internal transfer with a durable request ID.
 
 The existing Muse dynamic credential surrogate supplies the Bearer header.
 This script never accepts or prints the API key. It never creates a second ID
@@ -27,6 +27,7 @@ from get_request_status import (
 STATE_DIR = Path.home() / "workspace/custom-connectors/custom.muse-bookkeeping-gateway/pending"
 COMMON_FIELDS = {"occurred_on", "type", "amount", "currency", "note"}
 EXPENSE_FIELDS = COMMON_FIELDS | {"category_id", "account_id"}
+INCOME_FIELDS = COMMON_FIELDS | {"category_id", "account_id"}
 TRANSFER_FIELDS = COMMON_FIELDS | {"from_account_id", "to_account_id"}
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 AMOUNT_RE = re.compile(r"^[1-9]\d{0,8}$")
@@ -39,11 +40,14 @@ def validate_draft(value: Any) -> dict[str, str]:
     if kind == "expense":
         allowed = EXPENSE_FIELDS
         required = {"occurred_on", "type", "category_id", "account_id", "amount", "currency"}
+    elif kind == "income":
+        allowed = INCOME_FIELDS
+        required = {"occurred_on", "type", "category_id", "account_id", "amount", "currency"}
     elif kind == "transfer":
         allowed = TRANSFER_FIELDS
         required = {"occurred_on", "type", "from_account_id", "to_account_id", "amount", "currency"}
     else:
-        raise ValueError("type must be expense or transfer")
+        raise ValueError("type must be expense, income, or transfer")
     if set(value) - allowed:
         raise ValueError("draft has unsupported fields")
     if not required <= set(value):
@@ -69,6 +73,11 @@ def validate_draft(value: Any) -> dict[str, str]:
             "entertainment", "charitable_donation", "parents_paid"
         ) or value["account_id"] not in accounts:
             raise ValueError("unsupported expense category or account")
+    elif kind == "income":
+        if value["category_id"] not in (
+            "work_income", "side_income", "trading_income", "parents_income", "institution_tax_refund"
+        ) or value["account_id"] not in accounts:
+            raise ValueError("unsupported income source or account")
     elif (value["from_account_id"] not in accounts or value["to_account_id"] not in accounts or
           value["from_account_id"] == value["to_account_id"]):
         raise ValueError("unsupported or identical transfer accounts")
@@ -180,7 +189,7 @@ def send(request_id: str, timeout: float = 40.0, state_dir: Path = STATE_DIR) ->
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Prepare or send one saved Muse entry or transfer without changing its request ID.")
+    parser = argparse.ArgumentParser(description="Prepare or send one saved Muse expense, income, or transfer without changing its request ID.")
     commands = parser.add_subparsers(dest="command", required=True)
     prepare_cmd = commands.add_parser("prepare", help="Save a new draft and generate its permanent UUIDv4 before POST.")
     prepare_cmd.add_argument("--draft-file", type=Path, required=True)

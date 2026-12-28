@@ -1,10 +1,10 @@
 # Muse 記帳 HTTPS 轉接層
 
-支出使用正式設定中的 19 個分類與固定帳戶；轉帳限固定帳戶間的 TWD 正整數元。轉帳只記錄帳戶間的帳務移轉，不會發動銀行實際匯款。正式帳本仍是 Apps Script 的 `資料庫`；NAS 最近記錄只是顯示快取。
+支出使用正式設定中的 19 個分類，收入支援五個固定收入來源；兩者均使用固定帳戶與 TWD 正整數元。轉帳限固定帳戶間的帳務移轉，不會發動銀行實際匯款。正式帳本仍是 Apps Script 的 `資料庫`；NAS 最近記錄只是顯示快取。
 
 ## 端點
 
-- `POST /v1/bookkeeping/entries`：`Authorization: Bearer <MUSE_API_KEY>`、`Idempotency-Key: <request_id>`、JSON 本文；首次完成回 `201`，相同內容重送回 `200`，同編號不同內容回 `409`。
+- `POST /v1/bookkeeping/entries`：支出本文使用 `type: "expense"`，收入本文使用 `type: "income"`；兩者都需 `category_id`、`account_id`、正整數 TWD `amount` 與 `occurred_on`。首次完成回 `201`，相同內容重送回 `200`，同編號不同內容回 `409`。
 - `POST /v1/bookkeeping/transfers`：同樣的授權與防重送標頭；本文使用 `type: "transfer"`、`from_account_id`、`to_account_id`、正整數 TWD `amount`、`occurred_on` 與選填 `note`。轉出與轉入帳戶必須是已設定的不同帳戶。
 - `GET /v1/bookkeeping/requests/{request_id}`：已完成回 `200`；處理中或部分成功待核對回 `202`；不存在回 `404`。
 

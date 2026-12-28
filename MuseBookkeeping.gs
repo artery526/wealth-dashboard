@@ -18,6 +18,11 @@ var MUSE_CATEGORY_NAMES_ = {
   entertainment: '🤹娛樂費用', charitable_donation: '👤公益樂捐',
   parents_paid: '🎅爸媽代繳'
 };
+var MUSE_INCOME_SOURCE_NAMES_ = {
+  work_income: '👷工作所得', side_income: '🪙副業兼職',
+  trading_income: '💲交易所得', parents_income: '🤶爸媽收入',
+  institution_tax_refund: '🪙機構退稅'
+};
 var MUSE_ACCOUNT_NAMES_ = {
   cash: '💰Cash', cathay_stock: '💵國泰Stock', ctbc_bank: '🔖中國信託',
   line_bank: '🟩連線商業銀行', esun_bank: '🏔️玉山銀行'
@@ -59,10 +64,11 @@ function museEntry_(p) {
     throw new Error('occurred_on 必須是有效的 YYYY-MM-DD 日期');
   }
   var type = String(p.type || '').trim();
-  if (type !== 'expense') throw new Error('目前僅支援 expense；收入與轉帳尚未開放');
+  if (type !== 'expense' && type !== 'income') throw new Error('type 必須是 expense 或 income');
   var category = String(p.category_id || '').trim();
   var account = String(p.account_id || '').trim();
-  if (!Object.prototype.hasOwnProperty.call(MUSE_CATEGORY_NAMES_, category) ||
+  var categoryNames = type === 'income' ? MUSE_INCOME_SOURCE_NAMES_ : MUSE_CATEGORY_NAMES_;
+  if (!Object.prototype.hasOwnProperty.call(categoryNames, category) ||
       !Object.prototype.hasOwnProperty.call(MUSE_ACCOUNT_NAMES_, account)) {
     throw new Error('不支援的分類或帳戶代碼');
   }
@@ -204,7 +210,7 @@ function museBookkeepingEntry_(ss, p) {
   var entry = museEntry_(p);
   var id = entry.request_id;
   var hash = musePayloadHash_(entry);
-  var cat = MUSE_CATEGORY_NAMES_[entry.category_id];
+  var cat = (entry.type === 'income' ? MUSE_INCOME_SOURCE_NAMES_ : MUSE_CATEGORY_NAMES_)[entry.category_id];
   var account = MUSE_ACCOUNT_NAMES_[entry.account_id];
   var lock = LockService.getScriptLock();
   lock.waitLock(15000);
@@ -225,7 +231,8 @@ function museBookkeepingEntry_(ss, p) {
     // A previous browser write may have used this UUID without a Muse request row.
     if (museLedgerRow_(ss, id)) return { request_id: id, status: 'recorded_unverified' };
     var config = getConfig(ss);
-    if (config.categories.indexOf(cat) < 0 || config.accounts.indexOf(account) < 0) {
+    var configuredCategories = entry.type === 'income' ? config.sources : config.categories;
+    if (configuredCategories.indexOf(cat) < 0 || config.accounts.indexOf(account) < 0) {
       throw new Error('分類或帳戶目前不在正式設定中；請先核對映射');
     }
     sheet = museRequestSheet_(ss, true);
@@ -242,10 +249,18 @@ function museBookkeepingEntry_(ss, p) {
   }
   if (!shouldWrite) throw new Error('Muse 請求狀態未建立');
 
-  var writeResult = writeExpense(ss, {
-    date: entry.occurred_on.replace(/-/g, '/'), cat: cat, account: account,
-    amount: entry.amount, note: entry.note, requestId: id
-  });
+  var writeBody = {
+    date: entry.occurred_on.replace(/-/g, '/'), amount: entry.amount,
+    note: entry.note, requestId: id
+  };
+  if (entry.type === 'income') {
+    writeBody.source = cat;
+    writeBody.account = account;
+  } else {
+    writeBody.cat = cat;
+    writeBody.account = account;
+  }
+  var writeResult = entry.type === 'income' ? writeIncome(ss, writeBody) : writeExpense(ss, writeBody);
   if (writeResult.duplicate) return museBookkeepingStatus_(ss, id);
 
   lock.waitLock(15000);
