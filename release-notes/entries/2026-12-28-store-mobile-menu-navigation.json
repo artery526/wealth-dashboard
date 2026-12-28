@@ -1,0 +1,9 @@
+{
+  "id": "2026-12-28-store-mobile-menu-navigation",
+  "status": "in_progress",
+  "date": null,
+  "area": "太倉手機介面",
+  "summary": "修正手機版太倉分頁選單點選與捲動",
+  "details": "調整太倉面板的手機捲動與標題分頁選單層級，讓分頁選項在觸控操作時保持可見並可點選。",
+  "platforms": ["website"]
+}
