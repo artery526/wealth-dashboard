@@ -1,9 +1,9 @@
 {
   "id": "2026-12-28-muse-income-entries",
-  "status": "in_progress",
-  "date": null,
+  "status": "released",
+  "date": "2026-12-28",
   "area": "財政記帳",
   "summary": "Muse 記帳新增固定收入來源簡稱",
-  "details": "新增工作、兼職、交易、爸媽與退稅收入的固定分類對照，沿用既有收入帳本與請求編號防重送流程；Apps Script v575 與 Worker 已部署，Muse helper 尚待同步驗證。",
+  "details": "新增工作、兼職、交易、爸媽與退稅收入的固定分類簡稱，未指定帳戶時存入國泰Stock，沿用原有收入帳本及 UUID 防重送流程。Apps Script v575、Worker 與 Muse helper 已更新；helper 雜湊、靜態檢查與未呼叫記帳 API 均已核對。",
   "platforms": ["website"]
 }
