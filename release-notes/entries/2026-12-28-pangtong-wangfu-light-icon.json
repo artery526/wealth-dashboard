@@ -1,0 +1,9 @@
+{
+  "id": "2026-12-28-pangtong-wangfu-light-icon",
+  "status": "in_progress",
+  "date": null,
+  "area": "龐統軍師介面",
+  "summary": "王府快捷圖示改為燈泡",
+  "details": "龐統旁的王府入口由地球圖示改成燈泡，保留原本開啟王府的操作。",
+  "platforms": ["website"]
+}
