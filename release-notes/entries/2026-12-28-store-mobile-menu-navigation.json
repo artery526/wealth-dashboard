@@ -1,9 +1,9 @@
 {
   "id": "2026-12-28-store-mobile-menu-navigation",
-  "status": "in_progress",
-  "date": null,
+  "status": "released",
+  "date": "2026-12-28",
   "area": "太倉手機介面",
   "summary": "修正手機版太倉分頁選單點選與捲動",
-  "details": "調整太倉面板的手機捲動與標題分頁選單層級，讓分頁選項在觸控操作時保持可見並可點選。",
+  "details": "調整太倉面板的動態視窗高度、捲動邊界與標題分頁選單層級，讓手機觸控下分頁選項保持可見並可點選。Pages 部署成功，線上頁面已確認更新。",
   "platforms": ["website"]
 }
