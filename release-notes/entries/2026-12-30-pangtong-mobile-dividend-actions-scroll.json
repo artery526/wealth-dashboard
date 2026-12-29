@@ -1,0 +1,9 @@
+{
+  "id": "2026-12-30-pangtong-mobile-dividend-actions-scroll",
+  "status": "in_progress",
+  "date": null,
+  "area": "龐統軍師行動版",
+  "summary": "讓手機配息表單操作按鈕可捲動到達",
+  "details": "限制龐統行動版面板高度並啟用面板內捲動，避免配息表單底部的記錄按鈕落在畫面之外。",
+  "platforms": ["website"]
+}

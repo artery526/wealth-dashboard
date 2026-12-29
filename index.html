@@ -1471,6 +1471,7 @@ html[data-theme="deep-blue"] .advisor-ai-year-progress-remaining{color:#ff8585!i
 @media(max-width:480px){.advisor-ai-expense-quick-row{gap:5px}.advisor-ai-expense-quick-select{font-size:11px;padding:6px}.advisor-ai-expense-quick-amount{width:78px;flex-basis:78px;font-size:12px}.advisor-ai-expense-quick-btn{width:40px;min-width:40px}}
 @media(max-width:480px){
   .advisor-ai-standalone{left:50%;top:142px;width:calc(100vw - 28px);padding:58px 14px 13px;border-radius:14px}
+  .advisor-ai-standalone.open{max-height:calc(100vh - 166px);max-height:calc(100dvh - 166px - env(safe-area-inset-bottom,0px));overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
   .advisor-ai-portrait{left:50%;top:-62px;width:96px;transform:translateX(-50%)}
   .advisor-ai-portrait-img{max-height:112px}
   .advisor-ai-head-row{display:flex;flex-direction:column;align-items:flex-start;gap:5px;margin:0 28px 12px 0}
@@ -20705,7 +20706,7 @@ function mpmRender(records){
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', function () {
-    navigator.serviceWorker.register('./sw.js?v=20261229-smart-board2', {updateViaCache:'none'}).then(function (registration) {
+    navigator.serviceWorker.register('./sw.js?v=20261230-pangtong-dividend-scroll1', {updateViaCache:'none'}).then(function (registration) {
       return registration.update();
     }).catch(function (error) {
       console.warn('Empire Service Worker registration failed', error);
