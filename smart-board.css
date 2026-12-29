@@ -1,0 +1,24 @@
+#smart-board-open{position:fixed;right:18px;bottom:18px;z-index:80;border:1px solid #9b8255;border-radius:12px;background:#101d2b;color:#eed8a2;padding:12px 18px;font:700 16px system-ui,sans-serif;cursor:pointer;box-shadow:0 4px 20px #0009}
+#smart-board[hidden]{display:none!important}
+#smart-board{position:fixed;inset:0;z-index:3000;overflow:auto;background:#07111c;color:#eee8dd;font-family:system-ui,-apple-system,"Noto Sans TC",sans-serif;padding:clamp(16px,2.5vw,36px);font-size:20px}
+#smart-board *{box-sizing:border-box}
+.smart-board-shell{max-width:1500px;margin:auto;min-height:100%;display:flex;flex-direction:column;gap:18px}
+.smart-board-head{display:flex;justify-content:space-between;align-items:center;gap:16px}
+.smart-board-kicker{color:#b59a69;font-size:15px;letter-spacing:.12em}
+.smart-board-head h1{font-size:clamp(24px,3vw,42px);font-weight:700;line-height:1.2;margin:6px 0 0}
+.smart-board-actions{display:flex;gap:8px}
+.smart-board-actions button{background:#14283b;border:1px solid #947c51;color:#f2e3c8;border-radius:9px;padding:11px 15px;font:inherit;cursor:pointer}
+.smart-board-grid{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto minmax(250px,1fr);gap:16px;flex:1}
+.smart-board-card{background:#102031;border:1px solid #364c5b;border-radius:15px;padding:clamp(18px,2vw,30px);min-width:0}
+.smart-board-card h2{color:#c5aa73;font-size:clamp(19px,2vw,27px);margin:0 0 14px}
+.smart-board-clock{font-variant-numeric:tabular-nums;font-size:clamp(64px,9vw,126px);font-weight:650;line-height:1.1;letter-spacing:-.05em}
+.smart-board-date{font-size:clamp(22px,2.5vw,34px);color:#cbd8db}
+.smart-board-weather-main{font-size:clamp(30px,4vw,55px);font-weight:650}
+.smart-board-list{list-style:none;margin:0;padding:0;max-height:42vh;overflow:auto}
+.smart-board-list li{border-top:1px solid #33485a;padding:12px 0;line-height:1.4;overflow-wrap:anywhere}
+.smart-board-list li:first-child{border-top:0}
+.smart-board-time{display:inline-block;min-width:105px;color:#d7be83;font-variant-numeric:tabular-nums}
+.smart-board-meta{display:block;color:#b7c5cb;font-size:16px;margin-top:5px}
+.smart-board-updated{font-size:14px;color:#a9bac4;margin-top:12px}
+.smart-board-notice{color:#e6c38b}
+@media(max-width:700px){.smart-board-grid{grid-template-columns:1fr;grid-template-rows:auto}.smart-board-list{max-height:35vh}#smart-board{font-size:18px}.smart-board-head{align-items:flex-start}.smart-board-actions{flex-direction:column}}

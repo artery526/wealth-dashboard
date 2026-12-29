@@ -1,0 +1,9 @@
+{
+  "id": "2026-12-29-smart-board-v1",
+  "status": "in_progress",
+  "date": null,
+  "area": "王府",
+  "summary": "新增按鈕開啟今日智慧資訊看板",
+  "details": "滿版顯示時間、彰化天氣、今日行程與待辦事項，資料定時更新並標示更新時間。",
+  "platforms": ["website"]
+}
