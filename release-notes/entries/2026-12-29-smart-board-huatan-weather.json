@@ -1,0 +1,9 @@
+{
+  "id": "2026-12-29-smart-board-huatan-weather",
+  "status": "in_progress",
+  "date": null,
+  "area": "王府",
+  "summary": "智慧資訊看板改為花壇鄉天氣及置中時鐘",
+  "details": "天氣固定花壇鄉並顯示今日預報最高溫、最低溫；時間與日期在卡片中置中。",
+  "platforms": ["website"]
+}

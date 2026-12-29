@@ -21,6 +21,14 @@
 .smart-board-clock{color:#f6fcff;text-shadow:0 0 25px #00b9f082}
 .smart-board-date{color:#b6dce9}
 .smart-board-weather-main{color:#fac36b;text-shadow:0 0 19px #e9a44373}
+.smart-board-clock-card{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.smart-board-clock-card h2{margin-bottom:10px}
+.smart-board-weather-range{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.smart-board-weather-range>div{display:flex;flex-direction:column;gap:3px;padding:9px 12px;border:1px solid #28627c;background:#061c2b80;min-width:0}
+.smart-board-weather-range span{font-size:clamp(13px,1.4vw,18px);font-weight:600}
+.smart-board-weather-range strong{font-size:clamp(24px,3vw,37px);font-variant-numeric:tabular-nums;line-height:1.15}
+.smart-board-weather-high{color:#ffc675}
+.smart-board-weather-low{color:#76d9ff}
 .smart-board-list li{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 12px;border-color:#23637c;background:linear-gradient(90deg,#1088b516,transparent);padding:13px 8px}
 .smart-board-list li:before{content:"";align-self:center;width:5px;height:5px;flex:none;border-radius:50%;background:#3ed4ff;box-shadow:0 0 8px #1ec9fc}
 .smart-board-time{color:#f6c578;font-weight:700}
